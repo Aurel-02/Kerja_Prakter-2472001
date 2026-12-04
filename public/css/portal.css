@@ -158,6 +158,33 @@ body {
   color: #ffffff;
 }
 
+.btn-success {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #ffffff !important;
+}
+
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active {
+  background-color: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-success {
+  color: #16a34a !important;
+  border-color: #16a34a !important;
+}
+
+.btn-outline-success:hover,
+.btn-outline-success:focus,
+.btn-outline-success:active {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #ffffff !important;
+}
+
 .bg-tk {
   background-color: #16a34a !important;
 }
@@ -315,7 +342,7 @@ body {
   background: linear-gradient(135deg, #f0fdf4 0%, #eaf8f0 100%);
 }
 
-.stat-banner-card:hover {
+a.stat-banner-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px -4px rgba(22, 163, 74, 0.12);
   border-color: #86efac;
@@ -379,12 +406,6 @@ body {
   background: #f8fafc;
   border: 1px solid #f1f5f9;
   border-radius: 10px;
-  transition: background 0.15s ease;
-}
-
-.agenda-item:hover {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
 }
 
 .agenda-date-box {

@@ -57,17 +57,10 @@
         </a>
       </li>
 
-      <li class="nav-item {{ request()->routeIs('guru.absensi*', 'guru.scan-qr*') ? 'active' : '' }}">
+      <li class="nav-item {{ request()->routeIs('guru.absensi*', 'guru.scan-qr*', 'guru.riwayat-presensi*') ? 'active' : '' }}">
         <a class="nav-link" href="{{ route('guru.absensi') }}">
           <i class="fas fa-fw fa-qrcode"></i>
           <span>Catat Presensi</span>
-        </a>
-      </li>
-
-      <li class="nav-item {{ request()->routeIs('guru.riwayat-presensi*') ? 'active' : '' }}">
-        <a class="nav-link" href="{{ route('guru.riwayat-presensi') }}">
-          <i class="fas fa-fw fa-history"></i>
-          <span>Riwayat Presensi</span>
         </a>
       </li>
 
@@ -177,16 +170,6 @@
         <!-- Begin Page Content -->
         <div class="container-fluid pb-4">
 
-          @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 10px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
-              <i class="fa-solid fa-circle-check"></i>
-              <div>{{ session('success') }}</div>
-              <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-left: auto; background: none; border: none; font-size: 20px; line-height: 1; cursor: pointer;">
-                <span aria-hidden="true">&times;</span>
-              </button>
-            </div>
-          @endif
-
           @yield('content')
 
         </div>
@@ -194,16 +177,6 @@
 
       </div>
       <!-- End of Main Content -->
-
-      <!-- Footer -->
-      <footer class="sticky-footer bg-white">
-        <div class="container my-auto">
-          <div class="copyright text-center my-auto">
-            <span>Copyright &copy; TK Harapan Bunda 2026</span>
-          </div>
-        </div>
-      </footer>
-      <!-- End of Footer -->
 
     </div>
     <!-- End of Content Wrapper -->
@@ -227,6 +200,24 @@
 
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Toast JS -->
+  <script src="{{ asset('js/toast.js') }}?v=3"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      @if(session('success'))
+        showToast(@json(session('success')), 'success');
+      @endif
+      @if(session('error'))
+        showToast(@json(session('error')), 'error');
+      @endif
+      @if($errors->any())
+        @foreach($errors->all() as $error)
+          showToast(@json($error), 'error', 5500);
+        @endforeach
+      @endif
+    });
+  </script>
 
   @yield('scripts')
 </body>

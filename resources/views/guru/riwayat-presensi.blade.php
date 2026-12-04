@@ -15,11 +15,10 @@
       <p class="page-header-sub mb-0">Catatan lengkap kehadiran harian serta status kepulangan / penjemputan siswa.</p>
     </div>
 
-    <div class="d-flex flex-wrap" style="gap: 6px;">
-      <span class="badge-pill badge-green">Hadir: {{ $totalHadir }}</span>
-      <span class="badge-pill badge-blue">Izin: {{ $totalIzin }}</span>
-      <span class="badge-pill badge-yellow">Sakit: {{ $totalSakit }}</span>
-      <span class="badge-pill badge-red">Alpha: {{ $totalAlpha }}</span>
+    <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+      <a href="{{ route($routePrefix . '.absensi') }}" class="btn btn-outline-success" style="border-radius: 10px; font-size: 13px; font-weight: 700; padding: 8px 15px;">
+        <i class="fas fa-arrow-left mr-1"></i> Kembali ke Catat Presensi
+      </a>
     </div>
   </div>
 
@@ -57,6 +56,15 @@
 
   <!-- Tabel Riwayat Presensi -->
   <div class="admin-card">
+    <div id="riwayatStatusBadges" class="d-inline-flex flex-wrap align-items-center mb-2 mb-md-0" style="gap: 10px; font-size: 12.5px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 12px;">
+      <span>Hadir: <strong style="color: #1e293b;">{{ $totalHadir }}</strong></span>
+      <span style="color: #cbd5e1;">|</span>
+      <span>Izin: <strong style="color: #1e293b;">{{ $totalIzin }}</strong></span>
+      <span style="color: #cbd5e1;">|</span>
+      <span>Sakit: <strong style="color: #1e293b;">{{ $totalSakit }}</strong></span>
+      <span style="color: #cbd5e1;">|</span>
+      <span>Alpha: <strong style="color: #1e293b;">{{ $totalAlpha }}</strong></span>
+    </div>
     <div class="table-responsive" style="margin: 0 -8px;">
       <table id="tableRiwayatPresensi" class="custom-table" style="width:100%">
         <thead>
@@ -153,7 +161,15 @@
         emptyTable: 'Belum ada catatan riwayat presensi pada rentang tanggal ini.'
       },
       pageLength: 15,
-      order: [[0, 'asc']]
+      order: [[0, 'asc']],
+      initComplete: function() {
+        const lengthEl = $('#tableRiwayatPresensi_length');
+        const badgesEl = $('#riwayatStatusBadges');
+        if (lengthEl.length && badgesEl.length) {
+          lengthEl.addClass('d-flex flex-wrap align-items-center').css('gap', '12px');
+          badgesEl.appendTo(lengthEl);
+        }
+      }
     });
   });
 </script>

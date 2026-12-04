@@ -48,22 +48,15 @@
             </td>
             <td>
               @if($s->qr_code_siswa)
-                <div>
-                  <div style="font-family: monospace; font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 3px;">
-                    {{ $s->qr_code_siswa }}
-                  </div>
-                  <div>
-                    <button type="button" class="btn btn-sm btn-link p-0 btn-view-qr"
-                      onclick="openQrModalSiswa('{{ addslashes($s->nama) }}', '{{ addslashes($s->nis) }}', '{{ addslashes($s->qr_code_siswa) }}', '{{ addslashes($s->orangTua ? $s->orangTua->nama : '-') }}')"
-                      data-nama="{{ $s->nama }}"
-                      data-nis="{{ $s->nis }}"
-                      data-qr="{{ $s->qr_code_siswa }}"
-                      data-ortu="{{ $s->orangTua ? $s->orangTua->nama : '-' }}"
-                      style="font-size: 12px; color: #16a34a; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
-                      <i class="fa-solid fa-qrcode"></i> Lihat QR
-                    </button>
-                  </div>
-                </div>
+                <button type="button" class="btn btn-sm btn-link p-0 btn-view-qr"
+                  onclick="openQrModalSiswa('{{ addslashes($s->nama) }}', '{{ addslashes($s->nis) }}', '{{ addslashes($s->qr_code_siswa) }}', '{{ addslashes($s->orangTua ? $s->orangTua->nama : '-') }}')"
+                  data-nama="{{ $s->nama }}"
+                  data-nis="{{ $s->nis }}"
+                  data-qr="{{ $s->qr_code_siswa }}"
+                  data-ortu="{{ $s->orangTua ? $s->orangTua->nama : '-' }}"
+                  style="font-size: 12.5px; color: #16a34a; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                  <i class="fa-solid fa-qrcode"></i> Lihat Kode QR
+                </button>
               @else
                 <span class="text-muted" style="font-size: 12px;">-</span>
               @endif
@@ -109,12 +102,9 @@
       <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden;">
         
         <div class="modal-header" style="background: #16a34a; color: #ffffff; padding: 16px 20px; border: none;">
-          <div>
-            <h5 class="modal-title" id="modalQrCodeLabel" style="font-weight: 800; font-size: 15.5px; margin: 0; color: #ffffff;">
-              Kartu QR Code Siswa
-            </h5>
-            <small style="color: #dcfce7; font-size: 11.5px;">TK Harapan Bunda &bull; <span id="modalQrNamaHeader">Murid</span></small>
-          </div>
+          <h5 class="modal-title" id="modalQrCodeLabel" style="font-weight: 800; font-size: 15.5px; margin: 0; color: #ffffff;">
+            Kartu Identitas Siswa
+          </h5>
           <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.9; outline: none; background: none; border: none; font-size: 20px;">
             <span aria-hidden="true">&times;</span>
           </button>
@@ -123,11 +113,8 @@
         <div class="modal-body text-center" style="padding: 22px 20px;">
           <!-- Printable Card Container -->
           <div id="printableQrCard" style="background: #ffffff; border: 2px dashed #86efac; border-radius: 12px; padding: 18px 14px;">
-            <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #16a34a; margin-bottom: 2px;">
-              Kartu Identitas Siswa
-            </div>
-            <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 12px;">
-              TK Harapan Bunda
+            <div id="modalQrNamaHeader" style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 12px;">
+              Murid
             </div>
 
             <!-- Gambar Target untuk QR Code -->
@@ -156,6 +143,7 @@
 @section('scripts')
 <!-- Library QR Code Generator (Lokal) -->
 <script src="{{ asset('adward/js/qrcode.min.js') }}"></script>
+<script src="{{ asset('js/qr-card.js') }}?v=4"></script>
 
 <script>
   // Fungsi Buka Modal & Generate Gambar QR Siswa
@@ -191,11 +179,21 @@
       qrImg.src = imgUrl;
     }
 
-    // Atur tombol download
+    // Atur tombol download dengan label identitas siswa
     const downloadBtn = document.getElementById('btnDownloadQr');
     if (downloadBtn) {
       downloadBtn.href = imgUrl;
       downloadBtn.download = 'QR-Siswa-' + String(nama || 'Siswa').replace(/[^a-zA-Z0-9]/g, '_') + '.png';
+      if (typeof window.buildQrCardDataUrl === 'function') {
+        window.buildQrCardDataUrl({
+          qrImgSrc: imgUrl,
+          ownerName: nama || 'Siswa',
+          subText: '',
+          qrCodeText: qr || '-'
+        }).then(function(cardUrl) {
+          if (cardUrl) downloadBtn.href = cardUrl;
+        });
+      }
     }
 
     // Buka modal secara langsung

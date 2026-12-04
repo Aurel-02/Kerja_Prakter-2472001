@@ -11,13 +11,7 @@ class GuruController extends Controller
 {
     public function index()
     {
-        try {
-            $guruList = StrukturSekolah::orderBy('nama', 'asc')->get();
-        } catch (\Throwable $e) {
-            $guruList = collect();
-        }
-
-        return view('admin.guru', compact('guruList'));
+        return redirect()->route('admin.sekolah', ['tab' => 'struktur']);
     }
 
     public function store(Request $request)
@@ -50,7 +44,7 @@ class GuruController extends Controller
             'foto' => $fotoPath,
         ]);
 
-        return redirect()->route('admin.guru')->with('success', 'Data struktur/guru berhasil ditambahkan!');
+        return redirect()->route('admin.sekolah', ['tab' => 'struktur'])->with('success', 'Data struktur/guru berhasil ditambahkan!');
     }
 
     public function update(Request $request, string $nip)
@@ -81,7 +75,7 @@ class GuruController extends Controller
             'foto' => $fotoPath,
         ]);
 
-        return redirect()->route('admin.guru')->with('success', 'Data struktur/guru berhasil diperbarui!');
+        return redirect()->route('admin.sekolah', ['tab' => 'struktur'])->with('success', 'Data struktur/guru berhasil diperbarui!');
     }
 
     public function destroy(string $nip)
@@ -89,7 +83,7 @@ class GuruController extends Controller
         $guru = StrukturSekolah::where('nip', $nip)->firstOrFail();
         $guru->delete();
 
-        return redirect()->route('admin.guru')->with('success', 'Data struktur/guru berhasil dihapus!');
+        return redirect()->route('admin.sekolah', ['tab' => 'struktur'])->with('success', 'Data struktur/guru berhasil dihapus!');
     }
 }
 

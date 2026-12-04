@@ -57,17 +57,10 @@
         </a>
       </li>
 
-      <li class="nav-item {{ request()->routeIs('admin.absensi*', 'admin.scan-qr*') ? 'active' : '' }}">
+      <li class="nav-item {{ request()->routeIs('admin.absensi*', 'admin.scan-qr*', 'admin.riwayat-presensi*') ? 'active' : '' }}">
         <a class="nav-link" href="{{ route('admin.absensi') }}">
           <i class="fas fa-fw fa-qrcode"></i>
           <span>Catat Presensi</span>
-        </a>
-      </li>
-
-      <li class="nav-item {{ request()->routeIs('admin.riwayat-presensi*') ? 'active' : '' }}">
-        <a class="nav-link" href="{{ route('admin.riwayat-presensi') }}">
-          <i class="fas fa-fw fa-history"></i>
-          <span>Riwayat Presensi</span>
         </a>
       </li>
 
@@ -76,17 +69,10 @@
       <!-- Data Sekolah -->
       <div class="sidebar-heading">Data Sekolah</div>
 
-      <li class="nav-item {{ request()->routeIs('admin.sekolah*') ? 'active' : '' }}">
+      <li class="nav-item {{ request()->routeIs('admin.sekolah*', 'admin.guru*', 'admin.kurikulum*', 'admin.kalender*') ? 'active' : '' }}">
         <a class="nav-link" href="{{ route('admin.sekolah') }}">
           <i class="fas fa-fw fa-school"></i>
           <span>Profil Sekolah</span>
-        </a>
-      </li>
-
-      <li class="nav-item {{ request()->routeIs('admin.guru') ? 'active' : '' }}">
-        <a class="nav-link" href="{{ route('admin.guru') }}">
-          <i class="fas fa-fw fa-chalkboard-teacher"></i>
-          <span>Struktur Sekolah</span>
         </a>
       </li>
 
@@ -101,25 +87,6 @@
         <a class="nav-link" href="{{ route('admin.orang-tua') }}">
           <i class="fas fa-fw fa-users"></i>
           <span>Data Orang Tua</span>
-        </a>
-      </li>
-
-      <hr class="sidebar-divider">
-
-      <!-- Akademik -->
-      <div class="sidebar-heading">Akademik</div>
-
-      <li class="nav-item {{ request()->routeIs('admin.kalender') ? 'active' : '' }}">
-        <a class="nav-link" href="{{ route('admin.kalender') }}">
-          <i class="fas fa-fw fa-calendar-alt"></i>
-          <span>Kalender Akademik</span>
-        </a>
-      </li>
-
-      <li class="nav-item {{ request()->routeIs('admin.kurikulum') ? 'active' : '' }}">
-        <a class="nav-link" href="{{ route('admin.kurikulum') }}">
-          <i class="fas fa-fw fa-book-open"></i>
-          <span>Kurikulum</span>
         </a>
       </li>
 
@@ -217,30 +184,6 @@
         <!-- Begin Page Content -->
         <div class="container-fluid pb-4">
 
-          @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 10px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
-              <i class="fa-solid fa-circle-check"></i>
-              <div>{{ session('success') }}</div>
-              <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-left: auto; background: none; border: none; font-size: 20px; line-height: 1; cursor: pointer;">
-                <span aria-hidden="true">&times;</span>
-              </button>
-            </div>
-          @endif
-
-          @if($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 10px; font-weight: 500; margin-bottom: 20px;">
-              <div style="font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-triangle-exclamation"></i> Terdapat kesalahan:</div>
-              <ul class="mb-0 pl-3">
-                @foreach($errors->all() as $error)
-                  <li>{{ $error }}</li>
-                @endforeach
-              </ul>
-              <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 20px; cursor: pointer;">
-                <span aria-hidden="true">&times;</span>
-              </button>
-            </div>
-          @endif
-
           @yield('content')
 
         </div>
@@ -248,16 +191,6 @@
 
       </div>
       <!-- End of Main Content -->
-
-      <!-- Footer -->
-      <footer class="sticky-footer bg-white">
-        <div class="container my-auto">
-          <div class="copyright text-center my-auto">
-            <span>Copyright &copy; TK Harapan Bunda 2026</span>
-          </div>
-        </div>
-      </footer>
-      <!-- End of Footer -->
 
     </div>
     <!-- End of Content Wrapper -->
@@ -281,6 +214,24 @@
 
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Toast JS -->
+  <script src="{{ asset('js/toast.js') }}?v=3"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      @if(session('success'))
+        showToast(@json(session('success')), 'success');
+      @endif
+      @if(session('error'))
+        showToast(@json(session('error')), 'error');
+      @endif
+      @if($errors->any())
+        @foreach($errors->all() as $error)
+          showToast(@json($error), 'error', 5500);
+        @endforeach
+      @endif
+    });
+  </script>
 
   @yield('scripts')
 </body>

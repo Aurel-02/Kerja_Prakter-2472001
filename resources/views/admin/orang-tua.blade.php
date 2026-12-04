@@ -7,22 +7,9 @@
   <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 22px; gap: 12px;">
     <div>
       <h1 class="page-header-title">Data Orang Tua / Wali</h1>
-      <p class="page-header-sub mb-0">Daftar orang tua dan wali siswa beserta kode QR penjemputan yang terdaftar di sistem.</p>
+      <p class="page-header-sub mb-0">Daftar orang tua dan wali siswa TK Harapan Bunda.</p>
     </div>
-    <button type="button" class="btn-brand-primary" data-toggle="modal" data-target="#modalTambahOrtu">
-      <i class="fa-solid fa-plus"></i> Tambah Orang Tua / Wali
-    </button>
   </div>
-
-  {{-- Alert Sukses --}}
-  @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 10px; font-size: 13px; font-weight: 600; border: none; background: #f0fdf4; color: #166534; border-left: 4px solid #16a34a;">
-      <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="background: none; border: none; font-size: 18px; color: #166534;">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-  @endif
 
   <div class="admin-card">
     <div class="table-responsive" style="margin: 0 -8px;">
@@ -49,20 +36,15 @@
             </td>
             <td>
               @if($ortu->qr_code_penjemput)
-                <div>
-                  <div style="font-family: monospace; font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 3px;">
-                    {{ $ortu->qr_code_penjemput }}
-                  </div>
-                  <button type="button" class="btn btn-sm btn-link p-0 btn-view-qr"
-                    onclick="openQrModal('{{ addslashes($ortu->nama) }}', '{{ addslashes($ortu->no_telp) }}', '{{ addslashes($ortu->qr_code_penjemput) }}', '{{ addslashes($ortu->siswa->pluck('nama')->implode(', ') ?: '-') }}')"
-                    data-nama="{{ $ortu->nama }}"
-                    data-telp="{{ $ortu->no_telp }}"
-                    data-qr="{{ $ortu->qr_code_penjemput }}"
-                    data-siswa="{{ $ortu->siswa->pluck('nama')->implode(', ') ?: '-' }}"
-                    style="font-size: 12px; color: #16a34a; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
-                    <i class="fa-solid fa-qrcode"></i> Lihat QR
-                  </button>
-                </div>
+                <button type="button" class="btn btn-sm btn-link p-0 btn-view-qr"
+                  onclick="openQrModal('{{ addslashes($ortu->nama) }}', '{{ addslashes($ortu->no_telp) }}', '{{ addslashes($ortu->qr_code_penjemput) }}', '{{ addslashes($ortu->siswa->pluck('nama')->implode(', ') ?: '-') }}')"
+                  data-nama="{{ $ortu->nama }}"
+                  data-telp="{{ $ortu->no_telp }}"
+                  data-qr="{{ $ortu->qr_code_penjemput }}"
+                  data-siswa="{{ $ortu->siswa->pluck('nama')->implode(', ') ?: '-' }}"
+                  style="font-size: 12.5px; color: #16a34a; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">
+                  <i class="fa-solid fa-qrcode"></i> Lihat Kode QR
+                </button>
               @else
                 <span class="text-muted" style="font-size: 12px;">Belum ada kode QR</span>
               @endif
@@ -81,14 +63,14 @@
                 <!-- Tombol Edit -->
                 <button type="button" class="btn btn-sm btn-outline-primary btn-edit-ortu"
                   title="Ubah Data"
-                  style="border-radius: 8px; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;"
+                  style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
                   data-id="{{ $ortu->id_ortu_wali }}"
                   data-nama="{{ $ortu->nama }}"
                   data-telp="{{ $ortu->no_telp }}"
                   data-qr="{{ $ortu->qr_code_penjemput }}"
                   data-toggle="modal"
                   data-target="#modalEditOrtu">
-                  <i class="fa-solid fa-pencil"></i>
+                  Edit
                 </button>
 
                 <!-- Tombol Hapus -->
@@ -99,9 +81,9 @@
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger"
                     title="Hapus Data"
-                    style="border-radius: 8px; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;"
+                    style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
                     onclick="event.stopPropagation();">
-                    <i class="fa-solid fa-trash"></i>
+                    Hapus
                   </button>
                 </form>
               </div>
@@ -116,49 +98,6 @@
           @endforelse
         </tbody>
       </table>
-    </div>
-  </div>
-
-
-  <!-- ============ Modal Tambah Orang Tua ============ -->
-  <div class="modal fade" id="modalTambahOrtu" tabindex="-1" role="dialog" aria-labelledby="modalTambahOrtuLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        <form action="{{ route('admin.orang-tua.store') }}" method="POST">
-          @csrf
-          <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
-            <h5 class="modal-title" id="modalTambahOrtuLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-user-plus text-success mr-2"></i> Tambah Orang Tua / Wali
-            </h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body" style="padding: 20px 24px;">
-
-            <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Lengkap <span class="text-danger">*</span></label>
-              <input type="text" name="nama" class="form-control" placeholder="Contoh: Bapak Hendra Kusuma" required style="border-radius: 8px;">
-            </div>
-
-            <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Nomor Telepon <span class="text-danger">*</span></label>
-              <input type="text" name="no_telp" class="form-control" placeholder="Contoh: 08123456789" required style="border-radius: 8px;">
-            </div>
-
-            <div class="form-group mb-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Kode QR Penjemput <span class="text-danger">*</span></label>
-              <input type="text" name="qr_code_penjemput" class="form-control" placeholder="Contoh: ORTU-TK-004" required style="border-radius: 8px; font-family: monospace;">
-              <small class="text-muted">Ketik manual kode unik penjemput untuk orang tua/wali ini.</small>
-            </div>
-
-          </div>
-          <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 14px 24px;">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Batal</button>
-            <button type="submit" class="btn btn-success" style="border-radius: 8px; font-weight: 600; background: var(--primary);">Simpan Data</button>
-          </div>
-        </form>
-      </div>
     </div>
   </div>
 
@@ -212,12 +151,9 @@
       <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.2); overflow: hidden;">
         
         <div class="modal-header" style="background: #16a34a; color: #ffffff; padding: 16px 20px; border: none;">
-          <div>
-            <h5 class="modal-title" id="modalQrCodeLabel" style="font-weight: 800; font-size: 15.5px; margin: 0; color: #ffffff;">
-              Kartu QR Code Penjemput
-            </h5>
-            <small style="color: #dcfce7; font-size: 11.5px;">TK Harapan Bunda &bull; <span id="modalQrNamaHeader">Penjemput Murid</span></small>
-          </div>
+          <h5 class="modal-title" id="modalQrCodeLabel" style="font-weight: 800; font-size: 15.5px; margin: 0; color: #ffffff;">
+            Kartu Identitas Orang Tua/Wali Siswa
+          </h5>
           <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.9; outline: none; background: none; border: none; font-size: 20px;">
             <span aria-hidden="true">&times;</span>
           </button>
@@ -226,12 +162,10 @@
         <div class="modal-body text-center" style="padding: 22px 20px;">
           <!-- Printable Card Container -->
           <div id="printableQrCard" style="background: #ffffff; border: 2px dashed #86efac; border-radius: 12px; padding: 18px 14px;">
-            <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #16a34a; margin-bottom: 2px;">
-              Kartu Penjemput Resmi
+            <div id="modalQrNamaHeader" style="font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 2px;">
+              Penjemput Murid
             </div>
-            <div style="font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 12px;">
-              TK Harapan Bunda
-            </div>
+            <div id="modalQrWaliSub" style="font-size: 12.5px; font-weight: 600; color: #64748b; margin-bottom: 12px;"></div>
 
             <!-- Gambar Target untuk QR Code -->
             <div style="display: flex; justify-content: center; align-items: center; margin: 0 auto 12px auto; min-height: 200px;">
@@ -259,11 +193,13 @@
 @section('scripts')
 <!-- Library QR Code Generator (Lokal) -->
 <script src="{{ asset('adward/js/qrcode.min.js') }}"></script>
+<script src="{{ asset('js/qr-card.js') }}?v=4"></script>
 
 <script>
   // Fungsi Buka Modal & Generate Gambar QR
   function openQrModal(nama, telp, qr, siswa) {
     $('#modalQrNamaHeader').text(nama || 'Penjemput Murid');
+    $('#modalQrWaliSub').text(siswa ? 'Orang tua/Wali dari ' + siswa : '');
     $('#modalQrCodeText').text(qr || '-');
 
     let imgUrl = '';
@@ -294,11 +230,21 @@
       qrImg.src = imgUrl;
     }
 
-    // Atur tombol download
+    // Atur tombol download dengan label identitas penjemput / orang tua
     const downloadBtn = document.getElementById('btnDownloadQr');
     if (downloadBtn) {
       downloadBtn.href = imgUrl;
       downloadBtn.download = 'QR-' + String(nama || 'Penjemput').replace(/[^a-zA-Z0-9]/g, '_') + '.png';
+      if (typeof window.buildQrCardDataUrl === 'function') {
+        window.buildQrCardDataUrl({
+          qrImgSrc: imgUrl,
+          ownerName: nama || 'Penjemput Murid',
+          subText: siswa ? 'Orang Tua/Wali ' + siswa : '',
+          qrCodeText: qr || '-'
+        }).then(function(cardUrl) {
+          if (cardUrl) downloadBtn.href = cardUrl;
+        });
+      }
     }
 
     // Buka modal secara langsung

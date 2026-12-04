@@ -11,13 +11,7 @@ class KalenderController extends Controller
 {
     public function index()
     {
-        try {
-            $kalenderList = KalenderAkademik::orderBy('tanggal_mulai', 'asc')->get();
-        } catch (\Throwable $e) {
-            $kalenderList = collect();
-        }
-
-        return view('admin.kalender', compact('kalenderList'));
+        return redirect()->route('admin.sekolah', ['tab' => 'kalender']);
     }
 
     public function store(Request $request)
@@ -36,7 +30,7 @@ class KalenderController extends Controller
 
         KalenderAkademik::create(array_merge($validated, ['id_profil' => $idProfil]));
 
-        return redirect()->route('admin.kalender')->with('success', 'Agenda kalender berhasil ditambahkan!');
+        return redirect()->route('admin.sekolah', ['tab' => 'kalender'])->with('success', 'Agenda kalender berhasil ditambahkan!');
     }
 
     public function update(Request $request, int $id)
@@ -54,7 +48,7 @@ class KalenderController extends Controller
 
         $kalender->update($validated);
 
-        return redirect()->route('admin.kalender')->with('success', 'Agenda kalender berhasil diperbarui!');
+        return redirect()->route('admin.sekolah', ['tab' => 'kalender'])->with('success', 'Agenda kalender berhasil diperbarui!');
     }
 
     public function destroy(int $id)
@@ -62,7 +56,7 @@ class KalenderController extends Controller
         $kalender = KalenderAkademik::findOrFail($id);
         $kalender->delete();
 
-        return redirect()->route('admin.kalender')->with('success', 'Agenda kalender berhasil dihapus!');
+        return redirect()->route('admin.sekolah', ['tab' => 'kalender'])->with('success', 'Agenda kalender berhasil dihapus!');
     }
 }
 

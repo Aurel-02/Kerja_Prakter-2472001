@@ -4,39 +4,6 @@
 
 @section('content')
 
-  <!-- Flash Messages -->
-  @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px; font-weight: 600; border: none; background: #dcfce7; color: #15803d; box-shadow: 0 4px 12px rgba(22,163,74,0.08);">
-      <i class="fa-solid fa-circle-check mr-2"></i> {{ session('success') }}
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="opacity: 0.8; outline: none;">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-  @endif
-
-  @if(session('error'))
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px; font-weight: 600; border: none; background: #fee2e2; color: #b91c1c; box-shadow: 0 4px 12px rgba(185,28,28,0.08);">
-      <i class="fa-solid fa-circle-exclamation mr-2"></i> {{ session('error') }}
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="opacity: 0.8; outline: none;">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-  @endif
-
-  @if($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px; font-weight: 600; border: none; background: #fee2e2; color: #b91c1c; box-shadow: 0 4px 12px rgba(185,28,28,0.08);">
-      <i class="fa-solid fa-triangle-exclamation mr-2"></i> Mohon periksa kembali form:
-      <ul class="mb-0 mt-2 pl-3" style="font-weight: 500; font-size: 13px;">
-        @foreach($errors->all() as $error)
-          <li>{{ $error }}</li>
-        @endforeach
-      </ul>
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="opacity: 0.8; outline: none;">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-  @endif
-
   <!-- Header Halaman -->
   <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 22px; gap: 12px;">
     <div>
@@ -114,7 +81,7 @@
                 <!-- Tombol Ubah Data -->
                 <button type="button" class="btn btn-sm btn-outline-primary btn-edit-user"
                   title="Ubah Data Akun"
-                  style="border-radius: 8px; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;"
+                  style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
                   data-id="{{ $u->id_user }}"
                   data-nama="{{ $u->nama }}"
                   data-username="{{ $u->username }}"
@@ -124,7 +91,7 @@
                   data-is-self="{{ Auth::id() == $u->id_user ? '1' : '0' }}"
                   data-toggle="modal"
                   data-target="#modalEditUser">
-                  <i class="fa-solid fa-pencil"></i>
+                  Edit
                 </button>
 
                 <!-- Tombol Hapus -->
@@ -134,16 +101,16 @@
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger"
                       title="Hapus Akun"
-                      style="border-radius: 8px; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
-                      <i class="fa-solid fa-trash-can"></i>
+                      style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;">
+                      Hapus
                     </button>
                   </form>
                 @else
                   <button type="button" class="btn btn-sm btn-outline-secondary"
                     title="Tidak dapat menghapus akun sendiri yang sedang aktif"
                     disabled
-                    style="border-radius: 8px; width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; opacity: 0.4; cursor: not-allowed;">
-                    <i class="fa-solid fa-trash-can"></i>
+                    style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; opacity: 0.4; cursor: not-allowed;">
+                    Hapus
                   </button>
                 @endif
               </div>

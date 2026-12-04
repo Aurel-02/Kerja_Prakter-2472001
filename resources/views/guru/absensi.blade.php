@@ -9,53 +9,39 @@
     $isPenjemputanTab = ($activeTab ?? 'absensi') === 'penjemputan';
   @endphp
 
-  <!-- Flash Messages -->
-  @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border-radius: 12px; font-weight: 600; border: none; background: #dcfce7; color: #15803d;">
-      <i class="fa-solid fa-circle-check mr-2"></i> {{ session('success') }}
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="opacity: 0.8; outline: none;">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-  @endif
-
   <!-- Header & Tab Switcher -->
   <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 20px; gap: 12px;">
     <div>
       <h1 class="page-header-title">Catat Presensi</h1>
-      <p class="page-header-sub mb-0">Kelola absensi kehadiran harian siswa dan verifikasi QR penjemputan orang tua dalam satu halaman.</p>
+      <p class="page-header-sub mb-0">Absensi kehadiran harian siswa dan verifikasi QR penjemputan orang tua.</p>
     </div>
 
-    <!-- Tab Pills -->
-    <ul class="nav nav-pills" id="qrMainTabs" role="tablist" style="background: #ffffff; padding: 5px; border-radius: 12px; border: 1px solid #e2e8f0; gap: 4px;">
-      <li class="nav-item" role="presentation">
-        <a class="nav-link {{ !$isPenjemputanTab ? 'active' : '' }}" id="tab-absensi-link" data-toggle="pill" href="#paneAbsensi" role="tab" aria-controls="paneAbsensi" aria-selected="{{ !$isPenjemputanTab ? 'true' : 'false' }}" style="border-radius: 8px; font-size: 13px; font-weight: 700; padding: 8px 16px;">
-          <i class="fa-solid fa-user-check mr-1"></i> Absensi Hadir
-        </a>
-      </li>
-      <li class="nav-item" role="presentation">
-        <a class="nav-link {{ $isPenjemputanTab ? 'active' : '' }}" id="tab-penjemputan-link" data-toggle="pill" href="#panePenjemputan" role="tab" aria-controls="panePenjemputan" aria-selected="{{ $isPenjemputanTab ? 'true' : 'false' }}" style="border-radius: 8px; font-size: 13px; font-weight: 700; padding: 8px 16px;">
-          <i class="fa-solid fa-qrcode mr-1"></i> Penjemputan Pulang
-          <span class="badge badge-light ml-1" id="tabWaitingBadge" style="font-size: 11px;">{{ isset($menungguPenjemputan) ? $menungguPenjemputan->count() : 0 }}</span>
-        </a>
-      </li>
-    </ul>
+    <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+      <!-- Tab Pills -->
+      <ul class="nav nav-pills" id="qrMainTabs" role="tablist" style="background: #ffffff; padding: 5px; border-radius: 12px; border: 1px solid #e2e8f0; gap: 4px;">
+        <li class="nav-item" role="presentation">
+          <a class="nav-link {{ !$isPenjemputanTab ? 'active' : '' }}" id="tab-absensi-link" data-toggle="pill" href="#paneAbsensi" role="tab" aria-controls="paneAbsensi" aria-selected="{{ !$isPenjemputanTab ? 'true' : 'false' }}" style="border-radius: 8px; font-size: 13px; font-weight: 700; padding: 8px 16px;">
+            <i class="fa-solid fa-user-check mr-1"></i> Absensi Hadir
+          </a>
+        </li>
+        <li class="nav-item" role="presentation">
+          <a class="nav-link {{ $isPenjemputanTab ? 'active' : '' }}" id="tab-penjemputan-link" data-toggle="pill" href="#panePenjemputan" role="tab" aria-controls="panePenjemputan" aria-selected="{{ $isPenjemputanTab ? 'true' : 'false' }}" style="border-radius: 8px; font-size: 13px; font-weight: 700; padding: 8px 16px;">
+            <i class="fa-solid fa-qrcode mr-1"></i> Penjemputan Pulang
+            <span class="badge badge-light ml-1" id="tabWaitingBadge" style="font-size: 11px;">{{ isset($menungguPenjemputan) ? $menungguPenjemputan->count() : 0 }}</span>
+          </a>
+        </li>
+      </ul>
+
+      <a href="{{ route($routePrefix . '.riwayat-presensi') }}" class="btn btn-outline-success" style="border-radius: 10px; font-size: 13px; font-weight: 700; padding: 9px 16px;">
+        <i class="fas fa-history mr-1"></i> Riwayat Presensi
+      </a>
+    </div>
   </div>
 
   <div class="tab-content" id="qrMainTabsContent">
 
     <!-- ==================== TAB 1: ABSENSI HADIR (QR) ==================== -->
     <div class="tab-pane fade {{ !$isPenjemputanTab ? 'show active' : '' }}" id="paneAbsensi" role="tabpanel" aria-labelledby="tab-absensi-link">
-
-      <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
-        <div style="font-size: 13px; font-weight: 600; color: #475569;">
-          Menampilkan absensi tanggal: <strong style="color: #0f172a;">{{ $tanggalFormatted }}</strong>
-        </div>
-        <form action="{{ route($routePrefix . '.absensi') }}" method="GET" class="d-flex align-items-center" style="gap: 8px;">
-          <label for="filterTanggal" class="mb-0" style="font-size: 12.5px; font-weight: 700; color: #475569;">Tanggal:</label>
-          <input type="date" id="filterTanggal" name="tanggal" value="{{ $tanggal }}" onchange="this.form.submit()" class="form-control" style="border-radius: 8px; font-size: 13px; width: auto; font-weight: 600;">
-        </form>
-      </div>
 
       <div class="row">
         <!-- Kolom Kiri: Kamera Scanner Absensi -->
@@ -66,7 +52,6 @@
                 <h2 class="card-title-main">Kamera Pemindai Absensi</h2>
                 <div class="card-subtitle-small">Arahkan kamera ke QR Code milik Siswa</div>
               </div>
-              <span id="absenStatusBadge" class="badge-pill badge-yellow">Kamera Siap</span>
             </div>
 
             <div id="absenAlertFeedback" style="display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;"></div>
@@ -121,10 +106,12 @@
                 <h2 class="card-title-main">Rekap Absensi ({{ $tanggalFormatted }})</h2>
                 <div class="card-subtitle-small">Total {{ $totalSiswa }} siswa terdaftar</div>
               </div>
-              <div class="d-flex flex-wrap" style="gap: 6px;">
-                <span class="badge-pill badge-green" id="countHadirBadge">Hadir: {{ $totalHadir }}</span>
-                <span class="badge-pill badge-blue" id="countIzinSakitBadge">Izin/Sakit: {{ $totalIzin + $totalSakit }}</span>
-                <span class="badge-pill badge-yellow" id="countBelumBadge">Belum: {{ $totalBelumAbsen }}</span>
+              <div class="d-inline-flex flex-wrap align-items-center" style="gap: 10px; font-size: 12.5px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 12px;">
+                <span>Hadir: <strong id="countHadirBadge" style="color: #1e293b;">{{ $totalHadir }}</strong></span>
+                <span style="color: #cbd5e1;">|</span>
+                <span>Izin/Sakit: <strong id="countIzinSakitBadge" style="color: #1e293b;">{{ $totalIzin + $totalSakit }}</strong></span>
+                <span style="color: #cbd5e1;">|</span>
+                <span>Belum: <strong id="countBelumBadge" style="color: #1e293b;">{{ $totalBelumAbsen }}</strong></span>
               </div>
             </div>
 
@@ -208,7 +195,6 @@
                 <h2 class="card-title-main" id="jemputScannerTitle">Kamera Pemindai (Siswa)</h2>
                 <div class="card-subtitle-small" id="jemputScannerHint">Klik "Absen Pulang" pada daftar siswa atau pindai QR Siswa</div>
               </div>
-              <span id="jemputStatusBadge" class="badge-pill badge-yellow">Kamera Siap</span>
             </div>
 
             <div style="position: relative; background: #0f172a; border-radius: 12px; overflow: hidden; min-height: 220px; max-width: 280px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
@@ -634,7 +620,7 @@
   let isScanningAbsen = false;
   let absenCooldown = false;
 
-  const absenStatusBadge = document.getElementById('absenStatusBadge');
+  const absenStatusBadge = document.getElementById('absenStatusBadge') || {};
   const btnStartAbsen = document.getElementById('btnStartAbsen');
   const btnStopAbsen = document.getElementById('btnStopAbsen');
   const cameraSelectionAbsen = document.getElementById('cameraSelectionAbsen');
@@ -727,11 +713,11 @@
     const belumBadge = document.getElementById('countBelumBadge');
     if (hadirBadge) {
       const curr = parseInt(hadirBadge.textContent.replace(/\D/g, '')) || 0;
-      hadirBadge.textContent = 'Hadir: ' + (curr + 1);
+      hadirBadge.textContent = curr + 1;
     }
     if (belumBadge && wasBelum) {
       const currB = Math.max(0, (parseInt(belumBadge.textContent.replace(/\D/g, '')) || 1) - 1);
-      belumBadge.textContent = 'Belum: ' + currB;
+      belumBadge.textContent = currB;
     }
   }
 
@@ -791,7 +777,7 @@
   let lastScannedSiswa = null;
   let jemputCooldown = false;
 
-  const jemputStatusBadge = document.getElementById('jemputStatusBadge');
+  const jemputStatusBadge = document.getElementById('jemputStatusBadge') || {};
   const btnStartJemput = document.getElementById('btnStartJemput');
   const btnStopJemput = document.getElementById('btnStopJemput');
   const cameraSelectionJemput = document.getElementById('cameraSelectionJemput');

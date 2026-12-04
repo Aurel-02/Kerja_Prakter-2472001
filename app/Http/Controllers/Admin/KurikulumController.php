@@ -11,13 +11,7 @@ class KurikulumController extends Controller
 {
     public function index()
     {
-        try {
-            $kurikulumList = Kurikulum::all();
-        } catch (\Throwable $e) {
-            $kurikulumList = collect();
-        }
-
-        return view('admin.kurikulum', compact('kurikulumList'));
+        return redirect()->route('admin.sekolah', ['tab' => 'kurikulum']);
     }
 
     public function store(Request $request)
@@ -33,7 +27,7 @@ class KurikulumController extends Controller
 
         Kurikulum::create(array_merge($validated, ['id_profil' => $idProfil]));
 
-        return redirect()->route('admin.kurikulum')->with('success', 'Data kurikulum berhasil ditambahkan!');
+        return redirect()->route('admin.sekolah', ['tab' => 'kurikulum'])->with('success', 'Data kurikulum berhasil ditambahkan!');
     }
 
     public function update(Request $request, int $id)
@@ -48,7 +42,7 @@ class KurikulumController extends Controller
 
         $kurikulum->update($validated);
 
-        return redirect()->route('admin.kurikulum')->with('success', 'Data kurikulum berhasil diperbarui!');
+        return redirect()->route('admin.sekolah', ['tab' => 'kurikulum'])->with('success', 'Data kurikulum berhasil diperbarui!');
     }
 
     public function destroy(int $id)
@@ -56,7 +50,7 @@ class KurikulumController extends Controller
         $kurikulum = Kurikulum::findOrFail($id);
         $kurikulum->delete();
 
-        return redirect()->route('admin.kurikulum')->with('success', 'Data kurikulum berhasil dihapus!');
+        return redirect()->route('admin.sekolah', ['tab' => 'kurikulum'])->with('success', 'Data kurikulum berhasil dihapus!');
     }
 }
 

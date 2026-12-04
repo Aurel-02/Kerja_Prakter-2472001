@@ -26,20 +26,23 @@ class OrangTuaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama'              => 'required|string|max:255',
-            'no_telp'           => 'required|string|max:50',
-            'qr_code_penjemput' => 'required|string|max:255|unique:orang_tua_wali,qr_code_penjemput',
+            'nama'    => 'required|string|max:255',
+            'no_telp' => 'required|string|max:50',
         ], [
-            'nama.required'              => 'Nama orang tua / wali wajib diisi.',
-            'no_telp.required'           => 'Nomor telepon wajib diisi.',
-            'qr_code_penjemput.required' => 'Kode QR penjemput wajib diisi secara manual.',
-            'qr_code_penjemput.unique'   => 'Kode QR ini sudah digunakan oleh orang tua / wali lain.',
+            'nama.required'    => 'Nama orang tua / wali wajib diisi.',
+            'no_telp.required' => 'Nomor telepon wajib diisi.',
         ]);
+
+        $nextNumber = (int) OrangTuaWali::max('id_ortu_wali') + 1;
+        do {
+            $qrCode = 'ORTU-TK-' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+            $nextNumber++;
+        } while (OrangTuaWali::where('qr_code_penjemput', $qrCode)->exists());
 
         OrangTuaWali::create([
             'nama'              => $request->nama,
             'no_telp'           => $request->no_telp,
-            'qr_code_penjemput' => trim($request->qr_code_penjemput),
+            'qr_code_penjemput' => $qrCode,
         ]);
 
         return redirect()->route('admin.orang-tua')

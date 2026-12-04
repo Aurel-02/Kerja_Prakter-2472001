@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\KalenderAkademik;
+use App\Models\Kurikulum;
 use App\Models\Sekolah;
+use App\Models\StrukturSekolah;
 use Illuminate\Http\Request;
 
 class SekolahController extends Controller
@@ -11,7 +14,26 @@ class SekolahController extends Controller
     public function index()
     {
         $sekolah = Sekolah::first();
-        return view('admin.sekolah', compact('sekolah'));
+
+        try {
+            $guruList = StrukturSekolah::orderBy('nama', 'asc')->get();
+        } catch (\Throwable $e) {
+            $guruList = collect();
+        }
+
+        try {
+            $kurikulumList = Kurikulum::all();
+        } catch (\Throwable $e) {
+            $kurikulumList = collect();
+        }
+
+        try {
+            $kalenderList = KalenderAkademik::orderBy('tanggal_mulai', 'asc')->get();
+        } catch (\Throwable $e) {
+            $kalenderList = collect();
+        }
+
+        return view('admin.sekolah', compact('sekolah', 'guruList', 'kurikulumList', 'kalenderList'));
     }
 
     public function update(Request $request)
