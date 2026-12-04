@@ -146,18 +146,27 @@
       const femaleCount = {{ (int) $totalPerempuan }};
       const hasData = (maleCount + femaleCount) > 0;
 
-      new Chart(ctxDonut, {
+      const data = {
+        labels: [
+          'Laki-laki',
+          'Perempuan'
+        ],
+        datasets: [{
+          label: 'Distribusi Siswa',
+          data: hasData ? [maleCount, femaleCount] : [0, 0],
+          backgroundColor: [
+            '#16a34a',
+            '#86efac'
+          ],
+          borderWidth: 2,
+          borderColor: '#ffffff',
+          hoverOffset: 4
+        }]
+      };
+
+      const config = {
         type: 'doughnut',
-        data: {
-          labels: ['Laki-laki', 'Perempuan'],
-          datasets: [{
-            data: hasData ? [maleCount, femaleCount] : [0, 0],
-            backgroundColor: ['#16a34a', '#86efac'],
-            borderWidth: 2,
-            borderColor: '#ffffff',
-            hoverOffset: 4
-          }]
-        },
+        data: data,
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -176,7 +185,9 @@
             }
           }
         }
-      });
+      };
+
+      new Chart(ctxDonut, config);
     }
   });
 </script>

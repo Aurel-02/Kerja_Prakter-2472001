@@ -83,20 +83,6 @@
         </a>
       </li>
 
-      <li class="nav-item {{ request()->routeIs('guru.kalender*') ? 'active' : '' }}">
-        <a class="nav-link" href="{{ route('guru.kalender') }}">
-          <i class="fas fa-fw fa-calendar-alt"></i>
-          <span>Kalender Akademik</span>
-        </a>
-      </li>
-
-      <li class="nav-item {{ request()->routeIs('guru.kurikulum*') ? 'active' : '' }}">
-        <a class="nav-link" href="{{ route('guru.kurikulum') }}">
-          <i class="fas fa-fw fa-book-open"></i>
-          <span>Kurikulum Belajar</span>
-        </a>
-      </li>
-
       <hr class="sidebar-divider">
 
       <!-- Logout -->
