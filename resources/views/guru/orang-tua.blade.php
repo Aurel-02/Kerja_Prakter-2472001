@@ -8,7 +8,7 @@
   <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 22px; gap: 12px;">
     <div>
       <h1 class="page-header-title">Data Orang Tua / Wali</h1>
-      <p class="page-header-sub mb-0">Daftar kontak orang tua dan wali murid untuk keperluan komunikasi sekolah dan verifikasi penjemputan.</p>
+      <p class="page-header-sub mb-0">Daftar kontak orang tua dan wali murid TK Harapan Bunda.</p>
     </div>
     <span class="badge-pill badge-green" style="font-size: 12px; padding: 6px 14px;">{{ $orangTuaList->count() }} Terdaftar</span>
   </div>

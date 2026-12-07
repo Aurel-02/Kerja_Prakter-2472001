@@ -5,12 +5,9 @@
 @section('content')
 
   <!-- Judul Halaman -->
-  <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 22px; gap: 12px;">
-    <div>
-      <h1 class="page-header-title">Data Siswa-Siswi</h1>
-      <p class="page-header-sub mb-0">Daftar seluruh murid / peserta didik aktif di TK Harapan Bunda beserta informasi orang tua/wali dan kode QR siswa.</p>
-    </div>
-    <span class="badge-pill badge-green" style="font-size: 12px; padding: 6px 14px;">{{ $siswaList->count() }} Siswa Aktif</span>
+  <div style="margin-bottom: 22px;">
+    <h1 class="page-header-title">Data Siswa-Siswi</h1>
+    <p class="page-header-sub mb-0">Daftar seluruh peserta didik aktif di TK Harapan Bunda.</p>
   </div>
 
   <div class="admin-card">

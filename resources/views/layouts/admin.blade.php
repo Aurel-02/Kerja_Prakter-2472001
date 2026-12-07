@@ -152,9 +152,9 @@
           <ul class="navbar-nav ml-auto">
 
             <!-- Nav Item - Alerts -->
-            <li class="nav-item dropdown no-arrow mx-1">
-              <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="fas fa-bell fa-fw"></i>
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle px-2" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-bell fa-fw" style="font-size: 1.15rem;"></i>
                 <span class="badge badge-danger badge-counter">1</span>
               </a>
               <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="alertsDropdown">
@@ -173,6 +173,27 @@
                   </div>
                 </a>
                 <a class="dropdown-item text-center small text-gray-500" href="{{ route('admin.absensi') }}">Buka Catat Presensi</a>
+              </div>
+            </li>
+
+            <!-- Nav Item - User Profile Icon -->
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle px-2" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Profil">
+                <i class="fas fa-user-circle text-gray-600" style="font-size: 1.65rem;"></i>
+              </a>
+              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <div class="dropdown-header text-dark font-weight-bold">
+                  {{ auth()->user()->nama ?? auth()->user()->name ?? 'Administrator' }}
+                </div>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                  <i class="fas fa-tachometer-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                  Dashboard
+                </a>
+                <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logoutFormSidebar').submit();">
+                  <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                  Logout
+                </a>
               </div>
             </li>
 

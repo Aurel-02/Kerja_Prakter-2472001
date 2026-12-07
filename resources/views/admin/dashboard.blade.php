@@ -7,7 +7,7 @@
   <!-- Judul Halaman -->
   <div style="margin-bottom: 22px;">
     <h1 class="page-header-title">Dashboard Admin</h1>
-    <p class="page-header-sub">Selamat datang kembali! Berikut ringkasan data dan aktivitas di TK Harapan Bunda.</p>
+    <p class="page-header-sub">Selamat datang di Dashboard Admin TK Harapan Bunda.</p>
   </div>
 
   <!-- ================= BARIS 1: 3 KARTU STATISTIK (HIJAU KHAS WEB) ================= -->

@@ -19,9 +19,6 @@
         <span class="stat-value-big">{{ $totalSiswa }}</span>
         <span class="stat-sub-text">Total Siswa Aktif &rarr;</span>
       </div>
-      <div class="stat-icon-wrap stat-icon-green">
-        <i class="fa-solid fa-graduation-cap"></i>
-      </div>
     </a>
   </div>
 
