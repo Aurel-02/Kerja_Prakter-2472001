@@ -141,24 +141,46 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
-            
-            <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Pengguna <span class="text-danger">*</span></label>
-              <input type="text" name="nama" class="form-control" placeholder="Contoh: Budi Santoso, S.Pd" required style="border-radius: 8px;">
-              <small class="text-muted">Username login akan dibuat otomatis dari nama ini dan akun langsung berstatus Aktif.</small>
-            </div>
 
+            <!-- 1. Role Akses terlebih dahulu -->
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Password <span class="text-danger">*</span></label>
-              <input type="text" name="password" class="form-control" placeholder="Minimal 6 karakter" required minlength="6" style="border-radius: 8px; font-family: monospace;">
-            </div>
-
-            <div class="form-group mb-0">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Role Akses <span class="text-danger">*</span></label>
-              <select name="role" class="form-control" required style="border-radius: 8px;">
+              <select id="add_role" name="role" class="form-control" required style="border-radius: 8px;">
                 <option value="guru" selected>Guru / Pendidik</option>
                 <option value="admin">Administrator</option>
               </select>
+            </div>
+
+            <!-- 2a. Pilih Guru Terdaftar (otomatis isi nama & foto) -->
+            <div id="wrapPilihGuru" class="form-group mb-3">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Guru Terdaftar <span class="text-danger">*</span></label>
+              <select id="add_guru_nip" name="guru_nip" class="form-control" required style="border-radius: 8px;">
+                <option value="">-- Pilih Guru TK Harapan Bunda --</option>
+                @foreach($guruList as $g)
+                  <option value="{{ $g->nip }}" data-nama="{{ $g->nama }}" data-foto="{{ $g->foto ? asset($g->foto) : '' }}">
+                    {{ $g->nama }} ({{ $g->jabatan }})
+                  </option>
+                @endforeach
+              </select>
+              <small class="text-muted">Hanya guru yang terdaftar di Struktur Sekolah yang dapat dibuatkan akun. Foto profil otomatis mengikuti foto guru.</small>
+            </div>
+
+            <!-- 2b. Nama Admin (manual jika role = admin) -->
+            <div id="wrapNamaAdmin" class="form-group mb-3" style="display: none;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" id="add_nama_admin" name="nama" class="form-control" placeholder="Contoh: Administrator Sekolah" style="border-radius: 8px;">
+            </div>
+
+            <!-- 3. Username menggunakan Email -->
+            <div class="form-group mb-3">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Username (Email) <span class="text-danger">*</span></label>
+              <input type="email" name="username" class="form-control" placeholder="Contoh: nama@gmail.com" required style="border-radius: 8px;">
+            </div>
+
+            <!-- 4. Password -->
+            <div class="form-group mb-0">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Password <span class="text-danger">*</span></label>
+              <input type="text" name="password" class="form-control" placeholder="Minimal 6 karakter" required minlength="6" style="border-radius: 8px; font-family: monospace;">
             </div>
 
           </div>
@@ -276,6 +298,25 @@
       pageLength: 10,
       order: [[0, 'asc']]
     });
+
+    // Toggle input Nama Guru vs Nama Admin berdasarkan Role di Modal Tambah
+    function toggleTambahRoleFields() {
+      const role = $('#add_role').val();
+      if (role === 'guru') {
+        $('#wrapPilihGuru').show();
+        $('#add_guru_nip').prop('required', true);
+        $('#wrapNamaAdmin').hide();
+        $('#add_nama_admin').prop('required', false).val('');
+      } else {
+        $('#wrapPilihGuru').hide();
+        $('#add_guru_nip').prop('required', false).val('');
+        $('#wrapNamaAdmin').show();
+        $('#add_nama_admin').prop('required', true);
+      }
+    }
+
+    $('#add_role').on('change', toggleTambahRoleFields);
+    toggleTambahRoleFields();
 
     // Handle Modal Edit User
     $(document).on('click', '.btn-edit-user', function() {

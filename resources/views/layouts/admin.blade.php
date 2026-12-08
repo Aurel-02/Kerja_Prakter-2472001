@@ -177,24 +177,14 @@
             </li>
 
             <!-- Nav Item - User Profile Icon -->
-            <li class="nav-item dropdown no-arrow">
-              <a class="nav-link dropdown-toggle px-2" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Profil">
-                <i class="fas fa-user-circle text-gray-600" style="font-size: 1.65rem;"></i>
+            <li class="nav-item">
+              <a class="nav-link px-2" href="{{ route('profile.edit') }}" title="Edit Profil">
+                @if(auth()->check() && auth()->user()->foto)
+                  <img src="{{ asset(auth()->user()->foto) }}" alt="Profil" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover; border: 2px solid #dcfce7;">
+                @else
+                  <i class="fas fa-user-circle text-gray-600" style="font-size: 1.65rem;"></i>
+                @endif
               </a>
-              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
-                <div class="dropdown-header text-dark font-weight-bold">
-                  {{ auth()->user()->nama ?? auth()->user()->name ?? 'Administrator' }}
-                </div>
-                <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
-                  <i class="fas fa-tachometer-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                  Dashboard
-                </a>
-                <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logoutFormSidebar').submit();">
-                  <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                  Logout
-                </a>
-              </div>
             </li>
 
           </ul>

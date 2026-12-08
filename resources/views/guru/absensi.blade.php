@@ -115,10 +115,30 @@
               </div>
             </div>
 
+            <form id="formBulkAbsen" action="{{ route($routePrefix . '.absensi.bulk-status') }}" method="POST" class="d-none align-items-center flex-wrap mb-3 p-2" style="gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+              @csrf
+              <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+              <div id="bulkHiddenInputs"></div>
+              <span style="font-size: 12.5px; font-weight: 700; color: #1e293b;" class="mr-1">
+                <span id="bulkSelectedCount">0</span> siswa dipilih:
+              </span>
+              <select name="status" class="form-control form-control-sm" style="width: auto; border-radius: 8px; font-weight: 600;" required>
+                <option value="hadir">Hadir</option>
+                <option value="izin">Izin</option>
+                <option value="sakit">Sakit</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-success font-weight-bold" style="border-radius: 8px; padding: 5px 14px;">
+                Simpan Absensi
+              </button>
+            </form>
+
             <div class="table-responsive" style="margin: 0 -8px;">
               <table id="tableAbsensi" class="custom-table" style="width: 100%;">
                 <thead>
                   <tr>
+                    <th style="width: 36px; text-align: center;">
+                      <input type="checkbox" id="checkAllSiswa" title="Pilih Semua">
+                    </th>
                     <th style="width: 42px; text-align: center;">No</th>
                     <th>Nama Siswa</th>
                     <th style="width: 100px; text-align: center;">Jam Masuk</th>
@@ -127,13 +147,16 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @forelse($siswaList as $index => $s)
+                  @foreach($siswaList as $index => $s)
                     @php
                       $absen = $absensiMap->get($s->id_siswa);
                       $status = $absen ? $absen->status : 'belum';
                       $jamMasuk = ($absen && $absen->waktu_masuk) ? \Carbon\Carbon::parse($absen->waktu_masuk)->format('H:i') . ' WIB' : '-';
                     @endphp
                     <tr id="row-siswa-{{ $s->id_siswa }}">
+                      <td style="text-align: center;">
+                        <input type="checkbox" class="check-siswa-item" value="{{ $s->id_siswa }}">
+                      </td>
                       <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
                       <td>
                         <div style="font-weight: 700; color: #1e293b; font-size: 13px;">{{ $s->nama }}</div>
@@ -169,11 +192,7 @@
                         </button>
                       </td>
                     </tr>
-                  @empty
-                    <tr>
-                      <td colspan="5" class="text-center py-4 text-muted">Belum ada data siswa terdaftar.</td>
-                    </tr>
-                  @endforelse
+                  @endforeach
                 </tbody>
               </table>
             </div>
@@ -1148,17 +1167,74 @@
 
   // ==================== INISIALISASI HALAMAN ====================
   $(document).ready(function () {
-    $('#tableAbsensi').DataTable({
+    const tableAbsensi = $('#tableAbsensi').DataTable({
       language: {
         search: 'Cari:',
         lengthMenu: 'Tampilkan _MENU_ data',
         info: 'Menampilkan _START_ - _END_ dari _TOTAL_ siswa',
         infoEmpty: 'Tidak ada data',
         paginate: { first: 'Pertama', last: 'Terakhir', next: 'Berikutnya', previous: 'Sebelumnya' },
-        zeroRecords: 'Siswa tidak ditemukan'
+        zeroRecords: 'Siswa tidak ditemukan',
+        emptyTable: 'Belum ada data siswa terdaftar.'
       },
-      columnDefs: [{ orderable: false, targets: [4] }],
+      columnDefs: [{ orderable: false, targets: [0, 5] }],
+      order: [[1, 'asc']],
       pageLength: 10
+    });
+
+    const selectedSiswaIds = new Set();
+
+    function syncBulkAbsenBar() {
+      const formBulk = $('#formBulkAbsen');
+      const countEl = $('#bulkSelectedCount');
+      const hiddenContainer = $('#bulkHiddenInputs');
+
+      countEl.text(selectedSiswaIds.size);
+      hiddenContainer.empty();
+
+      if (selectedSiswaIds.size > 0) {
+        formBulk.removeClass('d-none').addClass('d-flex');
+        selectedSiswaIds.forEach(function (id) {
+          hiddenContainer.append('<input type="hidden" name="id_siswa[]" value="' + id + '">');
+        });
+      } else {
+        formBulk.removeClass('d-flex').addClass('d-none');
+      }
+
+      const visibleChecks = $('#tableAbsensi tbody .check-siswa-item');
+      const allChecked = visibleChecks.length > 0 && visibleChecks.filter(':checked').length === visibleChecks.length;
+      $('#checkAllSiswa').prop('checked', allChecked);
+    }
+
+    $('#checkAllSiswa').on('change', function () {
+      const isChecked = $(this).is(':checked');
+      $('#tableAbsensi tbody .check-siswa-item').each(function () {
+        $(this).prop('checked', isChecked);
+        const val = String($(this).val());
+        if (isChecked) {
+          selectedSiswaIds.add(val);
+        } else {
+          selectedSiswaIds.delete(val);
+        }
+      });
+      syncBulkAbsenBar();
+    });
+
+    $(document).on('change', '.check-siswa-item', function () {
+      const val = String($(this).val());
+      if ($(this).is(':checked')) {
+        selectedSiswaIds.add(val);
+      } else {
+        selectedSiswaIds.delete(val);
+      }
+      syncBulkAbsenBar();
+    });
+
+    tableAbsensi.on('draw.dt', function () {
+      $('#tableAbsensi tbody .check-siswa-item').each(function () {
+        $(this).prop('checked', selectedSiswaIds.has(String($(this).val())));
+      });
+      syncBulkAbsenBar();
     });
 
     $(document).on('click', '.btn-edit-absen', function () {

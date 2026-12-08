@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\SekolahController;
 use App\Http\Controllers\Admin\SiswaController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Guru\AbsensiController as GuruAbsensiController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\KalenderController as GuruKalenderController;
@@ -24,6 +25,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Edit Profil Akun (Admin & Guru)
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
 
 // Public Page Routes
 Route::get('/', [PublicController::class, 'home'])->name('home');
@@ -95,6 +102,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/absensi', [GuruAbsensiController::class, 'index'])->name('absensi');
     Route::post('/absensi/scan', [GuruAbsensiController::class, 'scanQr'])->name('absensi.scan');
     Route::post('/absensi/status', [GuruAbsensiController::class, 'updateStatus'])->name('absensi.status');
+    Route::post('/absensi/bulk-status', [GuruAbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
     Route::get('/riwayat-presensi', [GuruAbsensiController::class, 'riwayat'])->name('riwayat-presensi');
 });
 
@@ -111,6 +119,7 @@ Route::prefix('guru')->name('guru.')->middleware('auth')->group(function () {
     Route::get('/absensi', [GuruAbsensiController::class, 'index'])->name('absensi');
     Route::post('/absensi/scan', [GuruAbsensiController::class, 'scanQr'])->name('absensi.scan');
     Route::post('/absensi/status', [GuruAbsensiController::class, 'updateStatus'])->name('absensi.status');
+    Route::post('/absensi/bulk-status', [GuruAbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
     Route::get('/riwayat-presensi', [GuruAbsensiController::class, 'riwayat'])->name('riwayat-presensi');
 
     // Data Siswa, Orang Tua, Kalender & Kurikulum untuk Guru (Hanya Lihat)

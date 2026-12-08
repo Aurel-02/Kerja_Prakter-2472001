@@ -202,27 +202,72 @@ class AbsensiController extends Controller
             'keterangan' => 'nullable|string|max:255',
         ]);
 
-        $waktuMasuk = $validated['status'] === 'hadir' ? now()->format('H:i:s') : null;
+        $absensi = $this->syncAbsensiAndPenjemputan(
+            (int) $validated['id_siswa'],
+            $validated['tanggal'],
+            $validated['status'],
+            $validated['keterangan'] ?? null
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Status absensi berhasil diperbarui.',
+                'data'    => $absensi
+            ]);
+        }
+
+        return back()->with('success', 'Status absensi siswa berhasil diperbarui.');
+    }
+
+    /**
+     * Update Status Absensi Massal (Beberapa Siswa Sekaligus)
+     */
+    public function bulkUpdateStatus(Request $request)
+    {
+        $validated = $request->validate([
+            'id_siswa'   => 'required|array|min:1',
+            'id_siswa.*' => 'exists:siswa,id_siswa',
+            'tanggal'    => 'required|date',
+            'status'     => 'required|in:hadir,izin,sakit,alpha',
+            'keterangan' => 'nullable|string|max:255',
+        ]);
+
+        $ids = array_unique(array_map('intval', $validated['id_siswa']));
+        foreach ($ids as $siswaId) {
+            $this->syncAbsensiAndPenjemputan(
+                $siswaId,
+                $validated['tanggal'],
+                $validated['status'],
+                $validated['keterangan'] ?? null
+            );
+        }
+
+        return back()->with('success', 'Status absensi ' . count($ids) . ' siswa berhasil diperbarui menjadi ' . strtoupper($validated['status']) . '.');
+    }
+
+    private function syncAbsensiAndPenjemputan(int $siswaId, string $tanggal, string $status, ?string $keterangan = null): Absensi
+    {
+        $waktuMasuk = $status === 'hadir' ? now()->format('H:i:s') : null;
 
         $absensi = Absensi::updateOrCreate(
             [
-                'id_siswa' => $validated['id_siswa'],
-                'tanggal'  => $validated['tanggal'],
+                'id_siswa' => $siswaId,
+                'tanggal'  => $tanggal,
             ],
             [
                 'id_user'     => Auth::id() ?? 1,
                 'waktu_masuk' => $waktuMasuk,
-                'status'      => $validated['status'],
-                'keterangan'  => $validated['keterangan'] ?? ucfirst($validated['status']),
+                'status'      => $status,
+                'keterangan'  => $keterangan ?: ucfirst($status),
             ]
         );
 
-        // Sinkronkan dengan daftar penjemputan hari tersebut
-        $siswa = Siswa::find($validated['id_siswa']);
+        $siswa = Siswa::find($siswaId);
         if ($siswa && $siswa->id_ortu_wali) {
-            if ($validated['status'] === 'hadir') {
+            if ($status === 'hadir') {
                 $exists = Penjemputan::where('id_siswa', $siswa->id_siswa)
-                    ->whereDate('waktu', $validated['tanggal'])
+                    ->whereDate('waktu', $tanggal)
                     ->exists();
                 if (!$exists) {
                     Penjemputan::create([
@@ -235,23 +280,14 @@ class AbsensiController extends Controller
                     ]);
                 }
             } else {
-                // Jika diubah ke izin/sakit/alpha, hapus dari antrian menunggu penjemputan
                 Penjemputan::where('id_siswa', $siswa->id_siswa)
-                    ->whereDate('waktu', $validated['tanggal'])
+                    ->whereDate('waktu', $tanggal)
                     ->where('status', 'menunggu')
                     ->delete();
             }
         }
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Status absensi berhasil diperbarui.',
-                'data'    => $absensi
-            ]);
-        }
-
-        return back()->with('success', 'Status absensi siswa berhasil diperbarui.');
+        return $absensi;
     }
 
     /**
