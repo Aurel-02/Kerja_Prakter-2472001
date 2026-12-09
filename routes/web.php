@@ -104,6 +104,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/absensi/status', [GuruAbsensiController::class, 'updateStatus'])->name('absensi.status');
     Route::post('/absensi/bulk-status', [GuruAbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
     Route::get('/riwayat-presensi', [GuruAbsensiController::class, 'riwayat'])->name('riwayat-presensi');
+    Route::get('/riwayat-penjemputan', [GuruAbsensiController::class, 'riwayatPenjemputan'])->name('riwayat-penjemputan');
 });
 
 // Guru Routes (Dilindungi Auth Middleware)
@@ -121,6 +122,7 @@ Route::prefix('guru')->name('guru.')->middleware('auth')->group(function () {
     Route::post('/absensi/status', [GuruAbsensiController::class, 'updateStatus'])->name('absensi.status');
     Route::post('/absensi/bulk-status', [GuruAbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
     Route::get('/riwayat-presensi', [GuruAbsensiController::class, 'riwayat'])->name('riwayat-presensi');
+    Route::get('/riwayat-penjemputan', [GuruAbsensiController::class, 'riwayatPenjemputan'])->name('riwayat-penjemputan');
 
     // Data Siswa, Orang Tua, Kalender & Kurikulum untuk Guru (Hanya Lihat)
     Route::get('/siswa', [GuruSiswaController::class, 'index'])->name('siswa');

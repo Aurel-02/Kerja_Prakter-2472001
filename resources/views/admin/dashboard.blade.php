@@ -63,7 +63,7 @@
       <div class="stat-text-side">
         <span class="stat-label-title">Pengguna</span>
         <span class="stat-value-big">{{ $totalPengguna }}</span>
-        <span class="stat-sub-text">{{ $totalAdmin }} Admin &bull; {{ $totalGuruAkun }} Guru</span>
+        <span class="stat-sub-text">Pengguna Terdaftar</span>
       </div>
     </div>
   </div>

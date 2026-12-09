@@ -24,7 +24,7 @@ class GaleriController extends Controller
     {
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
-            'kategori' => 'nullable|string|max:100',
+            'kategori' => 'required|in:Fasilitas,Kegiatan,Prestasi Siswa',
             'link_foto' => 'nullable|string|max:255',
             'foto_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'deskripsi' => 'nullable|string',
@@ -58,7 +58,7 @@ class GaleriController extends Controller
 
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
-            'kategori' => 'nullable|string|max:100',
+            'kategori' => 'required|in:Fasilitas,Kegiatan,Prestasi Siswa',
             'link_foto' => 'nullable|string|max:255',
             'foto_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'deskripsi' => 'nullable|string',

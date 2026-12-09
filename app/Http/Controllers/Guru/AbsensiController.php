@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\Absensi;
+use App\Models\KalenderAkademik;
 use App\Models\Penjemputan;
 use App\Models\Siswa;
 use Carbon\Carbon;
@@ -119,35 +120,31 @@ class AbsensiController extends Controller
             ->first();
 
         if ($existing && $existing->status === 'hadir') {
-            $jam = $existing->waktu_masuk ? Carbon::parse($existing->waktu_masuk)->format('H:i') . ' WIB' : '-';
             return response()->json([
                 'success'        => true,
                 'already_exists' => true,
-                'message'        => 'Siswa "' . $siswa->nama . '" sudah tercatat hadir pada pukul ' . $jam . '.',
+                'message'        => 'Siswa "' . $siswa->nama . '" sudah tercatat hadir hari ini.',
                 'data'           => [
                     'id_absensi'    => $existing->id_absensi,
                     'id_siswa'      => $siswa->id_siswa,
                     'nama'          => $siswa->nama,
                     'nis'           => $siswa->nis ?? '-',
                     'jenis_kelamin' => $siswa->jenis_kelamin ?? '-',
-                    'waktu_masuk'   => $jam,
                     'status'        => 'hadir',
                     'keterangan'    => $existing->keterangan,
                 ]
             ]);
         }
 
-        $waktuSekarang = now()->format('H:i:s');
         $absensi = Absensi::updateOrCreate(
             [
                 'id_siswa' => $siswa->id_siswa,
                 'tanggal'  => $tanggal,
             ],
             [
-                'id_user'     => Auth::id() ?? 1,
-                'waktu_masuk' => $waktuSekarang,
-                'status'      => 'hadir',
-                'keterangan'  => 'Scan QR Hadir',
+                'id_user'    => Auth::id() ?? 1,
+                'status'     => 'hadir',
+                'keterangan' => 'Hadir',
             ]
         );
 
@@ -183,7 +180,7 @@ class AbsensiController extends Controller
                 'id_ortu_wali'  => $siswa->id_ortu_wali,
                 'nama_ortu'     => $siswa->orangTua ? $siswa->orangTua->nama : '-',
                 'no_telp_ortu'  => $siswa->orangTua ? $siswa->orangTua->no_telp : '-',
-                'waktu_masuk'   => Carbon::parse($waktuSekarang)->format('H:i') . ' WIB',
+                'waktu'         => now()->format('H:i') . ' WIB',
                 'status'        => 'hadir',
                 'keterangan'    => $absensi->keterangan,
             ]
@@ -248,18 +245,15 @@ class AbsensiController extends Controller
 
     private function syncAbsensiAndPenjemputan(int $siswaId, string $tanggal, string $status, ?string $keterangan = null): Absensi
     {
-        $waktuMasuk = $status === 'hadir' ? now()->format('H:i:s') : null;
-
         $absensi = Absensi::updateOrCreate(
             [
                 'id_siswa' => $siswaId,
                 'tanggal'  => $tanggal,
             ],
             [
-                'id_user'     => Auth::id() ?? 1,
-                'waktu_masuk' => $waktuMasuk,
-                'status'      => $status,
-                'keterangan'  => $keterangan ?: ucfirst($status),
+                'id_user'    => Auth::id() ?? 1,
+                'status'     => $status,
+                'keterangan' => $keterangan ?: ucfirst($status),
             ]
         );
 
@@ -291,13 +285,51 @@ class AbsensiController extends Controller
     }
 
     /**
-     * Tampilkan halaman Riwayat Presensi & Penjemputan Siswa
+     * Daftar pilihan semester yang diambil dari Kalender Akademik.
+     * Rentang tanggal semester = tanggal agenda paling awal s.d. paling akhir
+     * pada tahun ajaran & semester yang sama.
      */
-    public function riwayat(Request $request)
+    private function getSemesterOptions()
     {
+        try {
+            return KalenderAkademik::whereNotNull('semester')
+                ->selectRaw('tahun_ajaran, semester, MIN(tanggal_mulai) as mulai, MAX(tanggal_selesai) as selesai')
+                ->groupBy('tahun_ajaran', 'semester')
+                ->orderBy('tahun_ajaran', 'desc')
+                ->orderBy('semester', 'desc')
+                ->get()
+                ->map(function ($row) {
+                    return [
+                        'key'     => $row->tahun_ajaran . '|' . $row->semester,
+                        'label'   => $row->tahun_ajaran . ' - Semester ' . $row->semester,
+                        'mulai'   => Carbon::parse($row->mulai)->toDateString(),
+                        'selesai' => Carbon::parse($row->selesai)->toDateString(),
+                    ];
+                });
+        } catch (\Throwable $e) {
+            return collect();
+        }
+    }
+
+    /**
+     * Tentukan rentang tanggal riwayat berdasarkan input semester / tanggal.
+     * Tanpa input apa pun, dipakai semester yang sedang berjalan (jika ada).
+     */
+    private function resolveRentangRiwayat(Request $request, $semesterOptions): array
+    {
+        $semesterKey = $request->input('semester');
+        $hasTanggalInput = $request->filled('tanggal_mulai') || $request->filled('tanggal_selesai');
+
+        if (!$semesterKey && !$hasTanggalInput) {
+            $today = today()->toDateString();
+            $current = $semesterOptions->first(fn ($s) => $today >= $s['mulai'] && $today <= $s['selesai']);
+            if ($current) {
+                return [$current['mulai'], $current['selesai'], $current['key']];
+            }
+        }
+
         $tanggalMulai   = $request->input('tanggal_mulai', today()->startOfMonth()->toDateString());
         $tanggalSelesai = $request->input('tanggal_selesai', today()->toDateString());
-        $statusFilter   = $request->input('status', 'all');
 
         try {
             $tanggalMulai   = Carbon::parse($tanggalMulai)->toDateString();
@@ -306,6 +338,18 @@ class AbsensiController extends Controller
             $tanggalMulai   = today()->startOfMonth()->toDateString();
             $tanggalSelesai = today()->toDateString();
         }
+
+        return [$tanggalMulai, $tanggalSelesai, $semesterKey ?: ''];
+    }
+
+    /**
+     * Tampilkan halaman Riwayat Presensi & Penjemputan Siswa
+     */
+    public function riwayat(Request $request)
+    {
+        $semesterOptions = $this->getSemesterOptions();
+        [$tanggalMulai, $tanggalSelesai, $semesterKey] = $this->resolveRentangRiwayat($request, $semesterOptions);
+        $statusFilter   = $request->input('status', 'all');
 
         $query = Absensi::with(['siswa.orangTua', 'user'])
             ->whereDate('tanggal', '>=', $tanggalMulai)
@@ -316,7 +360,7 @@ class AbsensiController extends Controller
         }
 
         $riwayatList = $query->orderBy('tanggal', 'desc')
-            ->orderBy('waktu_masuk', 'desc')
+            ->orderBy('id_absensi', 'desc')
             ->get();
 
         // Ambil data penjemputan pada rentang tanggal yang sama
@@ -340,10 +384,36 @@ class AbsensiController extends Controller
             'tanggalMulai',
             'tanggalSelesai',
             'statusFilter',
+            'semesterOptions',
+            'semesterKey',
             'totalHadir',
             'totalIzin',
             'totalSakit',
             'totalAlpha'
+        ));
+    }
+
+    /**
+     * Tampilkan halaman Riwayat Penjemputan Pulang Siswa (terpisah dari Riwayat Presensi)
+     */
+    public function riwayatPenjemputan(Request $request)
+    {
+        $semesterOptions = $this->getSemesterOptions();
+        [$tanggalMulai, $tanggalSelesai, $semesterKey] = $this->resolveRentangRiwayat($request, $semesterOptions);
+
+        $penjemputanList = Penjemputan::with(['siswa', 'orangTua', 'user'])
+            ->where('status', 'selesai')
+            ->whereDate('waktu', '>=', $tanggalMulai)
+            ->whereDate('waktu', '<=', $tanggalSelesai)
+            ->orderBy('waktu', 'desc')
+            ->get();
+
+        return view('guru.riwayat-penjemputan', compact(
+            'penjemputanList',
+            'tanggalMulai',
+            'tanggalSelesai',
+            'semesterOptions',
+            'semesterKey'
         ));
     }
 }

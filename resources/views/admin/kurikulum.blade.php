@@ -20,8 +20,8 @@
         <thead>
           <tr>
             <th style="width: 50px; text-align: center;">No</th>
-            <th style="width: 180px;">Kategori</th>
-            <th style="width: 200px;">Judul / Karakter</th>
+            <th style="width: 195px;">Kategori</th>
+            <th style="width: 210px;">Judul / Poin</th>
             <th>Deskripsi Pembelajaran</th>
             <th style="width: 120px; text-align: center;">Aksi</th>
           </tr>
@@ -92,12 +92,18 @@
           <div class="modal-body" style="padding: 20px 24px;">
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
-              <input type="text" name="kategori" class="form-control" placeholder="Contoh: Nilai CERDAS / Kurikulum Merdeka" required style="border-radius: 8px;">
+              <select name="kategori" class="form-control" required style="border-radius: 8px;">
+                <option value="" disabled selected>-- Pilih Bagian Kurikulum --</option>
+                <option value="Nilai CERDAS">Nilai CERDAS</option>
+                <option value="Aspek Perkembangan">Aspek Perkembangan</option>
+                <option value="Kegiatan Intrakurikuler">Kegiatan Intrakurikuler</option>
+                <option value="Kegiatan Ekstrakurikuler">Kegiatan Ekstrakurikuler</option>
+              </select>
             </div>
 
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Karakter <span class="text-danger">*</span></label>
-              <input type="text" name="judul" class="form-control" placeholder="Contoh: Cinta / Eksplorasi / Religius" required style="border-radius: 8px;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Poin <span class="text-danger">*</span></label>
+              <input type="text" name="judul" class="form-control" placeholder="Contoh: Kognitif / Tari Tradisional / Cinta" required style="border-radius: 8px;">
             </div>
 
             <div class="form-group mb-0">
@@ -132,11 +138,16 @@
           <div class="modal-body" style="padding: 20px 24px;">
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
-              <input type="text" id="edit_kuri_kategori" name="kategori" class="form-control" required style="border-radius: 8px;">
+              <select id="edit_kuri_kategori" name="kategori" class="form-control" required style="border-radius: 8px;">
+                <option value="Nilai CERDAS">Nilai CERDAS</option>
+                <option value="Aspek Perkembangan">Aspek Perkembangan</option>
+                <option value="Kegiatan Intrakurikuler">Kegiatan Intrakurikuler</option>
+                <option value="Kegiatan Ekstrakurikuler">Kegiatan Ekstrakurikuler</option>
+              </select>
             </div>
 
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Karakter <span class="text-danger">*</span></label>
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Poin <span class="text-danger">*</span></label>
               <input type="text" id="edit_kuri_judul" name="judul" class="form-control" required style="border-radius: 8px;">
             </div>
 

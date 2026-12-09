@@ -17,7 +17,7 @@ class KurikulumController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'kategori' => 'required|string|max:100',
+            'kategori' => 'required|in:Nilai CERDAS,Aspek Perkembangan,Kegiatan Intrakurikuler,Kegiatan Ekstrakurikuler',
             'judul' => 'required|string|max:255',
             'deskripsi' => 'required|string',
         ]);
@@ -35,7 +35,7 @@ class KurikulumController extends Controller
         $kurikulum = Kurikulum::findOrFail($id);
 
         $validated = $request->validate([
-            'kategori' => 'required|string|max:100',
+            'kategori' => 'required|in:Nilai CERDAS,Aspek Perkembangan,Kegiatan Intrakurikuler,Kegiatan Ekstrakurikuler',
             'judul' => 'required|string|max:255',
             'deskripsi' => 'required|string',
         ]);

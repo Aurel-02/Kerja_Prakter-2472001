@@ -22,7 +22,7 @@
             <th style="width: 190px;">Tanggal / Periode</th>
             <th>Nama Kegiatan</th>
             <th style="width: 120px;">Tahun Ajaran</th>
-            <th style="width: 130px;">Kategori</th>
+            <th style="width: 130px;">Semester</th>
             <th>Keterangan</th>
           </tr>
         </thead>
@@ -40,8 +40,8 @@
             <td style="font-weight: 700; color: #1e293b;">{{ $item->judul_kegiatan }}</td>
             <td><span class="badge-pill badge-blue">{{ $item->tahun_ajaran }}</span></td>
             <td>
-              <span class="badge-pill {{ str_contains(strtolower($item->kategori ?? ''), 'libur') ? 'badge-yellow' : 'badge-green' }}">
-                {{ $item->kategori ?? 'Kegiatan' }}
+              <span class="badge-pill badge-green">
+                {{ $item->semester ?? '-' }}
               </span>
             </td>
             <td class="text-muted">{{ $item->keterangan ?? '-' }}</td>

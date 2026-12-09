@@ -235,17 +235,22 @@
             <thead>
               <tr>
                 <th style="width: 50px; text-align: center;">No</th>
-                <th style="width: 180px;">Kategori</th>
-                <th style="width: 200px;">Judul / Karakter</th>
+                <th style="width: 195px;">Kategori</th>
+                <th style="width: 210px;">Judul / Poin</th>
                 <th>Deskripsi Pembelajaran</th>
                 <th style="width: 120px; text-align: center;">Aksi</th>
               </tr>
             </thead>
             <tbody>
               @foreach($kurikulumList as $index => $item)
+              @php
+                $katBadgeClass = 'badge-green';
+                if ($item->kategori === 'Aspek Perkembangan') $katBadgeClass = 'badge-blue';
+                elseif ($item->kategori === 'Kegiatan Intrakurikuler') $katBadgeClass = 'badge-yellow';
+              @endphp
               <tr>
                 <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
-                <td><span class="badge-pill badge-green">{{ $item->kategori }}</span></td>
+                <td><span class="badge-pill {{ $katBadgeClass }}">{{ $item->kategori }}</span></td>
                 <td>
                   <div style="font-weight: 700; color: #1e293b; font-size: 13.5px;">{{ $item->judul }}</div>
                 </td>
@@ -304,7 +309,7 @@
                 <th style="width: 170px;">Tanggal / Periode</th>
                 <th>Nama Kegiatan</th>
                 <th style="width: 120px;">Tahun Ajaran</th>
-                <th>Kategori</th>
+                <th>Semester</th>
                 <th>Keterangan</th>
                 <th style="width: 120px; text-align: center;">Aksi</th>
               </tr>
@@ -322,7 +327,7 @@
                 </td>
                 <td style="font-weight: 700; color: #1e293b;">{{ $item->judul_kegiatan }}</td>
                 <td><span class="badge-pill badge-blue">{{ $item->tahun_ajaran }}</span></td>
-                <td><span class="badge-pill badge-green">{{ $item->kategori ?? 'Kegiatan' }}</span></td>
+                <td style="text-align: center;"><span class="badge-pill badge-green">{{ $item->semester ?? '-' }}</span></td>
                 <td class="text-muted">{{ $item->keterangan ?? '-' }}</td>
                 <td style="text-align: center;">
                   <div class="d-flex justify-content-center" style="gap: 6px;">
@@ -332,7 +337,7 @@
                       data-id="{{ $item->id_kalender }}"
                       data-judul="{{ $item->judul_kegiatan }}"
                       data-tahun="{{ $item->tahun_ajaran }}"
-                      data-kategori="{{ $item->kategori }}"
+                      data-semester="{{ $item->semester }}"
                       data-mulai="{{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('Y-m-d') }}"
                       data-selesai="{{ \Carbon\Carbon::parse($item->tanggal_selesai)->format('Y-m-d') }}"
                       data-keterangan="{{ $item->keterangan }}"
@@ -475,11 +480,17 @@
           <div class="modal-body" style="padding: 20px 24px;">
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
-              <input type="text" name="kategori" class="form-control" placeholder="Contoh: Nilai CERDAS / Kurikulum Merdeka" required style="border-radius: 8px;">
+              <select name="kategori" class="form-control" required style="border-radius: 8px;">
+                <option value="" disabled selected>-- Pilih Bagian Kurikulum --</option>
+                <option value="Nilai CERDAS">Nilai CERDAS</option>
+                <option value="Aspek Perkembangan">Aspek Perkembangan</option>
+                <option value="Kegiatan Intrakurikuler">Kegiatan Intrakurikuler</option>
+                <option value="Kegiatan Ekstrakurikuler">Kegiatan Ekstrakurikuler</option>
+              </select>
             </div>
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Karakter <span class="text-danger">*</span></label>
-              <input type="text" name="judul" class="form-control" placeholder="Contoh: Cinta / Eksplorasi / Religius" required style="border-radius: 8px;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Poin <span class="text-danger">*</span></label>
+              <input type="text" name="judul" class="form-control" placeholder="Contoh: Kognitif / Tari Tradisional / Cinta" required style="border-radius: 8px;">
             </div>
             <div class="form-group mb-0">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Deskripsi Pembelajaran <span class="text-danger">*</span></label>
@@ -512,10 +523,15 @@
           <div class="modal-body" style="padding: 20px 24px;">
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
-              <input type="text" id="edit_kuri_kategori" name="kategori" class="form-control" required style="border-radius: 8px;">
+              <select id="edit_kuri_kategori" name="kategori" class="form-control" required style="border-radius: 8px;">
+                <option value="Nilai CERDAS">Nilai CERDAS</option>
+                <option value="Aspek Perkembangan">Aspek Perkembangan</option>
+                <option value="Kegiatan Intrakurikuler">Kegiatan Intrakurikuler</option>
+                <option value="Kegiatan Ekstrakurikuler">Kegiatan Ekstrakurikuler</option>
+              </select>
             </div>
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Karakter <span class="text-danger">*</span></label>
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Judul / Poin <span class="text-danger">*</span></label>
               <input type="text" id="edit_kuri_judul" name="judul" class="form-control" required style="border-radius: 8px;">
             </div>
             <div class="form-group mb-0">
@@ -557,8 +573,12 @@
                 <input type="text" name="tahun_ajaran" class="form-control" value="2026/2027" required style="border-radius: 8px;">
               </div>
               <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori</label>
-                <input type="text" name="kategori" class="form-control" placeholder="Libur Nasional / Kegiatan Sekolah" style="border-radius: 8px;">
+                <label style="font-weight: 600; color: #475569; font-size: 13px;">Semester <span class="text-danger">*</span></label>
+                <select name="semester" class="form-control" required style="border-radius: 8px;">
+                  <option value="" disabled selected>-- Pilih Semester --</option>
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                </select>
               </div>
             </div>
             <div class="row">
@@ -610,8 +630,11 @@
                 <input type="text" id="edit_kalender_tahun" name="tahun_ajaran" class="form-control" required style="border-radius: 8px;">
               </div>
               <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori</label>
-                <input type="text" id="edit_kalender_kategori" name="kategori" class="form-control" style="border-radius: 8px;">
+                <label style="font-weight: 600; color: #475569; font-size: 13px;">Semester <span class="text-danger">*</span></label>
+                <select id="edit_kalender_semester" name="semester" class="form-control" required style="border-radius: 8px;">
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                </select>
               </div>
             </div>
             <div class="row">
@@ -706,7 +729,9 @@
 
     $(document).on('click', '.btn-edit-kurikulum', function() {
       const id = $(this).data('id');
-      $('#edit_kuri_kategori').val($(this).data('kategori'));
+      const rawKat = String($(this).data('kategori') || '');
+      const validKat = ['Nilai CERDAS', 'Aspek Perkembangan', 'Kegiatan Intrakurikuler', 'Kegiatan Ekstrakurikuler'];
+      $('#edit_kuri_kategori').val(validKat.includes(rawKat) ? rawKat : 'Nilai CERDAS');
       $('#edit_kuri_judul').val($(this).data('judul'));
       $('#edit_kuri_deskripsi').val($(this).data('deskripsi'));
       $('#formEditKurikulum').attr('action', "{{ url('/admin/kurikulum') }}/" + id);
@@ -716,7 +741,7 @@
       const id = $(this).data('id');
       $('#edit_kalender_judul').val($(this).data('judul'));
       $('#edit_kalender_tahun').val($(this).data('tahun'));
-      $('#edit_kalender_kategori').val($(this).data('kategori'));
+      $('#edit_kalender_semester').val(String($(this).data('semester') || '1'));
       $('#edit_kalender_mulai').val($(this).data('mulai'));
       $('#edit_kalender_selesai').val($(this).data('selesai'));
       $('#edit_kalender_keterangan').val($(this).data('keterangan'));

@@ -39,7 +39,7 @@ class PublicController extends Controller
     public function kurikulum()
     {
         try {
-            $kurikulum = Kurikulum::all();
+            $kurikulum = Kurikulum::orderBy('id_kurikulum', 'asc')->get();
         } catch (\Throwable $e) {
             $kurikulum = collect();
         }
@@ -99,17 +99,8 @@ class PublicController extends Controller
         try {
             $kalenderList = KalenderAkademik::orderBy('tanggal_mulai', 'asc')->get();
 
-            $kalenderSem1 = $kalenderList->filter(function ($item) {
-                $bulan = \Carbon\Carbon::parse($item->tanggal_mulai)->month;
-
-                return in_array($bulan, [7, 8, 9, 10, 11, 12]) || str_contains($item->kategori ?? '', 'Semester 1');
-            });
-
-            $kalenderSem2 = $kalenderList->filter(function ($item) {
-                $bulan = \Carbon\Carbon::parse($item->tanggal_mulai)->month;
-
-                return in_array($bulan, [1, 2, 3, 4, 5, 6]) || str_contains($item->kategori ?? '', 'Semester 2');
-            });
+            $kalenderSem1 = $kalenderList->filter(fn ($item) => (int) $item->semester === 1);
+            $kalenderSem2 = $kalenderList->filter(fn ($item) => (int) $item->semester === 2);
         } catch (\Throwable $e) {
             $kalenderList = collect();
             $kalenderSem1 = collect();

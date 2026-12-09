@@ -183,8 +183,8 @@
                 <div class="agenda-title">{{ $kegiatan->judul_kegiatan }}</div>
                 <div class="agenda-desc">{{ $kegiatan->keterangan ?? 'Kegiatan pembelajaran teragendakan' }}</div>
               </div>
-              <span class="badge-pill {{ str_contains(strtolower($kegiatan->kategori ?? ''), 'libur') ? 'badge-yellow' : 'badge-green' }}">
-                {{ $kegiatan->kategori ?? 'Kegiatan' }}
+              <span class="badge-pill badge-green">
+                {{ $kegiatan->semester ? 'Semester ' . $kegiatan->semester : '-' }}
               </span>
             </div>
           @endforeach

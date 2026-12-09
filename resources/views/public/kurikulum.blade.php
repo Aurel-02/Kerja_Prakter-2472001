@@ -8,6 +8,23 @@
 
 @section('content')
 
+  @php
+    $nilaiCerdas = ($kurikulum ?? collect())->filter(fn ($k) => str_contains($k->kategori ?? '', 'Nilai CERDAS'))->values();
+    $aspekList   = ($kurikulum ?? collect())->where('kategori', 'Aspek Perkembangan')->values();
+    $intraList   = ($kurikulum ?? collect())->where('kategori', 'Kegiatan Intrakurikuler')->values();
+    $ekskulList  = ($kurikulum ?? collect())->where('kategori', 'Kegiatan Ekstrakurikuler')->values();
+
+    $cerdasPalette = [
+      ['bg' => '#fef2f2', 'color' => '#dc2626'],
+      ['bg' => '#eff6ff', 'color' => '#2563eb'],
+      ['bg' => '#f0fdf4', 'color' => '#16a34a'],
+      ['bg' => '#fffbeb', 'color' => '#d97706'],
+      ['bg' => '#faf5ff', 'color' => '#7c3aed'],
+      ['bg' => '#f0fdfa', 'color' => '#0d9488'],
+    ];
+    $intraDotColors = ['#25d366', '#f59e0b', '#8b5cf6', '#3b82f6', '#ef4444'];
+  @endphp
+
   <!-- Kurikulum Intro -->
   <section class="kuri-intro" style="padding: 70px 0 50px; background: #fff;">
     <div class="container">
@@ -34,47 +51,24 @@
           Nilai Pembelajaran <span style="color: #25d366;">CERDAS</span>
         </h3>
         <p style="color: #777; max-width: 550px; margin: 0 auto; font-size: 0.93rem;">
-          Enam karakter unggulan yang menjadi jiwa dalam setiap kegiatan belajar dan bermain anak.
+          Karakter unggulan yang menjadi jiwa dalam setiap kegiatan belajar dan bermain anak.
         </p>
       </div>
 
       <div class="kuri-cerdas-wrap">
-        <!-- C -->
-        <div class="kuri-val-item">
-          <div class="kuri-val-letter" style="background: #fef2f2; color: #dc2626;">C</div>
-          <h6 class="kuri-val-title" style="color: #dc2626;">Cinta</h6>
-          <p class="kuri-val-desc">Pembelajaran dengan kasih sayang dan kehangatan.</p>
-        </div>
-        <!-- E -->
-        <div class="kuri-val-item">
-          <div class="kuri-val-letter" style="background: #eff6ff; color: #2563eb;">E</div>
-          <h6 class="kuri-val-title" style="color: #2563eb;">Eksplorasi</h6>
-          <p class="kuri-val-desc">Memberi kesempatan mencoba dan menemukan hal baru.</p>
-        </div>
-        <!-- R -->
-        <div class="kuri-val-item">
-          <div class="kuri-val-letter" style="background: #f0fdf4; color: #16a34a;">R</div>
-          <h6 class="kuri-val-title" style="color: #16a34a;">Religius</h6>
-          <p class="kuri-val-desc">Membiasakan nilai iman dan akhlak mulia sejak dini.</p>
-        </div>
-        <!-- D -->
-        <div class="kuri-val-item">
-          <div class="kuri-val-letter" style="background: #fffbeb; color: #d97706;">D</div>
-          <h6 class="kuri-val-title" style="color: #d97706;">Daya Pikir</h6>
-          <p class="kuri-val-desc">Mengasah nalar kritis dan pemecahan masalah sederhana.</p>
-        </div>
-        <!-- A -->
-        <div class="kuri-val-item">
-          <div class="kuri-val-letter" style="background: #faf5ff; color: #7c3aed;">A</div>
-          <h6 class="kuri-val-title" style="color: #7c3aed;">Aktif</h6>
-          <p class="kuri-val-desc">Anak terlibat langsung secara interaktif dalam kegiatan.</p>
-        </div>
-        <!-- S -->
-        <div class="kuri-val-item">
-          <div class="kuri-val-letter" style="background: #f0fdfa; color: #0d9488;">S</div>
-          <h6 class="kuri-val-title" style="color: #0d9488;">Sosial</h6>
-          <p class="kuri-val-desc">Menumbuhkan empati, kerja sama, dan komunikasi.</p>
-        </div>
+        @forelse($nilaiCerdas as $idx => $item)
+          @php
+            $pal = $cerdasPalette[$idx % count($cerdasPalette)];
+            $letter = mb_strtoupper(mb_substr(trim($item->judul), 0, 1));
+          @endphp
+          <div class="kuri-val-item">
+            <div class="kuri-val-letter" style="background: {{ $pal['bg'] }}; color: {{ $pal['color'] }};">{{ $letter }}</div>
+            <h6 class="kuri-val-title" style="color: {{ $pal['color'] }};">{{ $item->judul }}</h6>
+            <p class="kuri-val-desc">{{ $item->deskripsi }}</p>
+          </div>
+        @empty
+          <div class="text-center text-muted w-100 py-3">Belum ada data Nilai Pembelajaran CERDAS.</div>
+        @endforelse
       </div>
     </div>
   </section>
@@ -92,54 +86,18 @@
       </div>
 
       <div class="row">
-        <div class="col-md-6 col-lg-4 mb-4">
-          <div class="kuri-aspek-card">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 6px;">Nilai Agama & Moral</h6>
-            <p style="color: #666; font-size: 0.88rem; line-height: 1.65; margin: 0;">
-              Mengenal dan mencintai Tuhan, pembiasaan berdoa, mengenal ibadah sederhana, meneladani akhlak mulia, bersikap jujur, sopan santun, serta saling menghargai.
-            </p>
+        @forelse($aspekList as $item)
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="kuri-aspek-card">
+              <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 6px;">{{ $item->judul }}</h6>
+              <p style="color: #666; font-size: 0.88rem; line-height: 1.65; margin: 0;">
+                {{ $item->deskripsi }}
+              </p>
+            </div>
           </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-4">
-          <div class="kuri-aspek-card">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 6px;">Fisik Motorik</h6>
-            <p style="color: #666; font-size: 0.88rem; line-height: 1.65; margin: 0;">
-              Stimulasi motorik kasar (berlari, melompat, senam irama) serta motorik halus (meronce, melipat, menggunting, dan memegang alat tulis).
-            </p>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-4">
-          <div class="kuri-aspek-card">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 6px;">Kognitif</h6>
-            <p style="color: #666; font-size: 0.88rem; line-height: 1.65; margin: 0;">
-              Mengasah kemampuan berpikir logis, rasa ingin tahu, pengenalan konsep bentuk, ukuran, pola, warna, serta pemecahan masalah secara kreatif.
-            </p>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-4">
-          <div class="kuri-aspek-card">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 6px;">Bahasa</h6>
-            <p style="color: #666; font-size: 0.88rem; line-height: 1.65; margin: 0;">
-              Penguatan bahasa reseptif (menyimak, memahami) serta ekspresif (berani berbicara, menceritakan kembali), beserta kesiapan literasi awal.
-            </p>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-4">
-          <div class="kuri-aspek-card">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 6px;">Sosial Emosional</h6>
-            <p style="color: #666; font-size: 0.88rem; line-height: 1.65; margin: 0;">
-              Membangun kemandirian, mengenali dan mengelola emosi, menumbuhkan empati, kemampuan berbagi, toleransi, dan bekerja sama.
-            </p>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-4">
-          <div class="kuri-aspek-card">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 6px;">Seni</h6>
-            <p style="color: #666; font-size: 0.88rem; line-height: 1.65; margin: 0;">
-              Eksplorasi dan ekspresi daya cipta estetika melalui menggambar, mewarnai, bermain musik, menyanyi, menari, dan bermain peran imajinatif.
-            </p>
-          </div>
-        </div>
+        @empty
+          <div class="col-12 text-muted py-3">Belum ada data Aspek Perkembangan Anak.</div>
+        @endforelse
       </div>
     </div>
   </section>
@@ -158,27 +116,17 @@
         </div>
         <div class="col-lg-7">
           <div class="kuri-timeline">
-            <div class="kuri-tl-item">
-              <div class="kuri-tl-dot" style="background: #25d366;"></div>
-              <div class="kuri-tl-content">
-                <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 3px; font-size: 0.95rem;">Kegiatan Awal</h6>
-                <p style="color: #777; font-size: 0.87rem; margin: 0;">Menyambut anak, berdoa bersama, menyanyikan lagu nasional, diskusi ringan tentang tema hari ini.</p>
+            @forelse($intraList as $idx => $item)
+              <div class="kuri-tl-item">
+                <div class="kuri-tl-dot" style="background: {{ $intraDotColors[$idx % count($intraDotColors)] }};"></div>
+                <div class="kuri-tl-content">
+                  <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 3px; font-size: 0.95rem;">{{ $item->judul }}</h6>
+                  <p style="color: #777; font-size: 0.87rem; margin: 0;">{{ $item->deskripsi }}</p>
+                </div>
               </div>
-            </div>
-            <div class="kuri-tl-item">
-              <div class="kuri-tl-dot" style="background: #f59e0b;"></div>
-              <div class="kuri-tl-content">
-                <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 3px; font-size: 0.95rem;">Kegiatan Inti</h6>
-                <p style="color: #777; font-size: 0.87rem; margin: 0;">Kegiatan tematik, bermain peran, eksperimen sains sederhana, dan proyek mini sesuai minat anak.</p>
-              </div>
-            </div>
-            <div class="kuri-tl-item">
-              <div class="kuri-tl-dot" style="background: #8b5cf6;"></div>
-              <div class="kuri-tl-content">
-                <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 3px; font-size: 0.95rem;">Kegiatan Penutup</h6>
-                <p style="color: #777; font-size: 0.87rem; margin: 0;">Refleksi bersama, apresiasi hasil karya, evaluasi ringan dan berdoa sebelum pulang.</p>
-              </div>
-            </div>
+            @empty
+              <div class="text-muted py-2">Belum ada data Kegiatan Intrakurikuler.</div>
+            @endforelse
           </div>
         </div>
       </div>
@@ -198,41 +146,17 @@
       </div>
 
       <div class="kuri-ekskul-list">
-        <div class="kuri-ekskul-row">
-          <div class="kuri-ekskul-no">01</div>
-          <div class="kuri-ekskul-info">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 2px;">Shalat Dhuha</h6>
-            <p style="color: #777; font-size: 0.87rem; margin: 0;">Membiasakan ibadah sunnah, menumbuhkan kedisiplinan, serta menanamkan nilai spiritual dalam keseharian.</p>
+        @forelse($ekskulList as $idx => $item)
+          <div class="kuri-ekskul-row">
+            <div class="kuri-ekskul-no">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</div>
+            <div class="kuri-ekskul-info">
+              <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 2px;">{{ $item->judul }}</h6>
+              <p style="color: #777; font-size: 0.87rem; margin: 0;">{{ $item->deskripsi }}</p>
+            </div>
           </div>
-        </div>
-        <div class="kuri-ekskul-row">
-          <div class="kuri-ekskul-no">02</div>
-          <div class="kuri-ekskul-info">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 2px;">Bacaan Surat-Surat Pendek</h6>
-            <p style="color: #777; font-size: 0.87rem; margin: 0;">Mengembangkan kemampuan membaca Al-Quran dengan tartil dan benar.</p>
-          </div>
-        </div>
-        <div class="kuri-ekskul-row">
-          <div class="kuri-ekskul-no">03</div>
-          <div class="kuri-ekskul-info">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 2px;">Tari Tradisional</h6>
-            <p style="color: #777; font-size: 0.87rem; margin: 0;">Melestarikan budaya daerah dan mengembangkan apresiasi seni tradisional.</p>
-          </div>
-        </div>
-        <div class="kuri-ekskul-row">
-          <div class="kuri-ekskul-no">04</div>
-          <div class="kuri-ekskul-info">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 2px;">English for Kids</h6>
-            <p style="color: #777; font-size: 0.87rem; margin: 0;">Mengenalkan bahasa Inggris dasar melalui lagu dan permainan sederhana.</p>
-          </div>
-        </div>
-        <div class="kuri-ekskul-row">
-          <div class="kuri-ekskul-no">05</div>
-          <div class="kuri-ekskul-info">
-            <h6 style="font-weight: 700; color: #1e293b; margin-bottom: 2px;">Kamis Nyunda</h6>
-            <p style="color: #777; font-size: 0.87rem; margin: 0;">Mengenalkan undak usuk bahasa Sunda serta menanamkan rasa cinta terhadap budaya lokal dan makanan tradisional.</p>
-          </div>
-        </div>
+        @empty
+          <div class="text-center text-muted py-3">Belum ada data Kegiatan Ekstrakurikuler.</div>
+        @endforelse
       </div>
     </div>
   </section>

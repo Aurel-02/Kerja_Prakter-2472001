@@ -91,6 +91,18 @@
         </tbody>
       </table>
     </div>
+
+    <div class="d-flex justify-content-end mt-3 pt-3" style="border-top: 1px solid #f1f5f9;">
+      <div class="dropup">
+        <button class="btn btn-success dropdown-toggle font-weight-bold" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 10px; font-size: 13px; padding: 8px 16px;">
+          Export
+        </button>
+        <div class="dropdown-menu dropdown-menu-right shadow-sm" style="border-radius: 10px;">
+          <a class="dropdown-item btn-export-excel" href="#">Export Excel (.xlsx)</a>
+          <a class="dropdown-item btn-export-pdf" href="#">Export PDF (.pdf)</a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Tampilan QR Code Siswa -->
@@ -215,6 +227,15 @@
       pageLength: 10,
       order: [[1, 'asc']]
     });
+
+    if (typeof window.attachDtExport === 'function') {
+      window.attachDtExport(table, {
+        title: 'Data Siswa-Siswi TK Harapan Bunda',
+        filename: 'Data_Siswa_TK_Harapan_Bunda',
+        columns: [0, 1, 2, 3, 5, 6, 7, 8],
+        orientation: 'landscape'
+      });
+    }
 
     // Delegasi klik tombol Lihat QR Siswa
     $(document).on('click', '.btn-view-qr', function(e) {

@@ -89,8 +89,13 @@
             </div>
 
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori</label>
-              <input type="text" name="kategori" class="form-control" placeholder="Fasilitas / Kegiatan / Pentas Seni" style="border-radius: 8px;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
+              <select name="kategori" class="form-control" required style="border-radius: 8px;">
+                <option value="" disabled selected>-- Pilih Kategori --</option>
+                <option value="Fasilitas">Fasilitas</option>
+                <option value="Kegiatan">Kegiatan</option>
+                <option value="Prestasi Siswa">Prestasi Siswa</option>
+              </select>
             </div>
 
             <div class="form-group mb-3">
@@ -140,8 +145,12 @@
             </div>
 
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori</label>
-              <input type="text" id="edit_galeri_kategori" name="kategori" class="form-control" style="border-radius: 8px;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
+              <select id="edit_galeri_kategori" name="kategori" class="form-control" required style="border-radius: 8px;">
+                <option value="Fasilitas">Fasilitas</option>
+                <option value="Kegiatan">Kegiatan</option>
+                <option value="Prestasi Siswa">Prestasi Siswa</option>
+              </select>
             </div>
 
             <div class="form-group mb-3">
@@ -182,7 +191,16 @@
       const deskripsi = $(this).data('deskripsi');
 
       $('#edit_galeri_judul').val(judul);
-      $('#edit_galeri_kategori').val(kategori);
+      const validKategori = ['Fasilitas', 'Kegiatan', 'Prestasi Siswa'];
+      if (validKategori.includes(kategori)) {
+        $('#edit_galeri_kategori').val(kategori);
+      } else if (String(kategori || '').toLowerCase().includes('fasilitas')) {
+        $('#edit_galeri_kategori').val('Fasilitas');
+      } else if (String(kategori || '').toLowerCase().includes('prestasi') || String(kategori || '').toLowerCase().includes('lomba')) {
+        $('#edit_galeri_kategori').val('Prestasi Siswa');
+      } else {
+        $('#edit_galeri_kategori').val('Kegiatan');
+      }
       $('#edit_galeri_link').val(link);
       $('#edit_galeri_deskripsi').val(deskripsi);
 

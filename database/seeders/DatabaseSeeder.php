@@ -190,7 +190,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'MPLS Siswa Baru',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 1 (Ganjil)',
+                'semester' => 1,
                 'icon' => 'fa-star',
                 'tanggal_mulai' => '2025-07-14',
                 'tanggal_selesai' => '2025-07-18',
@@ -199,7 +199,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Lomba Agustusan',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 1 (Ganjil)',
+                'semester' => 1,
                 'icon' => 'fa-trophy',
                 'tanggal_mulai' => '2025-08-16',
                 'tanggal_selesai' => '2025-08-17',
@@ -208,7 +208,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Parenting Class',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 1 (Ganjil)',
+                'semester' => 1,
                 'icon' => 'fa-users',
                 'tanggal_mulai' => '2025-09-20',
                 'tanggal_selesai' => '2025-09-20',
@@ -217,7 +217,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Manasik Haji Kecil',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 1 (Ganjil)',
+                'semester' => 1,
                 'icon' => 'fa-book',
                 'tanggal_mulai' => '2025-10-25',
                 'tanggal_selesai' => '2025-10-25',
@@ -226,7 +226,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Market Day & Profesi',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 1 (Ganjil)',
+                'semester' => 1,
                 'icon' => 'fa-briefcase',
                 'tanggal_mulai' => '2025-11-20',
                 'tanggal_selesai' => '2025-11-20',
@@ -235,7 +235,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Pentas Seni & Rapot',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 1 (Ganjil)',
+                'semester' => 1,
                 'icon' => 'fa-music',
                 'tanggal_mulai' => '2025-12-18',
                 'tanggal_selesai' => '2025-12-19',
@@ -246,7 +246,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Pentas Seni TVRI',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 2 (Genap)',
+                'semester' => 2,
                 'icon' => 'fa-television',
                 'tanggal_mulai' => '2026-01-20',
                 'tanggal_selesai' => '2026-01-20',
@@ -255,7 +255,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Cek Kesehatan Anak',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 2 (Genap)',
+                'semester' => 2,
                 'icon' => 'fa-user-md',
                 'tanggal_mulai' => '2026-02-15',
                 'tanggal_selesai' => '2026-02-15',
@@ -264,7 +264,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Cooking Class',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 2 (Genap)',
+                'semester' => 2,
                 'icon' => 'fa-cutlery',
                 'tanggal_mulai' => '2026-03-18',
                 'tanggal_selesai' => '2026-03-18',
@@ -273,7 +273,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Peringatan Hari Kartini',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 2 (Genap)',
+                'semester' => 2,
                 'icon' => 'fa-female',
                 'tanggal_mulai' => '2026-04-21',
                 'tanggal_selesai' => '2026-04-21',
@@ -282,7 +282,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Kunjungan Edukasi',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 2 (Genap)',
+                'semester' => 2,
                 'icon' => 'fa-bus',
                 'tanggal_mulai' => '2026-05-12',
                 'tanggal_selesai' => '2026-05-12',
@@ -291,7 +291,7 @@ class DatabaseSeeder extends Seeder
             [
                 'judul_kegiatan' => 'Wisuda & Rapot Sem 2',
                 'tahun_ajaran' => '2025/2026',
-                'kategori' => 'Semester 2 (Genap)',
+                'semester' => 2,
                 'icon' => 'fa-graduation-cap',
                 'tanggal_mulai' => '2026-06-20',
                 'tanggal_selesai' => '2026-06-21',
@@ -303,14 +303,31 @@ class DatabaseSeeder extends Seeder
             KalenderAkademik::create(array_merge($agenda, ['id_profil' => $sekolah->id_profil]));
         }
 
-        // 5. Kurikulum (Nilai C.E.R.D.A.S)
+        // 5. Kurikulum (4 Kategori: Nilai CERDAS, Aspek Perkembangan, Intrakurikuler, Ekstrakurikuler)
         $kurikulumList = [
-            ['kategori' => 'Nilai CERDAS - C', 'judul' => 'Cinta', 'deskripsi' => 'Pembelajaran dengan kasih sayang dan kehangatan.'],
-            ['kategori' => 'Nilai CERDAS - E', 'judul' => 'Eksplorasi', 'deskripsi' => 'Memberi kesempatan mencoba dan menemukan hal baru.'],
-            ['kategori' => 'Nilai CERDAS - R', 'judul' => 'Religius', 'deskripsi' => 'Membiasakan nilai iman dan akhlak mulia sejak dini.'],
-            ['kategori' => 'Nilai CERDAS - D', 'judul' => 'Disiplin', 'deskripsi' => 'Melatih rasa tanggung jawab dan ketertiban sejak dini.'],
-            ['kategori' => 'Nilai CERDAS - A', 'judul' => 'Aktif', 'deskripsi' => 'Mendorong keaktifan fisik, mental, dan sosial anak.'],
-            ['kategori' => 'Nilai CERDAS - S', 'judul' => 'Santun', 'deskripsi' => 'Menanamkan tutur kata yang baik dan sikap saling menghormati.'],
+            ['kategori' => 'Nilai CERDAS', 'judul' => 'Cinta', 'deskripsi' => 'Pembelajaran dengan kasih sayang dan kehangatan.'],
+            ['kategori' => 'Nilai CERDAS', 'judul' => 'Eksplorasi', 'deskripsi' => 'Memberi kesempatan mencoba dan menemukan hal baru.'],
+            ['kategori' => 'Nilai CERDAS', 'judul' => 'Religius', 'deskripsi' => 'Membiasakan nilai iman dan akhlak mulia sejak dini.'],
+            ['kategori' => 'Nilai CERDAS', 'judul' => 'Disiplin', 'deskripsi' => 'Melatih rasa tanggung jawab dan ketertiban sejak dini.'],
+            ['kategori' => 'Nilai CERDAS', 'judul' => 'Aktif', 'deskripsi' => 'Mendorong keaktifan fisik, mental, dan sosial anak.'],
+            ['kategori' => 'Nilai CERDAS', 'judul' => 'Santun', 'deskripsi' => 'Menanamkan tutur kata yang baik dan sikap saling menghormati.'],
+
+            ['kategori' => 'Aspek Perkembangan', 'judul' => 'Nilai Agama & Moral', 'deskripsi' => 'Mengenal dan mencintai Tuhan, pembiasaan berdoa, mengenal ibadah sederhana, meneladani akhlak mulia, bersikap jujur, sopan santun, serta saling menghargai.'],
+            ['kategori' => 'Aspek Perkembangan', 'judul' => 'Fisik Motorik', 'deskripsi' => 'Stimulasi motorik kasar (berlari, melompat, senam irama) serta motorik halus (meronce, melipat, menggunting, dan memegang alat tulis).'],
+            ['kategori' => 'Aspek Perkembangan', 'judul' => 'Kognitif', 'deskripsi' => 'Mengasah kemampuan berpikir logis, rasa ingin tahu, pengenalan konsep bentuk, ukuran, pola, warna, serta pemecahan masalah secara kreatif.'],
+            ['kategori' => 'Aspek Perkembangan', 'judul' => 'Bahasa', 'deskripsi' => 'Penguatan bahasa reseptif (menyimak, memahami) serta ekspresif (berani berbicara, menceritakan kembali), beserta kesiapan literasi awal.'],
+            ['kategori' => 'Aspek Perkembangan', 'judul' => 'Sosial Emosional', 'deskripsi' => 'Membangun kemandirian, mengenali dan mengelola emosi, menumbuhkan empati, kemampuan berbagi, toleransi, dan bekerja sama.'],
+            ['kategori' => 'Aspek Perkembangan', 'judul' => 'Seni', 'deskripsi' => 'Eksplorasi dan ekspresi daya cipta estetika melalui menggambar, mewarnai, bermain musik, menyanyi, menari, dan bermain peran imajinatif.'],
+
+            ['kategori' => 'Kegiatan Intrakurikuler', 'judul' => 'Kegiatan Awal', 'deskripsi' => 'Menyambut anak, berdoa bersama, menyanyikan lagu nasional, diskusi ringan tentang tema hari ini.'],
+            ['kategori' => 'Kegiatan Intrakurikuler', 'judul' => 'Kegiatan Inti', 'deskripsi' => 'Kegiatan tematik, bermain peran, eksperimen sains sederhana, dan proyek mini sesuai minat anak.'],
+            ['kategori' => 'Kegiatan Intrakurikuler', 'judul' => 'Kegiatan Penutup', 'deskripsi' => 'Refleksi bersama, apresiasi hasil karya, evaluasi ringan dan berdoa sebelum pulang.'],
+
+            ['kategori' => 'Kegiatan Ekstrakurikuler', 'judul' => 'Shalat Dhuha', 'deskripsi' => 'Membiasakan ibadah sunnah, menumbuhkan kedisiplinan, serta menanamkan nilai spiritual dalam keseharian.'],
+            ['kategori' => 'Kegiatan Ekstrakurikuler', 'judul' => 'Bacaan Surat-Surat Pendek', 'deskripsi' => 'Mengembangkan kemampuan membaca Al-Quran dengan tartil dan benar.'],
+            ['kategori' => 'Kegiatan Ekstrakurikuler', 'judul' => 'Tari Tradisional', 'deskripsi' => 'Melestarikan budaya daerah dan mengembangkan apresiasi seni tradisional.'],
+            ['kategori' => 'Kegiatan Ekstrakurikuler', 'judul' => 'English for Kids', 'deskripsi' => 'Mengenalkan bahasa Inggris dasar melalui lagu dan permainan sederhana.'],
+            ['kategori' => 'Kegiatan Ekstrakurikuler', 'judul' => 'Kamis Nyunda', 'deskripsi' => 'Mengenalkan undak usuk bahasa Sunda serta menanamkan rasa cinta terhadap budaya lokal dan makanan tradisional.'],
         ];
 
         foreach ($kurikulumList as $kuri) {

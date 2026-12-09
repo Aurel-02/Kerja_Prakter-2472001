@@ -57,10 +57,22 @@
         </a>
       </li>
 
-      <li class="nav-item {{ request()->routeIs('guru.absensi*', 'guru.scan-qr*', 'guru.riwayat-presensi*') ? 'active' : '' }}">
+      @php
+        $isPenjemputanNav = (request()->routeIs('guru.absensi') && request('tab') === 'penjemputan') || request()->routeIs('guru.scan-qr*', 'guru.riwayat-penjemputan*');
+        $isPresensiNav = (request()->routeIs('guru.absensi*') && request('tab') !== 'penjemputan') || request()->routeIs('guru.riwayat-presensi*');
+      @endphp
+
+      <li class="nav-item {{ $isPresensiNav ? 'active' : '' }}">
         <a class="nav-link" href="{{ route('guru.absensi') }}">
+          <i class="fas fa-fw fa-clipboard-check"></i>
+          <span>Presensi Kehadiran</span>
+        </a>
+      </li>
+
+      <li class="nav-item {{ $isPenjemputanNav ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('guru.absensi', ['tab' => 'penjemputan']) }}">
           <i class="fas fa-fw fa-qrcode"></i>
-          <span>Catat Presensi</span>
+          <span>Penjemputan Pulang</span>
         </a>
       </li>
 
@@ -123,31 +135,6 @@
           <!-- Topbar Navbar -->
           <ul class="navbar-nav ml-auto">
 
-            <!-- Nav Item - Alerts -->
-            <li class="nav-item dropdown no-arrow">
-              <a class="nav-link dropdown-toggle px-2" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="fas fa-bell fa-fw" style="font-size: 1.15rem;"></i>
-                <span class="badge badge-danger badge-counter">1</span>
-              </a>
-              <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="alertsDropdown">
-                <h6 class="dropdown-header bg-tk border-0">
-                  Pusat Notifikasi
-                </h6>
-                <a class="dropdown-item d-flex align-items-center" href="{{ route('guru.riwayat-presensi') }}">
-                  <div class="mr-3">
-                    <div class="icon-circle bg-tk">
-                      <i class="fas fa-clipboard-check text-white"></i>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="small text-gray-500">Presensi Harian</div>
-                    <span class="font-weight-bold">Lihat riwayat presensi siswa hari ini</span>
-                  </div>
-                </a>
-                <a class="dropdown-item text-center small text-gray-500" href="{{ route('guru.absensi') }}">Buka Catat Presensi</a>
-              </div>
-            </li>
-
             <!-- Nav Item - User Profile Icon -->
             <li class="nav-item">
               <a class="nav-link px-2" href="{{ route('profile.edit') }}" title="Edit Profil">
@@ -192,8 +179,12 @@
   <script src="{{ asset('sb-admin-2/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
   <script src="{{ asset('sb-admin-2/js/sb-admin-2.min.js') }}"></script>
 
-  <!-- DataTables JS -->
+  <!-- DataTables JS & Export Libraries (Excel SheetJS & PDF pdfmake) -->
   <script src="{{ asset('adward/js/datatables/datatables.min.js') }}"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+  <script src="{{ asset('js/dt-export.js') }}?v=4"></script>
 
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>

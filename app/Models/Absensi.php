@@ -18,7 +18,6 @@ class Absensi extends Model
         'id_siswa',
         'id_user',
         'tanggal',
-        'waktu_masuk',
         'status',
         'keterangan',
     ];

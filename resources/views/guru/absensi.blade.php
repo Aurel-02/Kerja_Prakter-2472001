@@ -1,40 +1,33 @@
 @extends(auth()->check() && auth()->user()->role === 'admin' ? 'layouts.admin' : 'layouts.guru')
 
-@section('title', 'Catat Presensi - ' . (auth()->check() && auth()->user()->role === 'admin' ? 'Portal Admin' : 'Portal Guru'))
+@php
+  $routePrefix = request()->routeIs('admin.*') ? 'admin' : 'guru';
+  $isPenjemputanTab = ($activeTab ?? 'absensi') === 'penjemputan';
+@endphp
+
+@section('title', ($isPenjemputanTab ? 'Penjemputan Pulang' : 'Presensi Kehadiran') . ' - ' . (auth()->check() && auth()->user()->role === 'admin' ? 'Portal Admin' : 'Portal Guru'))
 
 @section('content')
 
-  @php
-    $routePrefix = request()->routeIs('admin.*') ? 'admin' : 'guru';
-    $isPenjemputanTab = ($activeTab ?? 'absensi') === 'penjemputan';
-  @endphp
-
-  <!-- Header & Tab Switcher -->
+  <!-- Header -->
   <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 20px; gap: 12px;">
     <div>
-      <h1 class="page-header-title">Catat Presensi</h1>
-      <p class="page-header-sub mb-0">Absensi kehadiran harian siswa dan verifikasi QR penjemputan orang tua.</p>
+      <h1 class="page-header-title">{{ $isPenjemputanTab ? 'Penjemputan Pulang' : 'Presensi Kehadiran' }}</h1>
+      <p class="page-header-sub mb-0">
+        {{ $isPenjemputanTab ? 'Verifikasi QR Code orang tua/wali dan pencatatan penjemputan pulang siswa.' : 'Absensi kehadiran harian siswa melalui pemindaian QR Code atau input manual.' }}
+      </p>
     </div>
 
     <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-      <!-- Tab Pills -->
-      <ul class="nav nav-pills" id="qrMainTabs" role="tablist" style="background: #ffffff; padding: 5px; border-radius: 12px; border: 1px solid #e2e8f0; gap: 4px;">
-        <li class="nav-item" role="presentation">
-          <a class="nav-link {{ !$isPenjemputanTab ? 'active' : '' }}" id="tab-absensi-link" data-toggle="pill" href="#paneAbsensi" role="tab" aria-controls="paneAbsensi" aria-selected="{{ !$isPenjemputanTab ? 'true' : 'false' }}" style="border-radius: 8px; font-size: 13px; font-weight: 700; padding: 8px 16px;">
-            <i class="fa-solid fa-user-check mr-1"></i> Absensi Hadir
-          </a>
-        </li>
-        <li class="nav-item" role="presentation">
-          <a class="nav-link {{ $isPenjemputanTab ? 'active' : '' }}" id="tab-penjemputan-link" data-toggle="pill" href="#panePenjemputan" role="tab" aria-controls="panePenjemputan" aria-selected="{{ $isPenjemputanTab ? 'true' : 'false' }}" style="border-radius: 8px; font-size: 13px; font-weight: 700; padding: 8px 16px;">
-            <i class="fa-solid fa-qrcode mr-1"></i> Penjemputan Pulang
-            <span class="badge badge-light ml-1" id="tabWaitingBadge" style="font-size: 11px;">{{ isset($menungguPenjemputan) ? $menungguPenjemputan->count() : 0 }}</span>
-          </a>
-        </li>
-      </ul>
-
-      <a href="{{ route($routePrefix . '.riwayat-presensi') }}" class="btn btn-outline-success" style="border-radius: 10px; font-size: 13px; font-weight: 700; padding: 9px 16px;">
-        <i class="fas fa-history mr-1"></i> Riwayat Presensi
-      </a>
+      @if($isPenjemputanTab)
+        <a id="btnLinkRiwayatPenjemputan" href="{{ route($routePrefix . '.riwayat-penjemputan') }}" class="btn btn-outline-success" style="border-radius: 10px; font-size: 13px; font-weight: 700; padding: 9px 16px;">
+          <i class="fas fa-history mr-1"></i> Riwayat Penjemputan
+        </a>
+      @else
+        <a id="btnLinkRiwayatPresensi" href="{{ route($routePrefix . '.riwayat-presensi') }}" class="btn btn-outline-success" style="border-radius: 10px; font-size: 13px; font-weight: 700; padding: 9px 16px;">
+          <i class="fas fa-history mr-1"></i> Riwayat Presensi
+        </a>
+      @endif
     </div>
   </div>
 
@@ -141,7 +134,6 @@
                     </th>
                     <th style="width: 42px; text-align: center;">No</th>
                     <th>Nama Siswa</th>
-                    <th style="width: 100px; text-align: center;">Jam Masuk</th>
                     <th style="width: 115px; text-align: center;">Status</th>
                     <th style="width: 90px; text-align: center;">Aksi</th>
                   </tr>
@@ -151,7 +143,6 @@
                     @php
                       $absen = $absensiMap->get($s->id_siswa);
                       $status = $absen ? $absen->status : 'belum';
-                      $jamMasuk = ($absen && $absen->waktu_masuk) ? \Carbon\Carbon::parse($absen->waktu_masuk)->format('H:i') . ' WIB' : '-';
                     @endphp
                     <tr id="row-siswa-{{ $s->id_siswa }}">
                       <td style="text-align: center;">
@@ -161,9 +152,6 @@
                       <td>
                         <div style="font-weight: 700; color: #1e293b; font-size: 13px;">{{ $s->nama }}</div>
                         <div style="font-size: 11px; color: #64748b;">NIS: {{ $s->nis ?? '-' }}</div>
-                      </td>
-                      <td style="text-align: center; font-size: 12px; font-weight: 600; color: #334155;" class="col-jam-masuk">
-                        {{ $jamMasuk }}
                       </td>
                       <td style="text-align: center;" class="col-status-absen">
                         @if($status === 'hadir')
@@ -362,7 +350,7 @@
           <div class="admin-card mb-4">
             <div class="card-header-flex">
               <div>
-                <h2 class="card-title-main">Siswa Hadir / Siap Dijemput</h2>
+                <h2 class="card-title-main">Siswa yang Belum Dijemput</h2>
                 <div class="card-subtitle-small">Otomatis terisi dari Absensi Hadir ({{ $tanggalTodayFormatted }})</div>
               </div>
               <span class="badge-pill badge-yellow" id="waitingCountBadge">{{ isset($menungguPenjemputan) ? $menungguPenjemputan->count() : 0 }} Menunggu</span>
@@ -459,7 +447,7 @@
 
           <h4 id="popupAbsenNama" style="font-weight: 800; color: #0f172a; margin-bottom: 4px; font-size: 19px;">-</h4>
           <div style="font-size: 12.5px; color: #64748b; margin-bottom: 14px;">
-            NIS: <strong id="popupAbsenNis" style="color: #334155;">-</strong> &bull; Jam Masuk: <strong id="popupAbsenJam" style="color: #16a34a;">-</strong>
+            NIS: <strong id="popupAbsenNis" style="color: #334155;">-</strong>
           </div>
 
           <div id="popupAbsenMsg" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; color: #166534; font-weight: 600;">
@@ -560,23 +548,6 @@
 
 @section('styles')
 <style>
-  #qrMainTabs .nav-link {
-    color: #64748b;
-    transition: all 0.2s ease;
-  }
-  #qrMainTabs .nav-link.active {
-    background-color: #16a34a;
-    color: #ffffff;
-  }
-  #qrMainTabs .nav-link.active .badge {
-    background-color: #ffffff;
-    color: #16a34a;
-  }
-  #qrMainTabs .nav-link:not(.active) .badge {
-    background-color: #f1f5f9;
-    color: #475569;
-  }
-
   .scan-laser {
     position: absolute;
     left: 10%;
@@ -671,7 +642,6 @@
         const s = data.data;
         document.getElementById('popupAbsenNama').textContent = s.nama;
         document.getElementById('popupAbsenNis').textContent = s.nis || '-';
-        document.getElementById('popupAbsenJam').textContent = s.waktu_masuk || '-';
 
         const msgBox = document.getElementById('popupAbsenMsg');
         if (data.already_exists) {
@@ -685,7 +655,7 @@
           msgBox.style.color = '#166534';
           msgBox.innerHTML = 'Kehadiran siswa berhasil dicatat &amp; otomatis masuk ke tab Penjemputan Pulang.';
 
-          updateAbsenTableRowLive(s.id_siswa, s.waktu_masuk);
+          updateAbsenTableRowLive(s.id_siswa);
 
           // Sinkronkan langsung ke daftar Tab 2 (Siswa Hadir / Siap Dijemput) jika ada ortu
           if (s.id_ortu_wali) {
@@ -698,7 +668,7 @@
               id_ortu_wali: s.id_ortu_wali,
               nama_ortu: s.nama_ortu,
               no_telp_ortu: s.no_telp_ortu,
-              waktu: s.waktu_masuk
+              waktu: s.waktu || '-'
             });
           }
         }
@@ -718,14 +688,12 @@
     });
   }
 
-  function updateAbsenTableRowLive(idSiswa, waktuMasuk) {
+  function updateAbsenTableRowLive(idSiswa) {
     const row = document.getElementById('row-siswa-' + idSiswa);
     if (!row) return;
-    const jamCell = row.querySelector('.col-jam-masuk');
     const statusCell = row.querySelector('.col-status-absen');
     const wasBelum = statusCell && statusCell.textContent.trim() === 'Belum Absen';
 
-    if (jamCell) jamCell.textContent = waktuMasuk;
     if (statusCell) statusCell.innerHTML = '<span class="badge-pill badge-green">Hadir</span>';
 
     const hadirBadge = document.getElementById('countHadirBadge');
@@ -1177,7 +1145,7 @@
         zeroRecords: 'Siswa tidak ditemukan',
         emptyTable: 'Belum ada data siswa terdaftar.'
       },
-      columnDefs: [{ orderable: false, targets: [0, 5] }],
+      columnDefs: [{ orderable: false, targets: [0, 4] }],
       order: [[1, 'asc']],
       pageLength: 10
     });
@@ -1258,15 +1226,6 @@
     btnStopJemput.addEventListener('click', stopJemputCamera);
     cameraSelectionJemput.addEventListener('change', () => {
       if (isScanningJemput) stopJemputCamera().then(() => startJemputCamera());
-    });
-
-    // Stop camera cleanly saat pindah tab
-    $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-      if (e.target.id === 'tab-penjemputan-link') {
-        stopAbsenCamera();
-      } else {
-        stopJemputCamera();
-      }
     });
 
     setJemputStep1();

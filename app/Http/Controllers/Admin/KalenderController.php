@@ -19,7 +19,7 @@ class KalenderController extends Controller
         $validated = $request->validate([
             'judul_kegiatan' => 'required|string|max:255',
             'tahun_ajaran' => 'required|string|max:50',
-            'kategori' => 'nullable|string|max:100',
+            'semester' => 'required|in:1,2',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date',
             'keterangan' => 'nullable|string',
@@ -40,7 +40,7 @@ class KalenderController extends Controller
         $validated = $request->validate([
             'judul_kegiatan' => 'required|string|max:255',
             'tahun_ajaran' => 'required|string|max:50',
-            'kategori' => 'nullable|string|max:100',
+            'semester' => 'required|in:1,2',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date',
             'keterangan' => 'nullable|string',

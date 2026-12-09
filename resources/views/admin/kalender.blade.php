@@ -23,7 +23,7 @@
             <th style="width: 170px;">Tanggal / Periode</th>
             <th>Nama Kegiatan</th>
             <th style="width: 120px;">Tahun Ajaran</th>
-            <th>Kategori</th>
+            <th>Semester</th>
             <th>Keterangan</th>
             <th style="width: 120px; text-align: center;">Aksi</th>
           </tr>
@@ -42,7 +42,7 @@
             <td style="font-weight: 700; color: #1e293b;">{{ $item->judul_kegiatan }}</td>
             <td><span class="badge-pill badge-blue">{{ $item->tahun_ajaran }}</span></td>
             <td>
-              <span class="badge-pill badge-green">{{ $item->kategori ?? 'Kegiatan' }}</span>
+              <span class="badge-pill badge-green">{{ $item->semester ?? '-' }}</span>
             </td>
             <td class="text-muted">{{ $item->keterangan ?? '-' }}</td>
             <td style="text-align: center;">
@@ -54,7 +54,7 @@
                   data-id="{{ $item->id_kalender }}"
                   data-judul="{{ $item->judul_kegiatan }}"
                   data-tahun="{{ $item->tahun_ajaran }}"
-                  data-kategori="{{ $item->kategori }}"
+                  data-semester="{{ $item->semester }}"
                   data-mulai="{{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('Y-m-d') }}"
                   data-selesai="{{ \Carbon\Carbon::parse($item->tanggal_selesai)->format('Y-m-d') }}"
                   data-keterangan="{{ $item->keterangan }}"
@@ -114,8 +114,12 @@
                 <input type="text" name="tahun_ajaran" class="form-control" value="2026/2027" required style="border-radius: 8px;">
               </div>
               <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori</label>
-                <input type="text" name="kategori" class="form-control" placeholder="Libur Nasional / Kegiatan Sekolah" style="border-radius: 8px;">
+                <label style="font-weight: 600; color: #475569; font-size: 13px;">Semester <span class="text-danger">*</span></label>
+                <select name="semester" class="form-control" required style="border-radius: 8px;">
+                  <option value="" disabled selected>-- Pilih Semester --</option>
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                </select>
               </div>
             </div>
 
@@ -171,8 +175,11 @@
                 <input type="text" id="edit_kalender_tahun" name="tahun_ajaran" class="form-control" required style="border-radius: 8px;">
               </div>
               <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori</label>
-                <input type="text" id="edit_kalender_kategori" name="kategori" class="form-control" style="border-radius: 8px;">
+                <label style="font-weight: 600; color: #475569; font-size: 13px;">Semester <span class="text-danger">*</span></label>
+                <select id="edit_kalender_semester" name="semester" class="form-control" required style="border-radius: 8px;">
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                </select>
               </div>
             </div>
 
@@ -230,14 +237,14 @@
       const id = $(this).data('id');
       const judul = $(this).data('judul');
       const tahun = $(this).data('tahun');
-      const kategori = $(this).data('kategori');
+      const semester = $(this).data('semester');
       const mulai = $(this).data('mulai');
       const selesai = $(this).data('selesai');
       const keterangan = $(this).data('keterangan');
 
       $('#edit_kalender_judul').val(judul);
       $('#edit_kalender_tahun').val(tahun);
-      $('#edit_kalender_kategori').val(kategori);
+      $('#edit_kalender_semester').val(String(semester || '1'));
       $('#edit_kalender_mulai').val(mulai);
       $('#edit_kalender_selesai').val(selesai);
       $('#edit_kalender_keterangan').val(keterangan);
