@@ -1,15 +1,14 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\OrangTuaWali;
 use Illuminate\Http\Request;
 
 class OrangTuaController extends Controller
 {
     /**
-     * Tampilkan daftar Orang Tua / Wali
+     * Tampilkan daftar Orang Tua / Wali (mendukung peran Admin maupun Guru)
      */
     public function index()
     {
@@ -17,11 +16,15 @@ class OrangTuaController extends Controller
             ->orderBy('nama', 'asc')
             ->get();
 
+        if (request()->routeIs('guru.*')) {
+            return view('guru.orang-tua', compact('orangTuaList'));
+        }
+
         return view('admin.orang-tua', compact('orangTuaList'));
     }
 
     /**
-     * Simpan data Orang Tua / Wali baru
+     * Simpan data Orang Tua / Wali baru (Admin)
      */
     public function store(Request $request)
     {
@@ -50,7 +53,7 @@ class OrangTuaController extends Controller
     }
 
     /**
-     * Update data Orang Tua / Wali
+     * Update data Orang Tua / Wali (Admin)
      */
     public function update(Request $request, $id)
     {
@@ -78,7 +81,7 @@ class OrangTuaController extends Controller
     }
 
     /**
-     * Hapus data Orang Tua / Wali
+     * Hapus data Orang Tua / Wali (Admin)
      */
     public function destroy($id)
     {
@@ -90,4 +93,3 @@ class OrangTuaController extends Controller
             ->with('success', 'Data ' . $nama . ' berhasil dihapus.');
     }
 }
-

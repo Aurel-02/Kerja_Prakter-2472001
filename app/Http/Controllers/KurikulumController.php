@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Kurikulum;
 use App\Models\Sekolah;
 use Illuminate\Http\Request;
@@ -11,14 +10,20 @@ class KurikulumController extends Controller
 {
     public function index()
     {
+        if (request()->routeIs('guru.*')) {
+            $kurikulumList = Kurikulum::orderBy('id_kurikulum', 'asc')->get();
+
+            return view('guru.kurikulum', compact('kurikulumList'));
+        }
+
         return redirect()->route('admin.sekolah', ['tab' => 'kurikulum']);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'kategori' => 'required|in:Nilai CERDAS,Aspek Perkembangan,Kegiatan Intrakurikuler,Kegiatan Ekstrakurikuler',
-            'judul' => 'required|string|max:255',
+            'kategori'  => 'required|in:Nilai CERDAS,Aspek Perkembangan,Kegiatan Intrakurikuler,Kegiatan Ekstrakurikuler',
+            'judul'     => 'required|string|max:255',
             'deskripsi' => 'required|string',
         ]);
 
@@ -35,8 +40,8 @@ class KurikulumController extends Controller
         $kurikulum = Kurikulum::findOrFail($id);
 
         $validated = $request->validate([
-            'kategori' => 'required|in:Nilai CERDAS,Aspek Perkembangan,Kegiatan Intrakurikuler,Kegiatan Ekstrakurikuler',
-            'judul' => 'required|string|max:255',
+            'kategori'  => 'required|in:Nilai CERDAS,Aspek Perkembangan,Kegiatan Intrakurikuler,Kegiatan Ekstrakurikuler',
+            'judul'     => 'required|string|max:255',
             'deskripsi' => 'required|string',
         ]);
 
@@ -53,4 +58,3 @@ class KurikulumController extends Controller
         return redirect()->route('admin.sekolah', ['tab' => 'kurikulum'])->with('success', 'Data kurikulum berhasil dihapus!');
     }
 }
-

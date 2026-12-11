@@ -239,21 +239,16 @@ nav.navbar {
   display: none !important;
 }
 
-/* Sub pages — slim spacer strip for fixed navbar */
+/* Sub pages — transparent spacer for fixed navbar (tanpa background hijau dobel) */
 .top_container.sub_pages {
-  height: 60px;
-  min-height: 60px;
+  height: 70px;
+  min-height: 70px;
   padding: 0 !important;
-  background: #25d366 !important;
+  background: transparent !important;
 }
 
 .top_container.sub_pages .header_section {
   padding-top: 0;
-}
-
-.top_container.sub_pages nav.navbar,
-.top_container.sub_pages .custom_nav-container {
-  padding: 6px 0 !important;
 }
 
 /* Home hero — full wallpaper */

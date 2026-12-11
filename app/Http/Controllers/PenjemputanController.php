@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Guru;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\OrangTuaWali;
 use App\Models\Penjemputan;
 use App\Models\Siswa;
@@ -258,7 +257,7 @@ class PenjemputanController extends Controller
                 'id_user' => Auth::id() ?? 1,
                 'id_ortu_wali' => $request->id_ortu_wali,
                 'waktu' => now(),
-                'keterangan' => $request->keterangan ?: 'Dijemput oleh orang tua/wali',
+                'keterangan' => trim((string) $request->keterangan) ?: '-',
                 'status' => 'selesai',
             ]);
         } else {
@@ -268,7 +267,7 @@ class PenjemputanController extends Controller
                 'id_siswa' => $request->id_siswa,
                 'id_ortu_wali' => $request->id_ortu_wali,
                 'waktu' => now(),
-                'keterangan' => $request->keterangan ?: 'Dijemput oleh orang tua/wali',
+                'keterangan' => trim((string) $request->keterangan) ?: '-',
                 'status' => 'selesai',
             ]);
         }

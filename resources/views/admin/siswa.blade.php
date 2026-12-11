@@ -193,20 +193,62 @@
                 <i class="fa-solid fa-people-roof"></i> Data Orang Tua / Wali
               </div>
 
-              <div class="row">
-                <div class="col-md-6 form-group mb-3">
-                  <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Orang Tua / Wali <span class="text-danger">*</span></label>
-                  <input type="text" name="nama_ortu" class="form-control" placeholder="Contoh: Bpk. Hendra Kusuma" required style="border-radius: 8px;">
+              @if(isset($orangTuaList) && $orangTuaList->count() > 0)
+                <div class="d-flex flex-wrap mb-3" style="gap: 16px;">
+                  <div class="custom-control custom-radio">
+                    <input type="radio" id="ortuModeBaru" name="ortu_mode" value="baru" class="custom-control-input" checked>
+                    <label class="custom-control-label" for="ortuModeBaru" style="font-size: 13px; font-weight: 600; color: #334155; cursor: pointer;">
+                      Orang Tua / Wali Baru
+                    </label>
+                  </div>
+                  <div class="custom-control custom-radio">
+                    <input type="radio" id="ortuModeExisting" name="ortu_mode" value="existing" class="custom-control-input">
+                    <label class="custom-control-label" for="ortuModeExisting" style="font-size: 13px; font-weight: 600; color: #334155; cursor: pointer;">
+                      Pilih Orang Tua Terdaftar (Saudara / 1 QR Bersama)
+                    </label>
+                  </div>
                 </div>
-                <div class="col-md-6 form-group mb-3">
-                  <label style="font-weight: 600; color: #475569; font-size: 13px;">Nomor Telepon / WhatsApp <span class="text-danger">*</span></label>
-                  <input type="text" name="no_telp_ortu" class="form-control" placeholder="Contoh: 081234567890" required style="border-radius: 8px;">
+              @else
+                <input type="hidden" name="ortu_mode" value="baru">
+              @endif
+
+              <!-- Form Orang Tua Baru -->
+              <div id="sectionOrtuBaru">
+                <div class="row">
+                  <div class="col-md-6 form-group mb-3">
+                    <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Orang Tua / Wali <span class="text-danger">*</span></label>
+                    <input type="text" id="inputNamaOrtuBaru" name="nama_ortu" class="form-control" placeholder="Contoh: Bpk. Hendra Kusuma" required style="border-radius: 8px;">
+                  </div>
+                  <div class="col-md-6 form-group mb-3">
+                    <label style="font-weight: 600; color: #475569; font-size: 13px;">Nomor Telepon / WhatsApp <span class="text-danger">*</span></label>
+                    <input type="text" id="inputTelpOrtuBaru" name="no_telp_ortu" class="form-control" placeholder="Contoh: 081234567890" required style="border-radius: 8px;">
+                  </div>
+                </div>
+
+                <div class="alert alert-success mb-0" style="border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13px; padding: 10px 14px;">
+                  <i class="fas fa-qrcode mr-1"></i> QR Code orang tua/penjemput akan dibuat langsung oleh sistem secara otomatis setelah data disimpan.
                 </div>
               </div>
 
-              <div class="alert alert-success mb-0" style="border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13px; padding: 10px 14px;">
-                <i class="fas fa-qrcode mr-1"></i> QR Code orang tua/penjemput akan dibuat langsung oleh sistem secara otomatis setelah data disimpan.
-              </div>
+              <!-- Pilih Orang Tua Sudah Terdaftar (1 QR untuk 2+ Anak) -->
+              @if(isset($orangTuaList) && $orangTuaList->count() > 0)
+                <div id="sectionOrtuExisting" style="display: none;">
+                  <div class="form-group mb-3">
+                    <label style="font-weight: 600; color: #475569; font-size: 13px;">Pilih Orang Tua / Wali Terdaftar <span class="text-danger">*</span></label>
+                    <select id="selectOrtuExisting" name="id_ortu_wali" class="form-control" style="border-radius: 8px;">
+                      <option value="" disabled selected>-- Pilih Orang Tua / Wali --</option>
+                      @foreach($orangTuaList as $ortuOpt)
+                        <option value="{{ $ortuOpt->id_ortu_wali }}">
+                          {{ $ortuOpt->nama }} ({{ $ortuOpt->no_telp }}) — {{ $ortuOpt->qr_code_penjemput }}
+                        </option>
+                      @endforeach
+                    </select>
+                  </div>
+                  <div class="alert alert-success mb-0" style="border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13px; padding: 10px 14px;">
+                    <i class="fas fa-qrcode mr-1"></i> Siswa ini akan menggunakan <strong>1 QR Code Penjemput yang sama</strong> dengan saudaranya.
+                  </div>
+                </div>
+              @endif
             </div>
 
           </div>
@@ -471,6 +513,15 @@
             window.open(href, '_blank');
           });
       }
+    });
+
+    // Toggle mode Orang Tua Baru vs Pilih Orang Tua Terdaftar (1 QR untuk 2+ anak)
+    $('input[name="ortu_mode"]').on('change', function() {
+      const isExisting = $(this).val() === 'existing';
+      $('#sectionOrtuBaru').toggle(!isExisting);
+      $('#sectionOrtuExisting').toggle(isExisting);
+      $('#inputNamaOrtuBaru, #inputTelpOrtuBaru').prop('required', !isExisting);
+      $('#selectOrtuExisting').prop('required', isExisting);
     });
 
     // Modal Edit Siswa

@@ -105,7 +105,7 @@
               data-hari-tanggal="{{ \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('l, d F Y') }}"
               data-nama="{{ $item->siswa->nama ?? '-' }}"
               data-status="{{ ucfirst($item->status ?? '-') }}"
-              data-keterangan="{{ $item->keterangan ?? '-' }}"
+              data-keterangan="{{ $item->status === 'hadir' ? '-' : ($item->keterangan ?: '-') }}"
             >
               <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
               <td style="font-weight: 600; color: #334155; font-size: 12.5px;">
@@ -127,7 +127,7 @@
                 @endif
               </td>
               <td class="text-muted" style="font-size: 12px;">
-                {{ $item->keterangan ?? '-' }}
+                {{ $item->status === 'hadir' ? '-' : ($item->keterangan ?: '-') }}
               </td>
             </tr>
           @endforeach

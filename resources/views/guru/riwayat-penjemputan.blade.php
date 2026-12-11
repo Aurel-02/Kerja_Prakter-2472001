@@ -86,7 +86,15 @@
         </thead>
         <tbody>
           @foreach($penjemputanList as $index => $item)
-            <tr>
+            <tr
+              data-tanggal="{{ \Carbon\Carbon::parse($item->waktu)->toDateString() }}"
+              data-hari-tanggal="{{ \Carbon\Carbon::parse($item->waktu)->locale('id')->translatedFormat('l, d F Y') }}"
+              data-jam="{{ \Carbon\Carbon::parse($item->waktu)->format('H:i') }} WIB"
+              data-nama="{{ $item->siswa->nama ?? '-' }}"
+              data-ortu="{{ $item->orangTua->nama ?? '-' }}"
+              data-keterangan="{{ $item->keterangan ?? '-' }}"
+              data-petugas="{{ $item->user->nama ?? '-' }}"
+            >
               <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
               <td style="font-weight: 600; color: #334155; font-size: 12.5px;">
                 {{ \Carbon\Carbon::parse($item->waktu)->translatedFormat('d M Y') }}
@@ -155,10 +163,129 @@
 
     if (typeof window.attachDtExport === 'function') {
       window.attachDtExport(dtPenjemputan, {
-        title: 'Riwayat Penjemputan Pulang TK Harapan Bunda ({{ $tanggalMulai }} s.d. {{ $tanggalSelesai }})',
-        filename: 'Riwayat_Penjemputan_{{ $tanggalMulai }}_{{ $tanggalSelesai }}',
+        title: 'Daftar Penjemputan Pulang TK Harapan Bunda ({{ $tanggalMulai }} s.d. {{ $tanggalSelesai }})',
+        filename: 'Daftar_Penjemputan_TK_Harapan_Bunda_{{ $tanggalMulai }}_{{ $tanggalSelesai }}',
         columns: [0, 1, 2, 3, 4, 5, 6],
-        orientation: 'landscape'
+        orientation: 'landscape',
+        customPdf: function (dt, opts) {
+          const rowNodes = dt.rows({ search: 'applied' }).nodes().toArray();
+          if (rowNodes.length === 0) {
+            if (typeof window.showToast === 'function') {
+              window.showToast('Tidak ada data untuk diekspor.', 'info');
+            }
+            return;
+          }
+
+          // Kelompokkan data berdasarkan tanggal (1 tanggal = 1 halaman dalam 1 PDF)
+          const grouped = {};
+          rowNodes.forEach(function (tr) {
+            const tgl = tr.dataset.tanggal || '-';
+            if (!grouped[tgl]) {
+              grouped[tgl] = {
+                hariTanggal: tr.dataset.hariTanggal || tgl,
+                items: []
+              };
+            }
+            grouped[tgl].items.push({
+              jam: tr.dataset.jam || '-',
+              nama: tr.dataset.nama || '-',
+              ortu: tr.dataset.ortu || '-',
+              keterangan: tr.dataset.keterangan || '-',
+              petugas: tr.dataset.petugas || '-'
+            });
+          });
+
+          const sortedDates = Object.keys(grouped).sort();
+          const content = [];
+
+          sortedDates.forEach(function (tgl, pageIndex) {
+            const group = grouped[tgl];
+
+            content.push({
+              text: 'Daftar Penjemputan Pulang TK Harapan Bunda',
+              style: 'docTitle',
+              pageBreak: pageIndex > 0 ? 'before' : undefined
+            });
+
+            content.push({
+              text: 'Hari, Tanggal: ' + group.hariTanggal,
+              style: 'dateLabel'
+            });
+
+            const tableBody = [
+              [
+                { text: 'No', style: 'tblHeader', alignment: 'center' },
+                { text: 'Jam Pulang', style: 'tblHeader', alignment: 'center' },
+                { text: 'Nama Siswa', style: 'tblHeader' },
+                { text: 'Orang Tua / Penjemput', style: 'tblHeader' },
+                { text: 'Keterangan', style: 'tblHeader' },
+                { text: 'Petugas', style: 'tblHeader' }
+              ]
+            ];
+
+            group.items.forEach(function (item, idx) {
+              tableBody.push([
+                { text: String(idx + 1), style: 'tblCell', alignment: 'center' },
+                { text: item.jam, style: 'tblCell', alignment: 'center' },
+                { text: item.nama, style: 'tblCell' },
+                { text: item.ortu, style: 'tblCell' },
+                { text: item.keterangan, style: 'tblCell' },
+                { text: item.petugas, style: 'tblCell' }
+              ]);
+            });
+
+            content.push({
+              table: {
+                headerRows: 1,
+                widths: [28, 65, '*', '*', '*', 95],
+                body: tableBody
+              },
+              layout: {
+                fillColor: function () { return null; },
+                hLineWidth: function () { return 0.7; },
+                vLineWidth: function () { return 0.7; },
+                hLineColor: function () { return '#000000'; },
+                vLineColor: function () { return '#000000'; }
+              }
+            });
+          });
+
+          const docDefinition = {
+            pageOrientation: 'landscape',
+            pageSize: 'A4',
+            pageMargins: [36, 36, 36, 36],
+            content: content,
+            styles: {
+              docTitle: {
+                fontSize: 14,
+                bold: true,
+                color: '#000000',
+                alignment: 'center',
+                margin: [0, 0, 0, 14]
+              },
+              dateLabel: {
+                fontSize: 10,
+                bold: false,
+                color: '#000000',
+                alignment: 'left',
+                margin: [0, 0, 0, 8]
+              },
+              tblHeader: {
+                bold: true,
+                fontSize: 9.5,
+                color: '#000000',
+                margin: [4, 5, 4, 5]
+              },
+              tblCell: {
+                fontSize: 9,
+                color: '#000000',
+                margin: [4, 4, 4, 4]
+              }
+            }
+          };
+
+          window.pdfMake.createPdf(docDefinition).download(opts.filename + '.pdf');
+        }
       });
     }
   });

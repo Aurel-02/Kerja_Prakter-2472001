@@ -176,8 +176,8 @@
           @foreach($kegiatanTerdekat as $kegiatan)
             <div class="agenda-item">
               <div class="agenda-date-box">
-                <span class="agenda-day">{{ \Carbon\Carbon::parse($kegiatan->tanggal_mulai)->format('d') }}</span>
-                <span class="agenda-month">{{ \Carbon\Carbon::parse($kegiatan->tanggal_mulai)->locale('id')->isoFormat('MMM') }}</span>
+                <span class="agenda-day">{{ \Carbon\Carbon::parse($kegiatan->tanggal)->format('d') }}</span>
+                <span class="agenda-month">{{ \Carbon\Carbon::parse($kegiatan->tanggal)->locale('id')->isoFormat('MMM') }}</span>
               </div>
               <div class="agenda-info">
                 <div class="agenda-title">{{ $kegiatan->judul_kegiatan }}</div>

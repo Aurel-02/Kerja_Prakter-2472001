@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Guru;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Absensi;
 use App\Models\KalenderAkademik;
 use App\Models\Penjemputan;
@@ -144,7 +143,7 @@ class AbsensiController extends Controller
             [
                 'id_user'    => Auth::id() ?? 1,
                 'status'     => 'hadir',
-                'keterangan' => 'Hadir',
+                'keterangan' => null,
             ]
         );
 
@@ -196,7 +195,9 @@ class AbsensiController extends Controller
             'id_siswa'   => 'required|exists:siswa,id_siswa',
             'tanggal'    => 'required|date',
             'status'     => 'required|in:hadir,izin,sakit,alpha',
-            'keterangan' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|required_if:status,izin,sakit|string|max:255',
+        ], [
+            'keterangan.required_if' => 'Keterangan wajib diisi untuk status Izin atau Sakit.',
         ]);
 
         $absensi = $this->syncAbsensiAndPenjemputan(
@@ -209,12 +210,12 @@ class AbsensiController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Status absensi berhasil diperbarui.',
+                'message' => 'Status kehadiran berhasil diperbarui.',
                 'data'    => $absensi
             ]);
         }
 
-        return back()->with('success', 'Status absensi siswa berhasil diperbarui.');
+        return back()->with('success', 'Status kehadiran siswa berhasil diperbarui.');
     }
 
     /**
@@ -227,7 +228,9 @@ class AbsensiController extends Controller
             'id_siswa.*' => 'exists:siswa,id_siswa',
             'tanggal'    => 'required|date',
             'status'     => 'required|in:hadir,izin,sakit,alpha',
-            'keterangan' => 'nullable|string|max:255',
+            'keterangan' => 'nullable|required_if:status,izin,sakit|string|max:255',
+        ], [
+            'keterangan.required_if' => 'Keterangan wajib diisi untuk status Izin atau Sakit.',
         ]);
 
         $ids = array_unique(array_map('intval', $validated['id_siswa']));
@@ -240,7 +243,7 @@ class AbsensiController extends Controller
             );
         }
 
-        return back()->with('success', 'Status absensi ' . count($ids) . ' siswa berhasil diperbarui menjadi ' . strtoupper($validated['status']) . '.');
+        return back()->with('success', 'Status kehadiran ' . count($ids) . ' siswa berhasil diperbarui menjadi ' . strtoupper($validated['status']) . '.');
     }
 
     private function syncAbsensiAndPenjemputan(int $siswaId, string $tanggal, string $status, ?string $keterangan = null): Absensi
@@ -253,7 +256,8 @@ class AbsensiController extends Controller
             [
                 'id_user'    => Auth::id() ?? 1,
                 'status'     => $status,
-                'keterangan' => $keterangan ?: ucfirst($status),
+                // Status hadir tidak memerlukan keterangan (ditampilkan "-")
+                'keterangan' => $status === 'hadir' ? null : (trim((string) $keterangan) ?: null),
             ]
         );
 
@@ -293,7 +297,7 @@ class AbsensiController extends Controller
     {
         try {
             return KalenderAkademik::whereNotNull('semester')
-                ->selectRaw('tahun_ajaran, semester, MIN(tanggal_mulai) as mulai, MAX(tanggal_selesai) as selesai')
+                ->selectRaw('tahun_ajaran, semester, MIN(tanggal) as mulai, MAX(tanggal) as selesai')
                 ->groupBy('tahun_ajaran', 'semester')
                 ->orderBy('tahun_ajaran', 'desc')
                 ->orderBy('semester', 'desc')

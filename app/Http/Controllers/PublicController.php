@@ -97,7 +97,7 @@ class PublicController extends Controller
     public function kalender()
     {
         try {
-            $kalenderList = KalenderAkademik::orderBy('tanggal_mulai', 'asc')->get();
+            $kalenderList = KalenderAkademik::orderBy('tanggal', 'asc')->get();
 
             $kalenderSem1 = $kalenderList->filter(fn ($item) => (int) $item->semester === 1);
             $kalenderSem2 = $kalenderList->filter(fn ($item) => (int) $item->semester === 2);
@@ -113,7 +113,10 @@ class PublicController extends Controller
     public function galeri()
     {
         try {
-            $galeriList = Galeri::latest()->get();
+            $galeriList = Galeri::where(function ($q) {
+                $q->whereNull('kategori')
+                    ->orWhere('kategori', 'not like', '%Fasilitas%');
+            })->latest()->get();
         } catch (\Throwable $e) {
             $galeriList = collect();
         }

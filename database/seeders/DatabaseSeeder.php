@@ -192,8 +192,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 1,
                 'icon' => 'fa-star',
-                'tanggal_mulai' => '2025-07-14',
-                'tanggal_selesai' => '2025-07-18',
+                'tanggal' => '2025-07-14',
                 'keterangan' => 'Masa Pengenalan Lingkungan Sekolah bagi siswa baru.',
             ],
             [
@@ -201,8 +200,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 1,
                 'icon' => 'fa-trophy',
-                'tanggal_mulai' => '2025-08-16',
-                'tanggal_selesai' => '2025-08-17',
+                'tanggal' => '2025-08-16',
                 'keterangan' => 'Lomba seru menyambut HUT Kemerdekaan RI.',
             ],
             [
@@ -210,8 +208,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 1,
                 'icon' => 'fa-users',
-                'tanggal_mulai' => '2025-09-20',
-                'tanggal_selesai' => '2025-09-20',
+                'tanggal' => '2025-09-20',
                 'keterangan' => 'Pertemuan kerja sama orang tua dan guru.',
             ],
             [
@@ -219,8 +216,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 1,
                 'icon' => 'fa-book',
-                'tanggal_mulai' => '2025-10-25',
-                'tanggal_selesai' => '2025-10-25',
+                'tanggal' => '2025-10-25',
                 'keterangan' => 'Peragaan ibadah haji untuk mengenalkan nilai agama.',
             ],
             [
@@ -228,8 +224,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 1,
                 'icon' => 'fa-briefcase',
-                'tanggal_mulai' => '2025-11-20',
-                'tanggal_selesai' => '2025-11-20',
+                'tanggal' => '2025-11-20',
                 'keterangan' => 'Bazaar cilik dan peragaan kostum cita-cita anak.',
             ],
             [
@@ -237,8 +232,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 1,
                 'icon' => 'fa-music',
-                'tanggal_mulai' => '2025-12-18',
-                'tanggal_selesai' => '2025-12-19',
+                'tanggal' => '2025-12-18',
                 'keterangan' => 'Panggung bakat anak dan penerimaan rapot semester 1.',
             ],
 
@@ -248,8 +242,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 2,
                 'icon' => 'fa-television',
-                'tanggal_mulai' => '2026-01-20',
-                'tanggal_selesai' => '2026-01-20',
+                'tanggal' => '2026-01-20',
                 'keterangan' => 'Penampilan kreatif anak yang diliput oleh TVRI.',
             ],
             [
@@ -257,8 +250,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 2,
                 'icon' => 'fa-user-md',
-                'tanggal_mulai' => '2026-02-15',
-                'tanggal_selesai' => '2026-02-15',
+                'tanggal' => '2026-02-15',
                 'keterangan' => 'Pemeriksaan kesehatan oleh tenaga medis Puskesmas.',
             ],
             [
@@ -266,8 +258,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 2,
                 'icon' => 'fa-cutlery',
-                'tanggal_mulai' => '2026-03-18',
-                'tanggal_selesai' => '2026-03-18',
+                'tanggal' => '2026-03-18',
                 'keterangan' => 'Belajar membuat camilan sehat untuk melatih kemandirian.',
             ],
             [
@@ -275,8 +266,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 2,
                 'icon' => 'fa-female',
-                'tanggal_mulai' => '2026-04-21',
-                'tanggal_selesai' => '2026-04-21',
+                'tanggal' => '2026-04-21',
                 'keterangan' => 'Pawai pakaian adat Nusantara.',
             ],
             [
@@ -284,8 +274,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 2,
                 'icon' => 'fa-bus',
-                'tanggal_mulai' => '2026-05-12',
-                'tanggal_selesai' => '2026-05-12',
+                'tanggal' => '2026-05-12',
                 'keterangan' => 'Outing class belajar mengenal profesi di luar kelas.',
             ],
             [
@@ -293,8 +282,7 @@ class DatabaseSeeder extends Seeder
                 'tahun_ajaran' => '2025/2026',
                 'semester' => 2,
                 'icon' => 'fa-graduation-cap',
-                'tanggal_mulai' => '2026-06-20',
-                'tanggal_selesai' => '2026-06-21',
+                'tanggal' => '2026-06-20',
                 'keterangan' => 'Pelepasan siswa kelompok B dan penerimaan rapot.',
             ],
         ];

@@ -1,24 +1,19 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\GaleriController;
-use App\Http\Controllers\Admin\GuruController;
-use App\Http\Controllers\Admin\KalenderController;
-use App\Http\Controllers\Admin\KurikulumController;
-use App\Http\Controllers\Admin\OrangTuaController;
-use App\Http\Controllers\Admin\SekolahController;
-use App\Http\Controllers\Admin\SiswaController;
-use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GaleriController;
+use App\Http\Controllers\GuruController;
+use App\Http\Controllers\KalenderController;
+use App\Http\Controllers\KurikulumController;
+use App\Http\Controllers\OrangTuaController;
+use App\Http\Controllers\PenjemputanController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Guru\AbsensiController as GuruAbsensiController;
-use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
-use App\Http\Controllers\Guru\KalenderController as GuruKalenderController;
-use App\Http\Controllers\Guru\KurikulumController as GuruKurikulumController;
-use App\Http\Controllers\Guru\OrangTuaController as GuruOrangTuaController;
-use App\Http\Controllers\Guru\PenjemputanController as GuruPenjemputanController;
-use App\Http\Controllers\Guru\SiswaController as GuruSiswaController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SekolahController;
+use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Auth Routes (Login & Logout)
@@ -67,7 +62,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('/siswa/{id}', [SiswaController::class, 'update'])->name('siswa.update');
     Route::delete('/siswa/{id}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
 
-    // Data Orang Tua / Wali
+    // CRUD Data Orang Tua / Wali
     Route::get('/orang-tua', [OrangTuaController::class, 'index'])->name('orang-tua');
     Route::post('/orang-tua', [OrangTuaController::class, 'store'])->name('orang-tua.store');
     Route::put('/orang-tua/{id}', [OrangTuaController::class, 'update'])->name('orang-tua.update');
@@ -91,42 +86,42 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('/kurikulum/{id}', [KurikulumController::class, 'update'])->name('kurikulum.update');
     Route::delete('/kurikulum/{id}', [KurikulumController::class, 'destroy'])->name('kurikulum.destroy');
 
-    // Scan QR Penjemputan (Dapat diakses oleh Admin)
-    Route::get('/scan-qr', [GuruPenjemputanController::class, 'scanQr'])->name('scan-qr');
-    Route::post('/scan-qr/cek-siswa', [GuruPenjemputanController::class, 'cekSiswa'])->name('scan-qr.cek-siswa');
-    Route::post('/scan-qr/absen-siswa', [GuruPenjemputanController::class, 'absenPulangSiswa'])->name('scan-qr.absen-siswa');
-    Route::post('/scan-qr/cek-ortu', [GuruPenjemputanController::class, 'cekOrtu'])->name('scan-qr.cek-ortu');
-    Route::post('/scan-qr/simpan', [GuruPenjemputanController::class, 'simpanPenjemputan'])->name('scan-qr.simpan');
+    // Scan QR Penjemputan (Admin)
+    Route::get('/scan-qr', [PenjemputanController::class, 'scanQr'])->name('scan-qr');
+    Route::post('/scan-qr/cek-siswa', [PenjemputanController::class, 'cekSiswa'])->name('scan-qr.cek-siswa');
+    Route::post('/scan-qr/absen-siswa', [PenjemputanController::class, 'absenPulangSiswa'])->name('scan-qr.absen-siswa');
+    Route::post('/scan-qr/cek-ortu', [PenjemputanController::class, 'cekOrtu'])->name('scan-qr.cek-ortu');
+    Route::post('/scan-qr/simpan', [PenjemputanController::class, 'simpanPenjemputan'])->name('scan-qr.simpan');
 
-    // Absensi Siswa QR (Dapat diakses oleh Admin)
-    Route::get('/absensi', [GuruAbsensiController::class, 'index'])->name('absensi');
-    Route::post('/absensi/scan', [GuruAbsensiController::class, 'scanQr'])->name('absensi.scan');
-    Route::post('/absensi/status', [GuruAbsensiController::class, 'updateStatus'])->name('absensi.status');
-    Route::post('/absensi/bulk-status', [GuruAbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
-    Route::get('/riwayat-presensi', [GuruAbsensiController::class, 'riwayat'])->name('riwayat-presensi');
-    Route::get('/riwayat-penjemputan', [GuruAbsensiController::class, 'riwayatPenjemputan'])->name('riwayat-penjemputan');
+    // Presensi Kehadiran & Riwayat (Admin)
+    Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi');
+    Route::post('/absensi/scan', [AbsensiController::class, 'scanQr'])->name('absensi.scan');
+    Route::post('/absensi/status', [AbsensiController::class, 'updateStatus'])->name('absensi.status');
+    Route::post('/absensi/bulk-status', [AbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
+    Route::get('/riwayat-presensi', [AbsensiController::class, 'riwayat'])->name('riwayat-presensi');
+    Route::get('/riwayat-penjemputan', [AbsensiController::class, 'riwayatPenjemputan'])->name('riwayat-penjemputan');
 });
 
 // Guru Routes (Dilindungi Auth Middleware)
 Route::prefix('guru')->name('guru.')->middleware('auth')->group(function () {
-    Route::get('/', [GuruDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/scan-qr', [GuruPenjemputanController::class, 'scanQr'])->name('scan-qr');
-    Route::post('/scan-qr/cek-siswa', [GuruPenjemputanController::class, 'cekSiswa'])->name('scan-qr.cek-siswa');
-    Route::post('/scan-qr/absen-siswa', [GuruPenjemputanController::class, 'absenPulangSiswa'])->name('scan-qr.absen-siswa');
-    Route::post('/scan-qr/cek-ortu', [GuruPenjemputanController::class, 'cekOrtu'])->name('scan-qr.cek-ortu');
-    Route::post('/scan-qr/simpan', [GuruPenjemputanController::class, 'simpanPenjemputan'])->name('scan-qr.simpan');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/scan-qr', [PenjemputanController::class, 'scanQr'])->name('scan-qr');
+    Route::post('/scan-qr/cek-siswa', [PenjemputanController::class, 'cekSiswa'])->name('scan-qr.cek-siswa');
+    Route::post('/scan-qr/absen-siswa', [PenjemputanController::class, 'absenPulangSiswa'])->name('scan-qr.absen-siswa');
+    Route::post('/scan-qr/cek-ortu', [PenjemputanController::class, 'cekOrtu'])->name('scan-qr.cek-ortu');
+    Route::post('/scan-qr/simpan', [PenjemputanController::class, 'simpanPenjemputan'])->name('scan-qr.simpan');
 
-    // Absensi Siswa QR untuk Guru
-    Route::get('/absensi', [GuruAbsensiController::class, 'index'])->name('absensi');
-    Route::post('/absensi/scan', [GuruAbsensiController::class, 'scanQr'])->name('absensi.scan');
-    Route::post('/absensi/status', [GuruAbsensiController::class, 'updateStatus'])->name('absensi.status');
-    Route::post('/absensi/bulk-status', [GuruAbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
-    Route::get('/riwayat-presensi', [GuruAbsensiController::class, 'riwayat'])->name('riwayat-presensi');
-    Route::get('/riwayat-penjemputan', [GuruAbsensiController::class, 'riwayatPenjemputan'])->name('riwayat-penjemputan');
+    // Presensi Kehadiran & Riwayat (Guru)
+    Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi');
+    Route::post('/absensi/scan', [AbsensiController::class, 'scanQr'])->name('absensi.scan');
+    Route::post('/absensi/status', [AbsensiController::class, 'updateStatus'])->name('absensi.status');
+    Route::post('/absensi/bulk-status', [AbsensiController::class, 'bulkUpdateStatus'])->name('absensi.bulk-status');
+    Route::get('/riwayat-presensi', [AbsensiController::class, 'riwayat'])->name('riwayat-presensi');
+    Route::get('/riwayat-penjemputan', [AbsensiController::class, 'riwayatPenjemputan'])->name('riwayat-penjemputan');
 
     // Data Siswa, Orang Tua, Kalender & Kurikulum untuk Guru (Hanya Lihat)
-    Route::get('/siswa', [GuruSiswaController::class, 'index'])->name('siswa');
-    Route::get('/orang-tua', [GuruOrangTuaController::class, 'index'])->name('orang-tua');
-    Route::get('/kalender', [GuruKalenderController::class, 'index'])->name('kalender');
-    Route::get('/kurikulum', [GuruKurikulumController::class, 'index'])->name('kurikulum');
+    Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa');
+    Route::get('/orang-tua', [OrangTuaController::class, 'index'])->name('orang-tua');
+    Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender');
+    Route::get('/kurikulum', [KurikulumController::class, 'index'])->name('kurikulum');
 });

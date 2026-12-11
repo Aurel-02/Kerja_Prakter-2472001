@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\KalenderAkademik;
 use App\Models\Sekolah;
 use Illuminate\Http\Request;
@@ -11,6 +10,12 @@ class KalenderController extends Controller
 {
     public function index()
     {
+        if (request()->routeIs('guru.*')) {
+            $kalenderList = KalenderAkademik::orderBy('tanggal', 'asc')->get();
+
+            return view('guru.kalender', compact('kalenderList'));
+        }
+
         return redirect()->route('admin.sekolah', ['tab' => 'kalender']);
     }
 
@@ -18,11 +23,10 @@ class KalenderController extends Controller
     {
         $validated = $request->validate([
             'judul_kegiatan' => 'required|string|max:255',
-            'tahun_ajaran' => 'required|string|max:50',
-            'semester' => 'required|in:1,2',
-            'tanggal_mulai' => 'required|date',
-            'tanggal_selesai' => 'required|date',
-            'keterangan' => 'nullable|string',
+            'tahun_ajaran'   => 'required|string|max:50',
+            'semester'       => 'required|in:1,2',
+            'tanggal'        => 'required|date',
+            'keterangan'     => 'nullable|string',
         ]);
 
         $sekolah = Sekolah::first();
@@ -39,11 +43,10 @@ class KalenderController extends Controller
 
         $validated = $request->validate([
             'judul_kegiatan' => 'required|string|max:255',
-            'tahun_ajaran' => 'required|string|max:50',
-            'semester' => 'required|in:1,2',
-            'tanggal_mulai' => 'required|date',
-            'tanggal_selesai' => 'required|date',
-            'keterangan' => 'nullable|string',
+            'tahun_ajaran'   => 'required|string|max:50',
+            'semester'       => 'required|in:1,2',
+            'tanggal'        => 'required|date',
+            'keterangan'     => 'nullable|string',
         ]);
 
         $kalender->update($validated);
@@ -59,4 +62,3 @@ class KalenderController extends Controller
         return redirect()->route('admin.sekolah', ['tab' => 'kalender'])->with('success', 'Agenda kalender berhasil dihapus!');
     }
 }
-

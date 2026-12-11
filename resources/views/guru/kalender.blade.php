@@ -19,7 +19,7 @@
         <thead>
           <tr>
             <th style="width: 50px; text-align: center;">No</th>
-            <th style="width: 190px;">Tanggal / Periode</th>
+            <th style="width: 190px;">Tanggal</th>
             <th>Nama Kegiatan</th>
             <th style="width: 120px;">Tahun Ajaran</th>
             <th style="width: 130px;">Semester</th>
@@ -31,11 +31,7 @@
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td style="font-weight: 600; color: #1e293b;">
-              @if($item->tanggal_mulai == $item->tanggal_selesai)
-                {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d F Y') }}
-              @else
-                {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d M') }} – {{ \Carbon\Carbon::parse($item->tanggal_selesai)->translatedFormat('d M Y') }}
-              @endif
+              {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}
             </td>
             <td style="font-weight: 700; color: #1e293b;">{{ $item->judul_kegiatan }}</td>
             <td><span class="badge-pill badge-blue">{{ $item->tahun_ajaran }}</span></td>

@@ -27,7 +27,7 @@
           @forelse($kalenderSem1 as $item)
           <div class="kal-month-box">
             <div class="kal-box-top">
-              <span class="kal-box-name">{{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('F') }}</span>
+              <span class="kal-box-name">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}</span>
             </div>
             <div class="kal-box-content">
               <i class="fa {{ $item->icon ?? 'fa-calendar-check-o' }} kal-icon"></i>
@@ -52,7 +52,7 @@
           @forelse($kalenderSem2 as $item)
           <div class="kal-month-box">
             <div class="kal-box-top">
-              <span class="kal-box-name">{{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('F') }}</span>
+              <span class="kal-box-name">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}</span>
             </div>
             <div class="kal-box-content">
               <i class="fa {{ $item->icon ?? 'fa-calendar-check-o' }} kal-icon"></i>

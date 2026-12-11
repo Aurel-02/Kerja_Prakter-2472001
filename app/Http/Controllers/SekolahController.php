@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\KalenderAkademik;
 use App\Models\Kurikulum;
 use App\Models\Sekolah;
@@ -28,7 +27,7 @@ class SekolahController extends Controller
         }
 
         try {
-            $kalenderList = KalenderAkademik::orderBy('tanggal_mulai', 'asc')->get();
+            $kalenderList = KalenderAkademik::orderBy('tanggal', 'asc')->get();
         } catch (\Throwable $e) {
             $kalenderList = collect();
         }

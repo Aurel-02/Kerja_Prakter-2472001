@@ -14,7 +14,7 @@
     <div>
       <h1 class="page-header-title">{{ $isPenjemputanTab ? 'Penjemputan Pulang' : 'Presensi Kehadiran' }}</h1>
       <p class="page-header-sub mb-0">
-        {{ $isPenjemputanTab ? 'Verifikasi QR Code orang tua/wali dan pencatatan penjemputan pulang siswa.' : 'Absensi kehadiran harian siswa melalui pemindaian QR Code atau input manual.' }}
+        {{ $isPenjemputanTab ? 'Verifikasi QR Code orang tua/wali dan pencatatan penjemputan pulang siswa.' : 'Pencatatan kehadiran harian siswa melalui pemindaian QR Code atau input manual.' }}
       </p>
     </div>
 
@@ -42,7 +42,7 @@
           <div class="admin-card">
             <div class="card-header-flex">
               <div>
-                <h2 class="card-title-main">Kamera Pemindai Absensi</h2>
+                <h2 class="card-title-main">Kamera Pemindai Kehadiran</h2>
                 <div class="card-subtitle-small">Arahkan kamera ke QR Code milik Siswa</div>
               </div>
             </div>
@@ -96,7 +96,7 @@
           <div class="admin-card">
             <div class="card-header-flex flex-wrap" style="gap: 10px;">
               <div>
-                <h2 class="card-title-main">Rekap Absensi ({{ $tanggalFormatted }})</h2>
+                <h2 class="card-title-main">Rekap Kehadiran ({{ $tanggalFormatted }})</h2>
                 <div class="card-subtitle-small">Total {{ $totalSiswa }} siswa terdaftar</div>
               </div>
               <div class="d-inline-flex flex-wrap align-items-center" style="gap: 10px; font-size: 12.5px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 12px;">
@@ -115,13 +115,14 @@
               <span style="font-size: 12.5px; font-weight: 700; color: #1e293b;" class="mr-1">
                 <span id="bulkSelectedCount">0</span> siswa dipilih:
               </span>
-              <select name="status" class="form-control form-control-sm" style="width: auto; border-radius: 8px; font-weight: 600;" required>
+              <select name="status" id="bulkStatusSelect" class="form-control form-control-sm" style="width: auto; border-radius: 8px; font-weight: 600;" required>
                 <option value="hadir">Hadir</option>
                 <option value="izin">Izin</option>
                 <option value="sakit">Sakit</option>
               </select>
+              <input type="text" name="keterangan" id="bulkKeteranganInput" class="form-control form-control-sm d-none" placeholder="Keterangan izin / sakit" maxlength="255" style="width: 230px; border-radius: 8px;">
               <button type="submit" class="btn btn-sm btn-success font-weight-bold" style="border-radius: 8px; padding: 5px 14px;">
-                Simpan Absensi
+                Simpan Kehadiran
               </button>
             </form>
 
@@ -163,17 +164,17 @@
                         @elseif($status === 'alpha')
                           <span class="badge-pill badge-red">Alpha</span>
                         @else
-                          <span class="badge-pill" style="background: #f1f5f9; color: #64748b;">Belum Absen</span>
+                          <span class="badge-pill" style="background: #f1f5f9; color: #64748b;">Belum Dicatat</span>
                         @endif
                       </td>
                       <td style="text-align: center;">
                         <button type="button" class="btn btn-sm btn-outline-primary btn-edit-absen"
-                          title="Ubah Status Absensi"
+                          title="Ubah Status Kehadiran"
                           style="border-radius: 7px; font-size: 11.5px; padding: 4px 10px; font-weight: 600;"
                           data-id="{{ $s->id_siswa }}"
                           data-nama="{{ $s->nama }}"
                           data-status="{{ $status === 'belum' ? 'hadir' : $status }}"
-                          data-ket="{{ $absen ? $absen->keterangan : '' }}"
+                          data-ket="{{ ($absen && $absen->status !== 'hadir') ? $absen->keterangan : '' }}"
                           data-toggle="modal"
                           data-target="#modalUbahAbsen">
                           Ubah
@@ -351,7 +352,7 @@
             <div class="card-header-flex">
               <div>
                 <h2 class="card-title-main">Siswa yang Belum Dijemput</h2>
-                <div class="card-subtitle-small">Otomatis terisi dari Absensi Hadir ({{ $tanggalTodayFormatted }})</div>
+                <div class="card-subtitle-small">Otomatis terisi dari Presensi Kehadiran ({{ $tanggalTodayFormatted }})</div>
               </div>
               <span class="badge-pill badge-yellow" id="waitingCountBadge">{{ isset($menungguPenjemputan) ? $menungguPenjemputan->count() : 0 }} Menunggu</span>
             </div>
@@ -434,7 +435,7 @@
       <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 12px 32px rgba(0,0,0,0.16); overflow: hidden;">
         <div class="modal-header" style="background: #16a34a; color: #ffffff; padding: 14px 20px; border: none;">
           <h5 class="modal-title" id="modalAbsenBerhasilLabel" style="font-weight: 700; font-size: 15.5px; display: flex; align-items: center; gap: 8px;">
-            <i class="fa-solid fa-circle-check"></i> Absensi Berhasil!
+            <i class="fa-solid fa-circle-check"></i> Kehadiran Berhasil Dicatat!
           </h5>
           <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.95; outline: none; background: none; border: none; font-size: 22px; cursor: pointer;">
             <span aria-hidden="true">&times;</span>
@@ -486,7 +487,7 @@
           </div>
 
           <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; color: #166534; font-weight: 600;">
-            Data siswa telah dicatat ke daftar <strong>Siswa Hadir / Siap Dijemput</strong>.
+            Data siswa telah dicatat ke daftar <strong>Siswa yang Belum Dijemput</strong>.
           </div>
 
           <div id="popupAlreadyNote" style="display: none; margin-top: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 12px; font-size: 11.5px; color: #92400e; font-weight: 600;"></div>
@@ -497,6 +498,37 @@
           </button>
           <button type="button" id="btnPopupScanOrtu" class="btn btn-success font-weight-bold" style="border-radius: 8px; font-size: 12.5px; padding: 7px 16px; background: #16a34a;">
             <i class="fa-solid fa-qrcode mr-1"></i> Absen Pulang Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup Modal Hasil Scan QR Universal (Sukses / Gagal) -->
+  <div class="modal fade" id="modalHasilScanQr" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 12px 32px rgba(0,0,0,0.16); overflow: hidden;">
+        <div id="qrPopupHeader" class="modal-header" style="background: #16a34a; color: #ffffff; padding: 14px 20px; border: none;">
+          <h5 class="modal-title" style="font-weight: 700; font-size: 15.5px; display: flex; align-items: center; gap: 8px; color: #ffffff;">
+            <i id="qrPopupHeaderIcon" class="fa-solid fa-circle-check"></i>
+            <span id="qrPopupTitle">Hasil Scan QR</span>
+          </h5>
+          <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.95; outline: none; background: none; border: none; font-size: 22px; cursor: pointer;">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body text-center" style="padding: 24px 22px 18px;">
+          <div id="qrPopupIconWrap" style="width: 58px; height: 58px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 12px;">
+            <i id="qrPopupBodyIcon" class="fa-solid fa-check"></i>
+          </div>
+          <h4 id="qrPopupHeading" style="font-weight: 800; color: #0f172a; margin-bottom: 6px; font-size: 18px;">-</h4>
+          <div id="qrPopupMessage" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; color: #166534; font-weight: 600;">
+            -
+          </div>
+        </div>
+        <div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #f1f5f9; padding: 12px 20px; justify-content: center;">
+          <button id="qrPopupCloseBtn" type="button" class="btn btn-success font-weight-bold px-4" data-dismiss="modal" style="border-radius: 8px; font-size: 13px; background: #16a34a;">
+            Tutup
           </button>
         </div>
       </div>
@@ -514,7 +546,7 @@
 
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 16px 22px;">
             <h5 class="modal-title" id="modalUbahAbsenLabel" style="font-weight: 700; color: #1e293b;">
-              Ubah Status Absensi: <span id="editAbsenSiswaNama" class="text-success"></span>
+              Ubah Status Kehadiran: <span id="editAbsenSiswaNama" class="text-success"></span>
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -530,9 +562,9 @@
                 <option value="alpha">Alpha (Tanpa Keterangan)</option>
               </select>
             </div>
-            <div class="form-group mb-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Keterangan (Opsional)</label>
-              <input type="text" name="keterangan" id="editAbsenKet" class="form-control" placeholder="Contoh: Izin acara keluarga / Demam" style="border-radius: 8px;">
+            <div class="form-group mb-0" id="editAbsenKetGroup" style="display: none;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Keterangan <span class="text-danger" id="editAbsenKetRequired">*</span></label>
+              <input type="text" name="keterangan" id="editAbsenKet" class="form-control" placeholder="Contoh: Izin acara keluarga / Demam" maxlength="255" style="border-radius: 8px;">
             </div>
           </div>
           <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 12px 22px;">
@@ -678,21 +710,54 @@
         absenStatusBadge.className = isScanningAbsen ? 'badge-pill badge-green' : 'badge-pill badge-yellow';
       } else {
         setAlertBox(absenAlertFeedback, data.message || 'Data siswa tidak ditemukan.', 'error');
+        showQrResultPopup('error', 'Scan QR Kehadiran Gagal', 'Kode QR Tidak Ditemukan', data.message || 'Data siswa tidak ditemukan di sistem.');
         absenStatusBadge.textContent = 'Tidak Ditemukan';
         absenStatusBadge.className = 'badge-pill badge-red';
       }
     })
     .catch(err => {
       console.error(err);
-      setAlertBox(absenAlertFeedback, 'Gagal menghubungi server absensi.', 'error');
+      setAlertBox(absenAlertFeedback, 'Gagal menghubungi server kehadiran.', 'error');
+      showQrResultPopup('error', 'Scan QR Gagal', 'Koneksi Bermasalah', 'Gagal menghubungi server. Silakan coba lagi.');
     });
+  }
+
+  function showQrResultPopup(type, title, heading, messageHtml) {
+    const isSuccess = type === 'success';
+    const header = document.getElementById('qrPopupHeader');
+    const headerIcon = document.getElementById('qrPopupHeaderIcon');
+    const titleEl = document.getElementById('qrPopupTitle');
+    const iconWrap = document.getElementById('qrPopupIconWrap');
+    const bodyIcon = document.getElementById('qrPopupBodyIcon');
+    const headingEl = document.getElementById('qrPopupHeading');
+    const msgEl = document.getElementById('qrPopupMessage');
+    const closeBtn = document.getElementById('qrPopupCloseBtn');
+
+    header.style.background = isSuccess ? '#16a34a' : '#dc2626';
+    headerIcon.className = isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark';
+    titleEl.textContent = title;
+
+    iconWrap.style.background = isSuccess ? '#dcfce7' : '#fee2e2';
+    iconWrap.style.color = isSuccess ? '#16a34a' : '#dc2626';
+    bodyIcon.className = isSuccess ? 'fa-solid fa-check' : 'fa-solid fa-xmark';
+
+    headingEl.textContent = heading;
+    msgEl.style.background = isSuccess ? '#f0fdf4' : '#fef2f2';
+    msgEl.style.borderColor = isSuccess ? '#bbf7d0' : '#fecaca';
+    msgEl.style.color = isSuccess ? '#166534' : '#991b1b';
+    msgEl.innerHTML = messageHtml;
+
+    closeBtn.className = isSuccess ? 'btn btn-success font-weight-bold px-4' : 'btn btn-danger font-weight-bold px-4';
+    closeBtn.style.background = isSuccess ? '#16a34a' : '#dc2626';
+
+    $('#modalHasilScanQr').modal('show');
   }
 
   function updateAbsenTableRowLive(idSiswa) {
     const row = document.getElementById('row-siswa-' + idSiswa);
     if (!row) return;
     const statusCell = row.querySelector('.col-status-absen');
-    const wasBelum = statusCell && statusCell.textContent.trim() === 'Belum Absen';
+    const wasBelum = statusCell && statusCell.textContent.trim() === 'Belum Dicatat';
 
     if (statusCell) statusCell.innerHTML = '<span class="badge-pill badge-green">Hadir</span>';
 
@@ -899,11 +964,15 @@
         setJemputStep1(false);
       } else {
         setAlertBox(jemputAlertFeedback, data.message || 'Data siswa tidak ditemukan.', 'error');
+        showQrResultPopup('error', 'Scan QR Siswa Gagal', 'Kode QR Tidak Ditemukan', data.message || 'Data siswa tidak ditemukan di sistem.');
         jemputStatusBadge.textContent = 'Tidak Ditemukan';
         jemputStatusBadge.className = 'badge-pill badge-red';
       }
     })
-    .catch(() => setAlertBox(jemputAlertFeedback, 'Gagal menghubungi server.', 'error'));
+    .catch(() => {
+      setAlertBox(jemputAlertFeedback, 'Gagal menghubungi server.', 'error');
+      showQrResultPopup('error', 'Scan QR Gagal', 'Koneksi Bermasalah', 'Gagal menghubungi server. Silakan coba lagi.');
+    });
   }
 
   document.getElementById('btnPopupScanOrtu').addEventListener('click', function () {
@@ -955,25 +1024,37 @@
         document.getElementById('viewOrtuTelp').textContent = data.penjemput.no_telp || '-';
         document.getElementById('inputJemputSiswaId').value = activeSiswa.id_siswa;
         document.getElementById('inputJemputOrtuId').value = data.penjemput.id_ortu_wali;
-        document.getElementById('inputJemputKet').value = 'Dijemput oleh ' + data.penjemput.nama;
+        document.getElementById('inputJemputKet').value = '-';
 
         jemputStatusBadge.textContent = 'Penjemput Cocok!';
         jemputStatusBadge.className = 'badge-pill badge-green';
+        showQrResultPopup(
+          'success',
+          'Scan QR Penjemput Berhasil!',
+          data.penjemput.nama,
+          'QR Code penjemput <strong>cocok</strong> sebagai orang tua/wali sah dari <strong>' + activeSiswa.nama + '</strong>. Silakan klik tombol Konfirmasi Penjemputan.'
+        );
       } else {
         stateOrtuMatched.style.display = 'none';
         stateOrtuMismatch.style.display = 'block';
 
         const mismatchEl = document.getElementById('mismatchMessage');
+        let mismatchHtml = '';
         if (data.penjemput) {
-          mismatchEl.innerHTML = 'QR Code terdeteksi atas nama <strong>' + data.penjemput.nama + '</strong>, namun orang tua terdaftar dari <strong>' + (data.siswa ? data.siswa.nama : 'siswa') + '</strong> adalah <strong>' + (data.siswa ? data.siswa.nama_ortu_sah : '-') + '</strong>.';
+          mismatchHtml = 'QR Code terdeteksi atas nama <strong>' + data.penjemput.nama + '</strong>, namun orang tua terdaftar dari <strong>' + (data.siswa ? data.siswa.nama : 'siswa') + '</strong> adalah <strong>' + (data.siswa ? data.siswa.nama_ortu_sah : '-') + '</strong>.';
         } else {
-          mismatchEl.textContent = data.message || 'QR Code penjemput tidak terdaftar atau tidak cocok.';
+          mismatchHtml = data.message || 'QR Code penjemput tidak terdaftar atau tidak cocok.';
         }
+        mismatchEl.innerHTML = mismatchHtml;
         jemputStatusBadge.textContent = 'Penjemput Tidak Cocok';
         jemputStatusBadge.className = 'badge-pill badge-red';
+        showQrResultPopup('error', 'Verifikasi QR Penjemput Gagal', 'Penjemput Tidak Cocok!', mismatchHtml);
       }
     })
-    .catch(() => setAlertBox(jemputAlertFeedback, 'Gagal memverifikasi data penjemput.', 'error'));
+    .catch(() => {
+      setAlertBox(jemputAlertFeedback, 'Gagal memverifikasi data penjemput.', 'error');
+      showQrResultPopup('error', 'Scan QR Gagal', 'Koneksi Bermasalah', 'Gagal memverifikasi data penjemput. Silakan coba lagi.');
+    });
   }
 
   document.getElementById('formSimpanPenjemputan').addEventListener('submit', function (e) {
@@ -996,9 +1077,11 @@
         setAlertBox(jemputAlertFeedback, '<i class="fa-solid fa-circle-check mr-1"></i> ' + data.message, 'success');
         removeWaitingItemFromDom(data.data.id_siswa);
         addRiwayatItemToDom(data.data);
-        setTimeout(() => setJemputStep1(), 2000);
+        showQrResultPopup('success', 'Penjemputan Berhasil Dicatat!', data.data.nama_siswa || 'Siswa', data.message);
+        setTimeout(() => setJemputStep1(), 1200);
       } else {
         setAlertBox(jemputAlertFeedback, data.message || 'Gagal menyimpan penjemputan.', 'error');
+        showQrResultPopup('error', 'Gagal Menyimpan Penjemputan', 'Proses Gagal', data.message || 'Gagal menyimpan penjemputan.');
       }
     })
     .catch(() => {
@@ -1205,11 +1288,33 @@
       syncBulkAbsenBar();
     });
 
+    // Keterangan hanya muncul (dan wajib) untuk status Izin / Sakit; opsional untuk Alpha
+    function toggleEditKeterangan() {
+      const status = $('#editAbsenStatus').val();
+      const needKet = status === 'izin' || status === 'sakit';
+      const showKet = needKet || status === 'alpha';
+      $('#editAbsenKetGroup').toggle(showKet);
+      $('#editAbsenKetRequired').toggle(needKet);
+      $('#editAbsenKet').prop('required', needKet);
+      if (!showKet) $('#editAbsenKet').val('');
+    }
+
+    function toggleBulkKeterangan() {
+      const status = $('#bulkStatusSelect').val();
+      const needKet = status === 'izin' || status === 'sakit';
+      $('#bulkKeteranganInput').toggleClass('d-none', !needKet).prop('required', needKet);
+      if (!needKet) $('#bulkKeteranganInput').val('');
+    }
+
+    $('#editAbsenStatus').on('change', toggleEditKeterangan);
+    $('#bulkStatusSelect').on('change', toggleBulkKeterangan);
+
     $(document).on('click', '.btn-edit-absen', function () {
       $('#editAbsenSiswaId').val($(this).data('id'));
       $('#editAbsenSiswaNama').text($(this).data('nama'));
       $('#editAbsenStatus').val($(this).data('status'));
       $('#editAbsenKet').val($(this).data('ket') || '');
+      toggleEditKeterangan();
     });
 
     // Init both scanner instances

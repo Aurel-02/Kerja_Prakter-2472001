@@ -20,7 +20,7 @@
         <thead>
           <tr>
             <th style="width: 50px; text-align: center;">No</th>
-            <th style="width: 170px;">Tanggal / Periode</th>
+            <th style="width: 170px;">Tanggal</th>
             <th>Nama Kegiatan</th>
             <th style="width: 120px;">Tahun Ajaran</th>
             <th>Semester</th>
@@ -33,11 +33,7 @@
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td style="font-weight: 600; color: #1e293b;">
-              @if($item->tanggal_mulai == $item->tanggal_selesai)
-                {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d F Y') }}
-              @else
-                {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d M') }} – {{ \Carbon\Carbon::parse($item->tanggal_selesai)->translatedFormat('d M Y') }}
-              @endif
+              {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}
             </td>
             <td style="font-weight: 700; color: #1e293b;">{{ $item->judul_kegiatan }}</td>
             <td><span class="badge-pill badge-blue">{{ $item->tahun_ajaran }}</span></td>
@@ -55,8 +51,7 @@
                   data-judul="{{ $item->judul_kegiatan }}"
                   data-tahun="{{ $item->tahun_ajaran }}"
                   data-semester="{{ $item->semester }}"
-                  data-mulai="{{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('Y-m-d') }}"
-                  data-selesai="{{ \Carbon\Carbon::parse($item->tanggal_selesai)->format('Y-m-d') }}"
+                  data-tanggal="{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') : '' }}"
                   data-keterangan="{{ $item->keterangan }}"
                   data-toggle="modal" 
                   data-target="#modalEditKalender">
@@ -123,15 +118,9 @@
               </div>
             </div>
 
-            <div class="row">
-              <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Tanggal Mulai <span class="text-danger">*</span></label>
-                <input type="date" name="tanggal_mulai" class="form-control" required style="border-radius: 8px;">
-              </div>
-              <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Tanggal Selesai <span class="text-danger">*</span></label>
-                <input type="date" name="tanggal_selesai" class="form-control" required style="border-radius: 8px;">
-              </div>
+            <div class="form-group mb-3">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Tanggal <span class="text-danger">*</span></label>
+              <input type="date" name="tanggal" class="form-control" required style="border-radius: 8px;">
             </div>
 
             <div class="form-group mb-0">
@@ -183,15 +172,9 @@
               </div>
             </div>
 
-            <div class="row">
-              <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Tanggal Mulai <span class="text-danger">*</span></label>
-                <input type="date" id="edit_kalender_mulai" name="tanggal_mulai" class="form-control" required style="border-radius: 8px;">
-              </div>
-              <div class="col-md-6 form-group mb-3">
-                <label style="font-weight: 600; color: #475569; font-size: 13px;">Tanggal Selesai <span class="text-danger">*</span></label>
-                <input type="date" id="edit_kalender_selesai" name="tanggal_selesai" class="form-control" required style="border-radius: 8px;">
-              </div>
+            <div class="form-group mb-3">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Tanggal <span class="text-danger">*</span></label>
+              <input type="date" id="edit_kalender_tanggal" name="tanggal" class="form-control" required style="border-radius: 8px;">
             </div>
 
             <div class="form-group mb-0">
@@ -238,15 +221,13 @@
       const judul = $(this).data('judul');
       const tahun = $(this).data('tahun');
       const semester = $(this).data('semester');
-      const mulai = $(this).data('mulai');
-      const selesai = $(this).data('selesai');
+      const tanggal = $(this).data('tanggal');
       const keterangan = $(this).data('keterangan');
 
       $('#edit_kalender_judul').val(judul);
       $('#edit_kalender_tahun').val(tahun);
       $('#edit_kalender_semester').val(String(semester || '1'));
-      $('#edit_kalender_mulai').val(mulai);
-      $('#edit_kalender_selesai').val(selesai);
+      $('#edit_kalender_tanggal').val(tanggal);
       $('#edit_kalender_keterangan').val(keterangan);
 
       const updateUrl = "{{ url('/admin/kalender') }}/" + id;

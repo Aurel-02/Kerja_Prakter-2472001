@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\OrangTuaWali;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
@@ -10,7 +9,7 @@ use Illuminate\Http\Request;
 class SiswaController extends Controller
 {
     /**
-     * Tampilkan data siswa-siswi
+     * Tampilkan data siswa (mendukung peran Admin maupun Guru)
      */
     public function index()
     {
@@ -18,57 +17,77 @@ class SiswaController extends Controller
             ->orderBy('nama', 'asc')
             ->get();
 
+        if (request()->routeIs('guru.*')) {
+            return view('guru.siswa', compact('siswaList'));
+        }
+
         $orangTuaList = OrangTuaWali::orderBy('nama', 'asc')->get();
 
         return view('admin.siswa', compact('siswaList', 'orangTuaList'));
     }
 
     /**
-     * Simpan data siswa baru beserta data orang tua/wali
+     * Simpan data siswa baru beserta data orang tua/wali (Admin)
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $ortuMode = $request->input('ortu_mode', 'baru');
+
+        $rules = [
             'nama'          => 'required|string|max:255',
             'nis'           => 'required|string|max:50|unique:siswa,nis',
             'jenis_kelamin' => 'required|string|max:20',
             'tahun_ajaran'  => 'nullable|string|max:50',
-            'nama_ortu'     => 'required|string|max:255',
-            'no_telp_ortu'  => 'required|string|max:50',
-        ], [
+            'ortu_mode'     => 'nullable|in:baru,existing',
+        ];
+
+        if ($ortuMode === 'existing') {
+            $rules['id_ortu_wali'] = 'required|exists:orang_tua_wali,id_ortu_wali';
+        } else {
+            $rules['nama_ortu'] = 'required|string|max:255';
+            $rules['no_telp_ortu'] = 'required|string|max:50';
+        }
+
+        $request->validate($rules, [
             'nama.required'         => 'Nama siswa wajib diisi.',
             'nis.required'          => 'NIS siswa wajib diisi.',
             'nis.unique'            => 'NIS ini sudah terdaftar.',
+            'id_ortu_wali.required' => 'Silakan pilih orang tua / wali yang sudah terdaftar.',
+            'id_ortu_wali.exists'   => 'Data orang tua / wali yang dipilih tidak ditemukan.',
             'nama_ortu.required'    => 'Nama orang tua / wali wajib diisi.',
             'no_telp_ortu.required' => 'Nomor telepon orang tua wajib diisi.',
         ]);
 
-        // Generate kode QR unik otomatis untuk orang tua/penjemput
-        $qrCodePenjemput = $this->generateUniqueOrtuQr();
+        if ($ortuMode === 'existing') {
+            $ortuId = (int) $request->id_ortu_wali;
+        } else {
+            $qrCodePenjemput = $this->generateUniqueOrtuQr();
 
-        // Simpan data Orang Tua terlebih dahulu
-        $ortu = OrangTuaWali::create([
-            'nama'              => $request->nama_ortu,
-            'no_telp'           => $request->no_telp_ortu,
-            'qr_code_penjemput' => $qrCodePenjemput,
-        ]);
+            $ortu = OrangTuaWali::create([
+                'nama'              => $request->nama_ortu,
+                'no_telp'           => $request->no_telp_ortu,
+                'qr_code_penjemput' => $qrCodePenjemput,
+            ]);
+            $ortuId = $ortu->id_ortu_wali;
+        }
 
-        // Generate kode QR unik otomatis untuk siswa
         $qrCodeSiswa = $this->generateUniqueSiswaQr();
 
-        // Simpan data Siswa terhubung ke Orang Tua
         Siswa::create([
             'nama'          => $request->nama,
             'nis'           => $request->nis,
             'jenis_kelamin' => $request->jenis_kelamin,
             'tahun_ajaran'  => $request->tahun_ajaran ?: '2026/2027',
             'status'        => 'aktif',
-            'id_ortu_wali'  => $ortu->id_ortu_wali,
+            'id_ortu_wali'  => $ortuId,
             'qr_code_siswa' => $qrCodeSiswa,
         ]);
 
-        return redirect()->route('admin.siswa')
-            ->with('success', 'Data siswa dan data orang tua berhasil ditambahkan.');
+        $msg = $ortuMode === 'existing'
+            ? 'Data siswa berhasil ditambahkan dan dihubungkan ke QR Orang Tua yang sama.'
+            : 'Data siswa dan data orang tua berhasil ditambahkan.';
+
+        return redirect()->route('admin.siswa')->with('success', $msg);
     }
 
     private function generateUniqueSiswaQr(): string
@@ -94,7 +113,7 @@ class SiswaController extends Controller
     }
 
     /**
-     * Update data siswa beserta data orang tua/wali
+     * Update data siswa beserta data orang tua/wali (Admin)
      */
     public function update(Request $request, $id)
     {
@@ -122,7 +141,6 @@ class SiswaController extends Controller
             'qr_code_penjemput.unique'   => 'Kode QR penjemput ini sudah digunakan oleh orang tua lain.',
         ]);
 
-        // Update data Orang Tua jika sudah ada, atau buat baru jika belum terhubung
         if ($siswa->orangTua) {
             $siswa->orangTua->update([
                 'nama'              => $request->nama_ortu,
@@ -138,7 +156,6 @@ class SiswaController extends Controller
             $siswa->id_ortu_wali = $ortu->id_ortu_wali;
         }
 
-        // Update data Siswa
         $siswa->update([
             'nama'          => $request->nama,
             'nis'           => $request->nis,
@@ -152,16 +169,28 @@ class SiswaController extends Controller
     }
 
     /**
-     * Hapus data siswa
+     * Hapus data siswa (hapus otomatis data orang tua jika tidak terhubung ke siswa lain)
      */
     public function destroy($id)
     {
         $siswa = Siswa::findOrFail($id);
         $nama = $siswa->nama;
+        $ortuId = $siswa->id_ortu_wali;
         $siswa->delete();
 
-        return redirect()->route('admin.siswa')
-            ->with('success', 'Data siswa ' . $nama . ' berhasil dihapus.');
+        $ortuDihapus = false;
+        if ($ortuId) {
+            $sisaAnak = Siswa::where('id_ortu_wali', $ortuId)->count();
+            if ($sisaAnak === 0) {
+                OrangTuaWali::where('id_ortu_wali', $ortuId)->delete();
+                $ortuDihapus = true;
+            }
+        }
+
+        $msg = $ortuDihapus
+            ? 'Data siswa ' . $nama . ' beserta data orang tua/wali terkait berhasil dihapus.'
+            : 'Data siswa ' . $nama . ' berhasil dihapus. Data orang tua/wali tetap disimpan karena masih terhubung dengan siswa lain.';
+
+        return redirect()->route('admin.siswa')->with('success', $msg);
     }
 }
-

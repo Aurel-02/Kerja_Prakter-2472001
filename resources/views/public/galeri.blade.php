@@ -22,7 +22,6 @@
       {{-- Filter Tabs --}}
       <div class="galeri-filter-tabs d-flex justify-content-center flex-wrap mb-5">
         <button class="galeri-filter-btn active" data-filter="all" id="filter-all">Semua</button>
-        <button class="galeri-filter-btn" data-filter="fasilitas" id="filter-fasilitas">Fasilitas</button>
         <button class="galeri-filter-btn" data-filter="kegiatan" id="filter-kegiatan">Kegiatan</button>
         <button class="galeri-filter-btn" data-filter="prestasi" id="filter-prestasi">Prestasi Siswa</button>
       </div>
@@ -33,9 +32,7 @@
         @forelse($galeriList as $item)
           @php
             $cat = strtolower($item->kategori ?? 'kegiatan');
-            $filterCat = 'kegiatan';
-            if (str_contains($cat, 'fasilitas')) $filterCat = 'fasilitas';
-            elseif (str_contains($cat, 'prestasi') || str_contains($cat, 'lomba')) $filterCat = 'prestasi';
+            $filterCat = (str_contains($cat, 'prestasi') || str_contains($cat, 'lomba')) ? 'prestasi' : 'kegiatan';
           @endphp
           <div class="galeri-item" data-category="{{ $filterCat }}">
             <div class="galeri-img-wrap">
