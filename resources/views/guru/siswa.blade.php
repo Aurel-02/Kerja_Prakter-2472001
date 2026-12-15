@@ -31,15 +31,15 @@
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td>
-              <div style="font-weight: 700; color: #1e293b; font-size: 13.5px;">{{ $s->nama }}</div>
+              <div style="color: #334155; font-size: 13px;">{{ $s->nama }}</div>
             </td>
             <td>
-              <span style="font-weight: 600; color: #334155; font-size: 13px;">
+              <span style="color: #334155; font-size: 13px;">
                 {{ $s->nis }}
               </span>
             </td>
             <td>
-              <span style="font-size: 12.5px; font-weight: 600; color: #475569;">
+              <span style="font-size: 13px; color: #334155;">
                 {{ $s->tahun_ajaran ?? '2026/2027' }}
               </span>
             </td>
@@ -59,18 +59,18 @@
               @endif
             </td>
             <td>
-              <span style="font-size: 12.5px; color: #334155;">{{ $s->jenis_kelamin ?? '-' }}</span>
+              <span style="font-size: 13px; color: #334155;">{{ $s->jenis_kelamin ?? '-' }}</span>
             </td>
             <td>
               @if($s->orangTua)
-                <div style="font-weight: 700; color: #1e293b;">{{ $s->orangTua->nama }}</div>
+                <div style="color: #334155; font-size: 13px;">{{ $s->orangTua->nama }}</div>
               @else
                 <span class="text-muted" style="font-size: 12px;">Belum terhubung</span>
               @endif
             </td>
             <td>
               @if($s->orangTua && $s->orangTua->no_telp)
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $s->orangTua->no_telp) }}" target="_blank" style="text-decoration: none; color: #15803d; font-weight: 600; font-size: 12px;">
+                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $s->orangTua->no_telp) }}" target="_blank" style="text-decoration: none; color: #15803d; font-size: 13px;">
                   {{ $s->orangTua->no_telp }}
                 </a>
               @else

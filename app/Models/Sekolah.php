@@ -15,6 +15,7 @@ class Sekolah extends Model
     protected $primaryKey = 'id_profil';
 
     protected $fillable = [
+        'deskripsi_beranda',
         'deskripsi_profil',
         'visi',
         'misi',

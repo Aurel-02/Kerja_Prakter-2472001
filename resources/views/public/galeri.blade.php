@@ -19,43 +19,58 @@
         Momen-momen berharga dan kenangan indah bersama anak-anak TK Harapan Bunda.
       </p>
 
-      {{-- Filter Tabs --}}
-      <div class="galeri-filter-tabs d-flex justify-content-center flex-wrap mb-5">
-        <button class="galeri-filter-btn active" data-filter="all" id="filter-all">Semua</button>
-        <button class="galeri-filter-btn" data-filter="kegiatan" id="filter-kegiatan">Kegiatan</button>
-        <button class="galeri-filter-btn" data-filter="prestasi" id="filter-prestasi">Prestasi Siswa</button>
-      </div>
+      @php
+        $hasKegiatan = $galeriList->contains(function ($item) {
+          $cat = strtolower($item->kategori ?? 'kegiatan');
+          return !str_contains($cat, 'prestasi') && !str_contains($cat, 'lomba');
+        });
+        $hasPrestasi = $galeriList->contains(function ($item) {
+          $cat = strtolower($item->kategori ?? '');
+          return str_contains($cat, 'prestasi') || str_contains($cat, 'lomba');
+        });
+      @endphp
 
-      {{-- Gallery Grid --}}
-      <div class="galeri-masonry-grid" id="galeriGrid">
+      @if($galeriList->isNotEmpty())
+        {{-- Filter Tabs --}}
+        <div class="galeri-filter-tabs d-flex justify-content-center flex-wrap mb-5">
+          <button class="galeri-filter-btn active" data-filter="all" id="filter-all">Semua</button>
+          @if($hasKegiatan)
+            <button class="galeri-filter-btn" data-filter="kegiatan" id="filter-kegiatan">Kegiatan</button>
+          @endif
+          @if($hasPrestasi)
+            <button class="galeri-filter-btn" data-filter="prestasi" id="filter-prestasi">Prestasi Siswa</button>
+          @endif
+        </div>
 
-        @forelse($galeriList as $item)
-          @php
-            $cat = strtolower($item->kategori ?? 'kegiatan');
-            $filterCat = (str_contains($cat, 'prestasi') || str_contains($cat, 'lomba')) ? 'prestasi' : 'kegiatan';
-          @endphp
-          <div class="galeri-item" data-category="{{ $filterCat }}">
-            <div class="galeri-img-wrap">
-              <img src="{{ asset($item->link_foto) }}" alt="{{ $item->judul }}" class="galeri-img">
-              <div class="galeri-overlay">
-                <div class="galeri-overlay-content">
-                  <i class="fa fa-search-plus galeri-zoom-icon"></i>
-                  <h5 class="galeri-img-title">{{ $item->judul }}</h5>
-                  <span class="galeri-img-tag">{{ $item->kategori ?? 'Dokumentasi' }}</span>
+        {{-- Gallery Grid --}}
+        <div class="galeri-masonry-grid" id="galeriGrid">
+          @foreach($galeriList as $item)
+            @php
+              $cat = strtolower($item->kategori ?? 'kegiatan');
+              $filterCat = (str_contains($cat, 'prestasi') || str_contains($cat, 'lomba')) ? 'prestasi' : 'kegiatan';
+            @endphp
+            <div class="galeri-item" data-category="{{ $filterCat }}">
+              <div class="galeri-img-wrap">
+                <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" class="galeri-img">
+                <div class="galeri-overlay">
+                  <div class="galeri-overlay-content">
+                    <i class="fa fa-search-plus galeri-zoom-icon"></i>
+                    <h5 class="galeri-img-title">{{ $item->judul }}</h5>
+                    <span class="galeri-img-tag">{{ $item->kategori ?? 'Dokumentasi' }}</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        @empty
-          <div class="col-12 text-center text-muted py-5">Belum ada foto galeri terpasang.</div>
-        @endforelse
+          @endforeach
+        </div>
 
-      </div>
-
-      {{-- Empty State --}}
-      <div class="galeri-empty-state d-none text-center py-5" id="emptyState">
-        <p class="text-muted" style="font-size: 1.1rem;">Belum ada foto untuk kategori ini.</p>
-      </div>
+        {{-- Empty State --}}
+        <div class="galeri-empty-state d-none text-center py-5" id="emptyState">
+          <p class="text-muted" style="font-size: 1.1rem;">Belum ada foto untuk kategori ini.</p>
+        </div>
+      @else
+        <div class="text-center text-muted py-5">Belum ada foto galeri tersedia.</div>
+      @endif
 
     </div>
   </section>
@@ -104,7 +119,9 @@
             item.style.display = 'none';
           }
         });
-        emptyState.classList.toggle('d-none', count > 0);
+        if (emptyState) {
+          emptyState.classList.toggle('d-none', count > 0);
+        }
       });
     });
 

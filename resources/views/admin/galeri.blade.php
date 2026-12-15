@@ -19,7 +19,7 @@
       @forelse($galeriList as $item)
       <div style="background:#ffffff; border:1px solid #edf2f7; border-radius:14px; overflow:hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
         <div style="position: relative;">
-          <img src="{{ asset($item->link_foto) }}" alt="{{ $item->judul }}"
+          <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}"
             style="width:100%; height:150px; object-fit:cover; display:block;">
           <span class="badge-pill badge-green" style="position: absolute; top: 10px; left: 10px; font-size:10.5px; padding:3px 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
             {{ $item->kategori ?? 'Umum' }}
@@ -72,11 +72,11 @@
   <div class="modal fade" id="modalTambahGaleri" tabindex="-1" role="dialog" aria-labelledby="modalTambahGaleriLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        <form action="{{ route('admin.galeri.store') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('admin.galeri.store') }}" method="POST">
           @csrf
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalTambahGaleriLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-camera text-success mr-2"></i> Tambah Foto Galeri
+              Tambah Foto Galeri
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -99,14 +99,9 @@
             </div>
 
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Upload Foto File</label>
-              <input type="file" name="foto_file" class="form-control-file" accept="image/*" style="font-size: 13px;">
-              <small class="text-muted">Pilih file gambar dari komputer (JPG, PNG, WEBP)</small>
-            </div>
-
-            <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Atau Path/URL Foto</label>
-              <input type="text" name="link_foto" class="form-control" placeholder="Contoh: adward/images/kids.jpg" style="border-radius: 8px;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Link Foto (Google Drive / URL) <span class="text-danger">*</span></label>
+              <input type="text" name="link_foto" class="form-control" placeholder="https://drive.google.com/file/d/..." required style="border-radius: 8px;">
+              <small class="text-muted">Tempelkan link Google Drive atau URL gambar.</small>
             </div>
 
             <div class="form-group mb-0">
@@ -127,12 +122,12 @@
   <div class="modal fade" id="modalEditGaleri" tabindex="-1" role="dialog" aria-labelledby="modalEditGaleriLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        <form id="formEditGaleri" action="" method="POST" enctype="multipart/form-data">
+        <form id="formEditGaleri" action="" method="POST">
           @csrf
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalEditGaleriLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-pencil text-primary mr-2"></i> Ubah Foto Galeri
+              Ubah Foto Galeri
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -154,14 +149,9 @@
             </div>
 
             <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Ganti Foto (Upload File Baru)</label>
-              <input type="file" name="foto_file" class="form-control-file" accept="image/*" style="font-size: 13px;">
-              <small class="text-muted">Biarkan kosong jika tidak ingin mengganti file gambar</small>
-            </div>
-
-            <div class="form-group mb-3">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Atau Ubah Path/URL Foto</label>
-              <input type="text" id="edit_galeri_link" name="link_foto" class="form-control" style="border-radius: 8px;">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Link Foto (Google Drive / URL) <span class="text-danger">*</span></label>
+              <input type="text" id="edit_galeri_link" name="link_foto" class="form-control" placeholder="https://drive.google.com/file/d/..." required style="border-radius: 8px;">
+              <small class="text-muted">Tempelkan link Google Drive atau URL gambar.</small>
             </div>
 
             <div class="form-group mb-0">

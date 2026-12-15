@@ -99,7 +99,7 @@
           @csrf
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalTambahGuruLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-user-plus text-success mr-2"></i> Tambah Tenaga Pengajar
+              Tambah Tenaga Pengajar
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -151,7 +151,7 @@
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalEditGuruLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-pencil text-primary mr-2"></i> Ubah Data Tenaga Pengajar
+              Ubah Data Tenaga Pengajar
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>

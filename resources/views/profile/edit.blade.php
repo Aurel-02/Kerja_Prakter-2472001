@@ -65,7 +65,7 @@
 
       <div class="d-flex justify-content-end pt-3" style="border-top: 1px solid #f1f5f9;">
         <button type="submit" class="btn-brand-primary" style="padding: 9px 22px; font-size: 13.5px;">
-          <i class="fas fa-save mr-1"></i> Simpan Perubahan
+          Simpan Perubahan
         </button>
       </div>
     </form>

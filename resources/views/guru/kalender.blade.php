@@ -5,12 +5,9 @@
 @section('content')
 
   <!-- Judul Halaman -->
-  <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 22px; gap: 12px;">
-    <div>
-      <h1 class="page-header-title">Kalender Akademik</h1>
-      <p class="page-header-sub mb-0">Daftar agenda kegiatan belajar mengajar, peringatan hari besar, dan jadwal evaluasi semester di TK Harapan Bunda.</p>
-    </div>
-    <span class="badge-pill badge-green" style="font-size: 12px; padding: 6px 14px;">{{ $kalenderList->count() }} Agenda Terdaftar</span>
+  <div style="margin-bottom: 22px;">
+    <h1 class="page-header-title">Kalender Akademik</h1>
+    <p class="page-header-sub mb-0">Daftar agenda kegiatan belajar mengajar, peringatan hari besar, dan jadwal evaluasi semester di TK Harapan Bunda.</p>
   </div>
 
   <div class="admin-card">
@@ -30,17 +27,13 @@
           @forelse($kalenderList as $index => $item)
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
-            <td style="font-weight: 600; color: #1e293b;">
+            <td style="color: #334155; font-size: 13px;">
               {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}
             </td>
-            <td style="font-weight: 700; color: #1e293b;">{{ $item->judul_kegiatan }}</td>
-            <td><span class="badge-pill badge-blue">{{ $item->tahun_ajaran }}</span></td>
-            <td>
-              <span class="badge-pill badge-green">
-                {{ $item->semester ?? '-' }}
-              </span>
-            </td>
-            <td class="text-muted">{{ $item->keterangan ?? '-' }}</td>
+            <td style="color: #334155; font-size: 13px;">{{ $item->judul_kegiatan }}</td>
+            <td style="color: #334155; font-size: 13px;">{{ $item->tahun_ajaran }}</td>
+            <td style="color: #334155; font-size: 13px;">{{ $item->semester ?? '-' }}</td>
+            <td style="color: #334155; font-size: 13px;">{{ $item->keterangan ?? '-' }}</td>
           </tr>
           @empty
           <tr>

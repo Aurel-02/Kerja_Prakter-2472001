@@ -21,22 +21,10 @@
 
 @section('content')
 
-  <!-- Judul Halaman & Tombol Akses Cepat -->
-  <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 20px; gap: 12px;">
-    <div>
-      <h1 class="page-header-title">Dashboard Guru</h1>
-      <p class="page-header-sub mb-0">Ringkasan data siswa, presensi, dan penjemputan hari ini.</p>
-    </div>
-
-    <!-- Tombol Akses Cepat -->
-    <div class="d-flex flex-wrap" style="gap: 8px;">
-      <a href="{{ route('guru.absensi') }}" class="btn-brand-primary" style="padding: 9px 16px; font-size: 13px;">
-        <i class="fas fa-clipboard-check"></i> Catat Presensi
-      </a>
-      <a href="{{ route('guru.absensi', ['tab' => 'penjemputan']) }}" class="btn btn-outline-success font-weight-bold" style="border-radius: 10px; padding: 8px 16px; font-size: 13px;">
-        <i class="fas fa-qrcode mr-1"></i> Scan QR Penjemputan
-      </a>
-    </div>
+  <!-- Judul Halaman -->
+  <div style="margin-bottom: 22px;">
+    <h1 class="page-header-title">Dashboard Guru</h1>
+    <p class="page-header-sub mb-0">Ringkasan data siswa, kehadiran, dan penjemputan hari ini.</p>
   </div>
 
   <!-- ================= BARIS 1: KARTU SISWA ================= -->
@@ -57,7 +45,7 @@
       <div class="admin-card h-100 mb-0">
         <div class="card-header-flex">
           <div>
-            <h2 class="card-title-main">Presensi Hari Ini ({{ \Carbon\Carbon::today()->translatedFormat('d F Y') }})</h2>
+            <h2 class="card-title-main">Kehadiran Hari Ini ({{ \Carbon\Carbon::today()->translatedFormat('d F Y') }})</h2>
             <div class="card-subtitle-small">Rekap kehadiran siswa hari ini</div>
           </div>
           <a href="{{ route('guru.absensi') }}" class="btn-link-action">Catat Sekarang &rarr;</a>
@@ -111,7 +99,7 @@
       <div class="admin-card h-100 mb-0">
         <div class="card-header-flex">
           <div>
-            <h2 class="card-title-main">Status Penjemputan Hari Ini</h2>
+            <h2 class="card-title-main">Penjemputan Hari Ini ({{ \Carbon\Carbon::today()->translatedFormat('d F Y') }})</h2>
             <div class="card-subtitle-small">Data kepulangan siswa hari ini</div>
           </div>
           <a href="{{ route('guru.absensi', ['tab' => 'penjemputan']) }}" class="btn-link-action">Kelola Penjemputan &rarr;</a>

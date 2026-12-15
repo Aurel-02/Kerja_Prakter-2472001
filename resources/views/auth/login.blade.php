@@ -43,18 +43,6 @@
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
       padding: 40px 36px;
       position: relative;
-      animation: fadeInUp 0.45s ease-out;
-    }
-
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
     }
 
     /* Judul Login */
@@ -90,7 +78,6 @@
       font-size: 15px;
       pointer-events: none;
       z-index: 5;
-      transition: color 0.2s;
     }
 
     .form-control-custom {
@@ -102,18 +89,13 @@
       background-color: #f8fafc;
       border: 1.5px solid #e2e8f0;
       border-radius: 12px;
-      transition: all 0.2s ease;
     }
 
     .form-control-custom:focus {
       background-color: #ffffff;
-      border-color: #16a34a;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+      border-color: #cbd5e1;
+      box-shadow: none;
       outline: none;
-    }
-
-    .form-control-custom:focus ~ .input-icon-left {
-      color: #16a34a;
     }
 
     /* Eye toggle password */
@@ -127,12 +109,11 @@
       cursor: pointer;
       padding: 6px;
       border-radius: 6px;
-      transition: color 0.2s;
       z-index: 5;
     }
 
     .toggle-password-btn:hover {
-      color: #16a34a;
+      color: #475569;
     }
 
     /* Lupa Password Link */
@@ -165,7 +146,6 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s ease, transform 0.15s ease;
       margin-top: 4px;
     }
 
@@ -173,10 +153,6 @@
       background: #15803d;
       color: #ffffff;
       text-decoration: none;
-    }
-
-    .btn-login:active {
-      transform: scale(0.99);
     }
 
     /* Kembali ke Beranda */
@@ -307,8 +283,7 @@
 
       <!-- Submit Button -->
       <button type="submit" class="btn btn-login mb-2">
-        <i class="fa-solid fa-arrow-right-to-bracket"></i>
-        <span>Login</span>
+        Login
       </button>
     </form>
 

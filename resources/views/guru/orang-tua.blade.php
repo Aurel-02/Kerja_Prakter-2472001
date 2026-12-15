@@ -30,15 +30,15 @@
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td>
-              <div style="font-weight: 700; color: #1e293b; font-size: 13.5px;">{{ $ortu->nama }}</div>
+              <div style="color: #334155; font-size: 13px;">{{ $ortu->nama }}</div>
             </td>
             <td>
               @if($ortu->no_telp)
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $ortu->no_telp) }}" target="_blank" style="text-decoration: none; color: #15803d; font-weight: 600; font-size: 12.5px;">
+                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $ortu->no_telp) }}" target="_blank" style="text-decoration: none; color: #15803d; font-size: 13px;">
                   {{ $ortu->no_telp }}
                 </a>
               @else
-                <span class="text-muted" style="font-size: 12px;">-</span>
+                <span class="text-muted" style="font-size: 13px;">-</span>
               @endif
             </td>
             <td>
@@ -58,11 +58,9 @@
             </td>
             <td>
               @if($ortu->siswa && $ortu->siswa->count() > 0)
-                @foreach($ortu->siswa as $s)
-                  <span class="badge-pill badge-green" style="font-size: 11px; margin: 2px 2px 2px 0; display: inline-block;">{{ $s->nama }} ({{ $s->nis }})</span>
-                @endforeach
+                <span style="font-size: 13px; color: #334155;">{{ $ortu->siswa->map(fn($s) => $s->nama . ($s->nis ? ' (' . $s->nis . ')' : ''))->implode(', ') }}</span>
               @else
-                <span class="text-muted" style="font-size: 12px;">-</span>
+                <span class="text-muted" style="font-size: 13px;">-</span>
               @endif
             </td>
           </tr>

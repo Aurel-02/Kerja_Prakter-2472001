@@ -35,15 +35,15 @@
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td>
-              <div style="font-weight: 700; color: #1e293b; font-size: 13.5px;">{{ $s->nama }}</div>
+              <div style="color: #334155; font-size: 13px;">{{ $s->nama }}</div>
             </td>
             <td>
-              <span style="font-weight: 600; color: #334155; font-size: 13px;">
+              <span style="color: #334155; font-size: 13px;">
                 {{ $s->nis }}
               </span>
             </td>
             <td>
-              <span style="font-size: 12.5px; font-weight: 600; color: #475569;">
+              <span style="font-size: 13px; color: #334155;">
                 {{ $s->tahun_ajaran ?? '2026/2027' }}
               </span>
             </td>
@@ -63,11 +63,11 @@
               @endif
             </td>
             <td>
-              <span style="font-size: 12.5px; color: #334155;">{{ $s->jenis_kelamin ?? '-' }}</span>
+              <span style="font-size: 13px; color: #334155;">{{ $s->jenis_kelamin ?? '-' }}</span>
             </td>
             <td>
               @if($s->orangTua)
-                <div style="font-weight: 600; color: #1e293b;">{{ $s->orangTua->nama }}</div>
+                <div style="color: #334155; font-size: 13px;">{{ $s->orangTua->nama }}</div>
               @else
                 <span class="text-muted" style="font-size: 12px;">Belum dihubungkan</span>
               @endif
@@ -138,22 +138,22 @@
   <div class="modal fade" id="modalTambahSiswa" tabindex="-1" role="dialog" aria-labelledby="modalTambahSiswaLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
       <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        <form action="{{ route('admin.siswa.store') }}" method="POST">
+        <form id="formTambahSiswa" action="{{ route('admin.siswa.store') }}" method="POST">
           @csrf
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalTambahSiswaLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-user-plus text-success mr-2"></i> Tambah Siswa &amp; Data Orang Tua
+              Tambah Siswa &amp; Data Orang Tua
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
-          <div class="modal-body" style="padding: 22px 24px;">
+          <div class="modal-body" style="padding: 20px 24px;">
 
             <!-- Bagian 1: Data Siswa -->
-            <div style="margin-bottom: 6px;">
-              <div style="font-size: 13.5px; font-weight: 700; color: #16a34a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-graduation-cap"></i> Data Peserta Didik (Siswa)
+            <div>
+              <div style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+                Data Siswa
               </div>
 
               <div class="form-group mb-3">
@@ -162,35 +162,30 @@
               </div>
 
               <div class="row">
-                <div class="col-md-4 form-group mb-3">
-                  <label style="font-weight: 600; color: #475569; font-size: 13px;">NIS <span class="text-danger">*</span></label>
-                  <input type="text" name="nis" class="form-control" placeholder="Contoh: TK-2401" required style="border-radius: 8px;">
-                </div>
-                <div class="col-md-4 form-group mb-3">
+                <div class="col-md-6 form-group mb-2">
                   <label style="font-weight: 600; color: #475569; font-size: 13px;">Jenis Kelamin <span class="text-danger">*</span></label>
                   <select name="jenis_kelamin" class="form-control" required style="border-radius: 8px;">
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
                   </select>
                 </div>
-                <div class="col-md-4 form-group mb-3">
+                <div class="col-md-6 form-group mb-2">
                   <label style="font-weight: 600; color: #475569; font-size: 13px;">Tahun Ajaran</label>
                   <input type="text" name="tahun_ajaran" class="form-control" value="2026/2027" style="border-radius: 8px;">
                 </div>
               </div>
 
-              <div class="alert alert-success mb-0" style="border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13px; padding: 10px 14px;">
-                <i class="fas fa-qrcode mr-1"></i> QR Code siswa akan dibuat langsung oleh sistem secara otomatis setelah data disimpan.
-              </div>
+              <small class="form-text text-muted" style="font-size: 12.5px;">
+                NIS dan QR Code siswa akan dibuat otomatis oleh sistem.
+              </small>
             </div>
 
-            <!-- Pemisah Garis -->
-            <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 20px 0;">
+            <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 18px 0;">
 
-            <!-- Bagian 2: Data Orang Tua / Wali Langsung -->
+            <!-- Bagian 2: Data Orang Tua / Wali -->
             <div>
-              <div style="font-size: 13.5px; font-weight: 700; color: #16a34a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-people-roof"></i> Data Orang Tua / Wali
+              <div style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+                Data Orang Tua / Wali
               </div>
 
               @if(isset($orangTuaList) && $orangTuaList->count() > 0)
@@ -204,7 +199,7 @@
                   <div class="custom-control custom-radio">
                     <input type="radio" id="ortuModeExisting" name="ortu_mode" value="existing" class="custom-control-input">
                     <label class="custom-control-label" for="ortuModeExisting" style="font-size: 13px; font-weight: 600; color: #334155; cursor: pointer;">
-                      Pilih Orang Tua Terdaftar (Saudara / 1 QR Bersama)
+                      Pilih Orang Tua Terdaftar
                     </label>
                   </div>
                 </div>
@@ -215,37 +210,51 @@
               <!-- Form Orang Tua Baru -->
               <div id="sectionOrtuBaru">
                 <div class="row">
-                  <div class="col-md-6 form-group mb-3">
+                  <div class="col-md-6 form-group mb-2">
                     <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Orang Tua / Wali <span class="text-danger">*</span></label>
-                    <input type="text" id="inputNamaOrtuBaru" name="nama_ortu" class="form-control" placeholder="Contoh: Bpk. Hendra Kusuma" required style="border-radius: 8px;">
+                    <input type="text" id="inputNamaOrtuBaru" name="nama_ortu" class="form-control" placeholder="Contoh: Hendra Kusuma" required style="border-radius: 8px;">
                   </div>
-                  <div class="col-md-6 form-group mb-3">
+                  <div class="col-md-6 form-group mb-2">
                     <label style="font-weight: 600; color: #475569; font-size: 13px;">Nomor Telepon / WhatsApp <span class="text-danger">*</span></label>
                     <input type="text" id="inputTelpOrtuBaru" name="no_telp_ortu" class="form-control" placeholder="Contoh: 081234567890" required style="border-radius: 8px;">
                   </div>
                 </div>
-
-                <div class="alert alert-success mb-0" style="border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13px; padding: 10px 14px;">
-                  <i class="fas fa-qrcode mr-1"></i> QR Code orang tua/penjemput akan dibuat langsung oleh sistem secara otomatis setelah data disimpan.
-                </div>
+                <small class="form-text text-muted" style="font-size: 12.5px;">
+                  QR Code orang tua akan dibuat otomatis oleh sistem.
+                </small>
               </div>
 
               <!-- Pilih Orang Tua Sudah Terdaftar (1 QR untuk 2+ Anak) -->
               @if(isset($orangTuaList) && $orangTuaList->count() > 0)
                 <div id="sectionOrtuExisting" style="display: none;">
-                  <div class="form-group mb-3">
+                  <div class="form-group mb-0">
                     <label style="font-weight: 600; color: #475569; font-size: 13px;">Pilih Orang Tua / Wali Terdaftar <span class="text-danger">*</span></label>
-                    <select id="selectOrtuExisting" name="id_ortu_wali" class="form-control" style="border-radius: 8px;">
-                      <option value="" disabled selected>-- Pilih Orang Tua / Wali --</option>
-                      @foreach($orangTuaList as $ortuOpt)
-                        <option value="{{ $ortuOpt->id_ortu_wali }}">
-                          {{ $ortuOpt->nama }} ({{ $ortuOpt->no_telp }}) — {{ $ortuOpt->qr_code_penjemput }}
-                        </option>
-                      @endforeach
-                    </select>
-                  </div>
-                  <div class="alert alert-success mb-0" style="border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13px; padding: 10px 14px;">
-                    <i class="fas fa-qrcode mr-1"></i> Siswa ini akan menggunakan <strong>1 QR Code Penjemput yang sama</strong> dengan saudaranya.
+                    <input type="hidden" id="selectOrtuExisting" name="id_ortu_wali" value="">
+                    <div class="position-relative" id="ortuSearchWrapper">
+                      <input type="text" id="searchOrtuExisting" class="form-control" autocomplete="off"
+                        placeholder="Cari nama atau nomor telepon orang tua..."
+                        style="border-radius: 8px;">
+                      <div id="ortuSearchDropdown" class="shadow-sm"
+                        style="display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 1060; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 4px; max-height: 190px; overflow-y: auto;">
+                        @foreach($orangTuaList as $ortuOpt)
+                          <button type="button" class="dropdown-item ortu-search-option d-flex justify-content-between align-items-center py-2 px-3"
+                            data-id="{{ $ortuOpt->id_ortu_wali }}"
+                            data-label="{{ $ortuOpt->nama }} ({{ $ortuOpt->no_telp }})"
+                            data-search="{{ strtolower($ortuOpt->nama . ' ' . $ortuOpt->no_telp) }}"
+                            style="font-size: 13px; border-bottom: 1px solid #f8fafc; white-space: normal; text-align: left;">
+                            <span style="color: #1e293b;">{{ $ortuOpt->nama }}</span>
+                            <span style="color: #64748b; font-size: 12px;">{{ $ortuOpt->no_telp }}</span>
+                          </button>
+                        @endforeach
+                        <div id="ortuSearchEmpty" class="px-3 py-2 text-muted text-center" style="display: none; font-size: 12.5px;">
+                          Nama orang tua tidak ditemukan.
+                        </div>
+                      </div>
+                    </div>
+                    <small id="ortuExistingError" class="text-danger mt-1" style="display: none;">Silakan pilih orang tua / wali terlebih dahulu.</small>
+                    <small class="form-text text-muted mt-2" style="font-size: 12.5px;">
+                      Siswa akan menggunakan 1 QR Code penjemput yang sama dengan siswa lainnya.
+                    </small>
                   </div>
                 </div>
               @endif
@@ -270,18 +279,18 @@
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalEditSiswaLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-pencil text-primary mr-2"></i> Ubah Data Siswa &amp; Orang Tua
+              Ubah Data Siswa &amp; Orang Tua
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
-          <div class="modal-body" style="padding: 22px 24px;">
+          <div class="modal-body" style="padding: 20px 24px;">
 
             <!-- Bagian 1: Data Siswa -->
             <div style="margin-bottom: 6px;">
-              <div style="font-size: 13.5px; font-weight: 700; color: #16a34a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-graduation-cap"></i> Data Peserta Didik (Siswa)
+              <div style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+                Data Siswa
               </div>
 
               <div class="form-group mb-3">
@@ -313,13 +322,12 @@
               </div>
             </div>
 
-            <!-- Pemisah Garis -->
-            <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 20px 0;">
+            <hr style="border: 0; border-top: 1px solid #f1f5f9; margin: 18px 0;">
 
             <!-- Bagian 2: Data Orang Tua / Wali Langsung -->
             <div>
-              <div style="font-size: 13.5px; font-weight: 700; color: #16a34a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-people-roof"></i> Data Orang Tua / Wali (Penjemput)
+              <div style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">
+                Data Orang Tua / Wali (Penjemput)
               </div>
 
               <div class="row">
@@ -521,7 +529,58 @@
       $('#sectionOrtuBaru').toggle(!isExisting);
       $('#sectionOrtuExisting').toggle(isExisting);
       $('#inputNamaOrtuBaru, #inputTelpOrtuBaru').prop('required', !isExisting);
-      $('#selectOrtuExisting').prop('required', isExisting);
+      if (!isExisting) {
+        $('#ortuExistingError').hide();
+      }
+    });
+
+    // Searchable dropdown Pilih Orang Tua Terdaftar
+    function filterOrtuOptions(keyword) {
+      const q = String(keyword || '').trim().toLowerCase();
+      let visibleCount = 0;
+      $('.ortu-search-option').each(function() {
+        const hay = String($(this).data('search') || '');
+        const match = !q || hay.includes(q);
+        $(this).toggleClass('d-flex', match).toggle(match);
+        if (match) visibleCount++;
+      });
+      $('#ortuSearchEmpty').toggle(visibleCount === 0);
+    }
+
+    $('#searchOrtuExisting').on('focus click', function() {
+      filterOrtuOptions($(this).val());
+      $('#ortuSearchDropdown').show();
+    });
+
+    $('#searchOrtuExisting').on('input', function() {
+      $('#selectOrtuExisting').val('');
+      $('#ortuExistingError').hide();
+      filterOrtuOptions($(this).val());
+      $('#ortuSearchDropdown').show();
+    });
+
+    $(document).on('click', '.ortu-search-option', function() {
+      $('#selectOrtuExisting').val($(this).data('id'));
+      $('#searchOrtuExisting').val($(this).data('label'));
+      $('#ortuExistingError').hide();
+      $('#ortuSearchDropdown').hide();
+    });
+
+    $(document).on('click', function(e) {
+      if (!$(e.target).closest('#ortuSearchWrapper').length) {
+        $('#ortuSearchDropdown').hide();
+      }
+    });
+
+    $('#formTambahSiswa').on('submit', function(e) {
+      const mode = $('input[name="ortu_mode"]:checked').val() || $('input[name="ortu_mode"]').val();
+      if (mode === 'existing' && !$('#selectOrtuExisting').val()) {
+        e.preventDefault();
+        $('#ortuExistingError').show();
+        $('#searchOrtuExisting').focus();
+        filterOrtuOptions($('#searchOrtuExisting').val());
+        $('#ortuSearchDropdown').show();
+      }
     });
 
     // Modal Edit Siswa

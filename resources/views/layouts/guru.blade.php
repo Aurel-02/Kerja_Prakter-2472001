@@ -23,8 +23,8 @@
   <link rel="stylesheet" href="{{ asset('adward/css/datatables/datatables.min.css') }}" />
 
   <!-- Portal Shared & Guru Theme Stylesheets -->
-  <link rel="stylesheet" href="{{ asset('css/portal.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/guru.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=4" />
+  <link rel="stylesheet" href="{{ asset('css/guru.css') }}?v=4" />
 
   @yield('styles')
 </head>
@@ -92,6 +92,13 @@
         <a class="nav-link" href="{{ route('guru.orang-tua') }}">
           <i class="fas fa-fw fa-users"></i>
           <span>Data Orang Tua</span>
+        </a>
+      </li>
+
+      <li class="nav-item {{ request()->routeIs('guru.kalender') ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('guru.kalender') }}">
+          <i class="fas fa-fw fa-calendar-alt"></i>
+          <span>Kalender Akademik</span>
         </a>
       </li>
 

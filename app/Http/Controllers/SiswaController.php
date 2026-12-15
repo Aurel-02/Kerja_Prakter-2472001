@@ -22,8 +22,9 @@ class SiswaController extends Controller
         }
 
         $orangTuaList = OrangTuaWali::orderBy('nama', 'asc')->get();
+        $nextNis = $this->generateUniqueNis();
 
-        return view('admin.siswa', compact('siswaList', 'orangTuaList'));
+        return view('admin.siswa', compact('siswaList', 'orangTuaList', 'nextNis'));
     }
 
     /**
@@ -35,7 +36,7 @@ class SiswaController extends Controller
 
         $rules = [
             'nama'          => 'required|string|max:255',
-            'nis'           => 'required|string|max:50|unique:siswa,nis',
+            'nis'           => 'nullable|string|max:50|unique:siswa,nis',
             'jenis_kelamin' => 'required|string|max:20',
             'tahun_ajaran'  => 'nullable|string|max:50',
             'ortu_mode'     => 'nullable|in:baru,existing',
@@ -50,7 +51,6 @@ class SiswaController extends Controller
 
         $request->validate($rules, [
             'nama.required'         => 'Nama siswa wajib diisi.',
-            'nis.required'          => 'NIS siswa wajib diisi.',
             'nis.unique'            => 'NIS ini sudah terdaftar.',
             'id_ortu_wali.required' => 'Silakan pilih orang tua / wali yang sudah terdaftar.',
             'id_ortu_wali.exists'   => 'Data orang tua / wali yang dipilih tidak ditemukan.',
@@ -71,11 +71,12 @@ class SiswaController extends Controller
             $ortuId = $ortu->id_ortu_wali;
         }
 
+        $nis = trim((string) $request->input('nis', '')) ?: $this->generateUniqueNis();
         $qrCodeSiswa = $this->generateUniqueSiswaQr();
 
         Siswa::create([
             'nama'          => $request->nama,
-            'nis'           => $request->nis,
+            'nis'           => $nis,
             'jenis_kelamin' => $request->jenis_kelamin,
             'tahun_ajaran'  => $request->tahun_ajaran ?: '2026/2027',
             'status'        => 'aktif',
@@ -88,6 +89,35 @@ class SiswaController extends Controller
             : 'Data siswa dan data orang tua berhasil ditambahkan.';
 
         return redirect()->route('admin.siswa')->with('success', $msg);
+    }
+
+    private function generateUniqueNis(): string
+    {
+        $existingNis = Siswa::pluck('nis');
+        $prefix = 'TK-' . date('y');
+        $maxNum = 0;
+        $padLen = 2;
+
+        // Lanjutkan urutan angka dari NIS terakhir/terbesar yang sudah terdaftar
+        foreach ($existingNis as $nis) {
+            if (preg_match('/^(.*?)(\d+)$/', trim((string) $nis), $m)) {
+                $numStr = $m[2];
+                $num = (int) $numStr;
+                if ($num > $maxNum) {
+                    $maxNum = $num;
+                    $prefix = $m[1];
+                    $padLen = strlen($numStr);
+                }
+            }
+        }
+
+        $nextNumber = $maxNum + 1;
+        do {
+            $code = $prefix . str_pad((string) $nextNumber, $padLen, '0', STR_PAD_LEFT);
+            $nextNumber++;
+        } while (Siswa::where('nis', $code)->exists());
+
+        return $code;
     }
 
     private function generateUniqueSiswaQr(): string

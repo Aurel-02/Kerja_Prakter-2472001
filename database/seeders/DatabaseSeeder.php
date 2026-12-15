@@ -42,6 +42,7 @@ class DatabaseSeeder extends Seeder
 
         // 1. Profil Sekolah (Visi & Misi)
         $sekolah = Sekolah::create([
+            'deskripsi_beranda' => 'TK Harapan Bunda merupakan taman kanak-kanak di bawah naungan Yayasan Pendidikan Cahaya Pelita yang berlokasi di Babakan Ciparay, Kota Bandung, untuk anak usia 4–6 tahun (Kelompok A dan B). Kami berkomitmen menciptakan lingkungan belajar yang aman, inklusif, dan penuh keceriaan bagi semua anak.',
             'deskripsi_profil' => "Berlokasi di Babakan Ciparay, Kota Bandung, TK Harapan Bunda merupakan sekolah taman kanak-kanak di bawah naungan Yayasan Pendidikan Cahaya Pelita yang melayani pendidikan anak usia 4–6 tahun (Kelompok A dan B).\n\nKami menghadirkan lingkungan belajar yang aman, inklusif, dan menyenangkan bagi anak-anak dari berbagai latar belakang. Melalui metode belajar berbasis bermain dan eksplorasi aktif, kami menumbuhkan rasa ingin tahu alami anak sekaligus mengasah 6 aspek fondasi perkembangannya mulai dari budi pekerti, motorik, kognitif, literasi dasar, kemandirian sosial serta emosional, hingga kreativitas seni. Didukung kemitraan erat dengan orang tua, TK Harapan Bunda siap menjadi rumah kedua terbaik untuk langkah awal pendidikan buah hati Anda.",
             'visi' => 'Terwujudnya murid yang membentuk anak yang berahlak mulia, cerdas, kreatif, mandiri, sehat dan kuat.',
             'misi' => "1. Menanamkan nilai-nilai keimanan dan ketaqwaan sejak dini.\n2. Mengembangkan kreatifitas dalam setiap kegiatan pembelajaran dan mengembangkan bakat dan minat anak.\n3. Membiasakan sikap mandiri pada anak.\n4. Membiasakan hidup sehat.",
@@ -325,7 +326,7 @@ class DatabaseSeeder extends Seeder
         // 6. Data Orang Tua / Wali & Siswa
         $ortu1 = OrangTuaWali::updateOrCreate(
             ['qr_code_penjemput' => 'ORTU-TK-001'],
-            ['nama' => 'Bpk. Hendra Kusuma', 'no_telp' => '081234567890']
+            ['nama' => 'Hendra Kusuma', 'no_telp' => '081234567890']
         );
         Siswa::updateOrCreate(
             ['nis' => 'TK-2401'],
@@ -341,7 +342,7 @@ class DatabaseSeeder extends Seeder
 
         $ortu2 = OrangTuaWali::updateOrCreate(
             ['qr_code_penjemput' => 'ORTU-TK-002'],
-            ['nama' => 'Ibu Dewi Sartika', 'no_telp' => '081398765432']
+            ['nama' => 'Dewi Sartika', 'no_telp' => '081398765432']
         );
         Siswa::updateOrCreate(
             ['nis' => 'TK-2402'],
@@ -357,7 +358,7 @@ class DatabaseSeeder extends Seeder
 
         $ortu3 = OrangTuaWali::updateOrCreate(
             ['qr_code_penjemput' => 'ORTU-TK-003'],
-            ['nama' => 'Bpk. Fajar Nugraha', 'no_telp' => '085712348765']
+            ['nama' => 'Fajar Nugraha', 'no_telp' => '085712348765']
         );
         Siswa::updateOrCreate(
             ['nis' => 'TK-2403'],

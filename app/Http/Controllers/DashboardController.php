@@ -29,10 +29,20 @@ class DashboardController extends Controller
             $today = today();
 
             $totalSiswa = Siswa::count();
+            $totalLakiLaki = Siswa::where('jenis_kelamin', 'Laki-laki')->count();
+            $totalPerempuan = Siswa::where('jenis_kelamin', 'Perempuan')->count();
             $totalOrangTua = OrangTuaWali::count();
             $totalPengguna = User::count();
             $totalAdmin = User::where('role', 'admin')->count();
             $totalGuruAkun = User::where('role', 'guru')->count();
+
+            $kegiatanTerdekat = KalenderAkademik::whereDate('tanggal', '>=', $today)
+                ->orderBy('tanggal', 'asc')
+                ->take(4)
+                ->get();
+            if ($kegiatanTerdekat->isEmpty()) {
+                $kegiatanTerdekat = KalenderAkademik::orderBy('tanggal', 'asc')->take(4)->get();
+            }
 
             $absensiHariIni = Absensi::whereDate('tanggal', $today)->get();
             $hadirHariIni = $absensiHariIni->where('status', 'hadir')->count();
@@ -41,89 +51,23 @@ class DashboardController extends Controller
             $alphaHariIni = $absensiHariIni->where('status', 'alpha')->count();
             $belumPresensiCount = max(0, $totalSiswa - $absensiHariIni->pluck('id_siswa')->unique()->count());
 
-            $penjemputanHariIni = Penjemputan::with(['siswa', 'orangTua', 'user'])
+            $penjemputanHariIni = Penjemputan::with(['siswa.orangTua', 'orangTua', 'user'])
                 ->whereDate('waktu', $today)
                 ->orderByDesc('waktu')
                 ->get();
 
             $sudahDijemputCount = $penjemputanHariIni->where('status', 'selesai')->count();
             $belumDijemputCount = $penjemputanHariIni->where('status', 'menunggu')->count();
-
-            $penjemputanManual = $penjemputanHariIni->filter(function ($item) {
-                $ket = strtolower($item->keterangan ?? '');
-
-                return $item->status === 'selesai'
-                    && (str_contains($ket, 'manual') || str_contains($ket, 'tanpa qr'));
-            })->values();
-
-            $startDate = $today->copy()->subDays(6);
-            $absensiMingguan = Absensi::whereBetween('tanggal', [$startDate->toDateString(), $today->toDateString()])->get();
-
-            $weeklyLabels = [];
-            $weeklyHadir = [];
-            $weeklyIzinSakit = [];
-            $weeklyAlpa = [];
-
-            for ($i = 6; $i >= 0; $i--) {
-                $day = $today->copy()->subDays($i);
-                $dayStr = $day->toDateString();
-                $dayRows = $absensiMingguan->filter(fn ($a) => Carbon::parse($a->tanggal)->toDateString() === $dayStr);
-
-                $weeklyLabels[] = $day->locale('id')->isoFormat('ddd, D/M');
-                $weeklyHadir[] = $dayRows->where('status', 'hadir')->count();
-                $weeklyIzinSakit[] = $dayRows->whereIn('status', ['izin', 'sakit'])->count();
-                $weeklyAlpa[] = $dayRows->where('status', 'alpha')->count();
-            }
-
-            $recentAbsensi = Absensi::with(['siswa', 'user'])
-                ->orderByDesc('updated_at')
-                ->take(6)
-                ->get()
-                ->map(function ($a) {
-                    $ts = $a->updated_at ?? $a->created_at ?? Carbon::parse($a->tanggal);
-
-                    return [
-                        'timestamp' => $ts,
-                        'waktu'     => Carbon::parse($ts)->format('d M, H:i'),
-                        'jenis'     => 'Presensi',
-                        'judul'     => 'Presensi ' . ucfirst($a->status) . ' — ' . ($a->siswa->nama ?? 'Siswa'),
-                        'detail'    => $a->keterangan ?: 'Dicatat ke sistem presensi',
-                        'petugas'   => $a->user->nama ?? 'Sistem',
-                        'is_manual' => false,
-                    ];
-                });
-
-            $recentJemput = Penjemputan::with(['siswa', 'orangTua', 'user'])
-                ->orderByDesc('waktu')
-                ->take(6)
-                ->get()
-                ->map(function ($p) {
-                    $ket = strtolower($p->keterangan ?? '');
-                    $isManual = str_contains($ket, 'manual') || str_contains($ket, 'tanpa qr');
-                    $statusLabel = $p->status === 'selesai' ? 'Penjemputan Selesai' : 'Menunggu Penjemputan';
-
-                    return [
-                        'timestamp' => $p->waktu,
-                        'waktu'     => Carbon::parse($p->waktu)->format('d M, H:i'),
-                        'jenis'     => 'Penjemputan',
-                        'judul'     => $statusLabel . ' — ' . ($p->siswa->nama ?? 'Siswa'),
-                        'detail'    => ($p->orangTua ? 'Penjemput: ' . $p->orangTua->nama . ' • ' : '') . ($p->keterangan ?: '-'),
-                        'petugas'   => $p->user->nama ?? 'Sistem',
-                        'is_manual' => $isManual,
-                    ];
-                });
-
-            $aktivitasTerbaru = $recentAbsensi
-                ->concat($recentJemput)
-                ->sortByDesc('timestamp')
-                ->take(7)
-                ->values();
+            $siswaBelumDijemput = $penjemputanHariIni->where('status', 'menunggu')->values();
         } catch (\Throwable $e) {
             $totalSiswa = 0;
+            $totalLakiLaki = 0;
+            $totalPerempuan = 0;
             $totalOrangTua = 0;
             $totalPengguna = 0;
             $totalAdmin = 0;
             $totalGuruAkun = 0;
+            $kegiatanTerdekat = collect();
             $hadirHariIni = 0;
             $izinHariIni = 0;
             $sakitHariIni = 0;
@@ -131,20 +75,18 @@ class DashboardController extends Controller
             $belumPresensiCount = 0;
             $sudahDijemputCount = 0;
             $belumDijemputCount = 0;
-            $penjemputanManual = collect();
-            $weeklyLabels = [];
-            $weeklyHadir = [];
-            $weeklyIzinSakit = [];
-            $weeklyAlpa = [];
-            $aktivitasTerbaru = collect();
+            $siswaBelumDijemput = collect();
         }
 
         return view('admin.dashboard', compact(
             'totalSiswa',
+            'totalLakiLaki',
+            'totalPerempuan',
             'totalOrangTua',
             'totalPengguna',
             'totalAdmin',
             'totalGuruAkun',
+            'kegiatanTerdekat',
             'hadirHariIni',
             'izinHariIni',
             'sakitHariIni',
@@ -152,12 +94,7 @@ class DashboardController extends Controller
             'belumPresensiCount',
             'sudahDijemputCount',
             'belumDijemputCount',
-            'penjemputanManual',
-            'weeklyLabels',
-            'weeklyHadir',
-            'weeklyIzinSakit',
-            'weeklyAlpa',
-            'aktivitasTerbaru'
+            'siswaBelumDijemput'
         ));
     }
 

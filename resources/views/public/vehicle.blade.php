@@ -20,7 +20,7 @@
       <div class="fasilitas-grid">
         @forelse($fasilitas as $item)
         <div class="fasilitas-item">
-          <img src="{{ asset($item->link_foto) }}" alt="{{ $item->judul }}" class="img-fluid fasilitas-img-placeholder">
+          <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" class="img-fluid fasilitas-img-placeholder">
           <div class="fasilitas-overlay"><span>{{ $item->judul }}</span></div>
         </div>
         @empty

@@ -134,7 +134,7 @@
           @csrf
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalTambahUserLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-user-plus text-success mr-2"></i> Tambah Akun Pengguna
+              Tambah Akun Pengguna
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -187,7 +187,7 @@
           <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 14px 24px;">
             <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Batal</button>
             <button type="submit" class="btn-brand-primary">
-              <i class="fa-solid fa-save mr-1"></i> Simpan Akun
+              Simpan Akun
             </button>
           </div>
         </form>
@@ -204,7 +204,7 @@
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalEditUserLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-user-pen text-primary mr-2"></i> Ubah Akun Pengguna
+              Ubah Akun Pengguna
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -262,7 +262,7 @@
           <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 14px 24px;">
             <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Batal</button>
             <button type="submit" class="btn-brand-primary">
-              <i class="fa-solid fa-save mr-1"></i> Perbarui Akun
+              Perbarui Akun
             </button>
           </div>
         </form>

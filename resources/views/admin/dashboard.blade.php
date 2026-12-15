@@ -38,7 +38,7 @@
   <!-- Judul Halaman -->
   <div style="margin-bottom: 22px;">
     <h1 class="page-header-title">Dashboard Admin</h1>
-    <p class="page-header-sub mb-0">Ringkasan data utama, presensi, dan keamanan penjemputan hari ini.</p>
+    <p class="page-header-sub mb-0">Ringkasan data siswa, kehadiran, dan penjemputan hari ini.</p>
   </div>
 
   <!-- ================= BARIS 1: 3 KARTU UTAMA (SISWA, ORANG TUA, PENGGUNA) ================= -->
@@ -75,7 +75,7 @@
       <div class="admin-card h-100 mb-0">
         <div class="card-header-flex">
           <div>
-            <h2 class="card-title-main">Presensi Hari Ini ({{ \Carbon\Carbon::today()->translatedFormat('d F Y') }})</h2>
+            <h2 class="card-title-main">Kehadiran Hari Ini ({{ \Carbon\Carbon::today()->translatedFormat('d F Y') }})</h2>
             <div class="card-subtitle-small">Rekap kehadiran siswa hari ini</div>
           </div>
           <a href="{{ route('admin.riwayat-presensi') }}" class="btn-link-action">Lihat Riwayat &rarr;</a>
@@ -113,13 +113,13 @@
       </div>
     </div>
 
-    <!-- Status Penjemputan Hari Ini + Konfirmasi Manual (Kontrol Keamanan) -->
+    <!-- Penjemputan Hari Ini -->
     <div class="col-lg-6">
       <div class="admin-card h-100 mb-0">
         <div class="card-header-flex">
           <div>
-            <h2 class="card-title-main">Status Penjemputan Hari Ini</h2>
-            <div class="card-subtitle-small">Data kepulangan dan kontrol konfirmasi manual</div>
+            <h2 class="card-title-main">Penjemputan Hari Ini ({{ \Carbon\Carbon::today()->translatedFormat('d F Y') }})</h2>
+            <div class="card-subtitle-small">Rekap penjemputan dan siswa yang belum dijemput</div>
           </div>
           <a href="{{ route('admin.absensi', ['tab' => 'penjemputan']) }}" class="btn-link-action">Buka Penjemputan &rarr;</a>
         </div>
@@ -139,131 +139,39 @@
           </div>
         </div>
 
-        <!-- Kontrol Keamanan: Penjemputan Dikonfirmasi Manual -->
-        <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span style="font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px;">
-              Konfirmasi Manual Hari Ini
-            </span>
-            <strong style="font-size: 12.5px; color: {{ $penjemputanManual->count() > 0 ? '#b45309' : '#166534' }};">
-              {{ $penjemputanManual->count() }} Kasus
-            </strong>
-          </div>
-
-          @if($penjemputanManual->isEmpty())
-            <div style="font-size: 12.5px; color: #64748b;">
-              Tidak ada penjemputan manual hari ini. Seluruh verifikasi berjalan melalui QR Code.
-            </div>
-          @else
-            <div style="max-height: 115px; overflow-y: auto;">
-              @foreach($penjemputanManual as $pm)
-                <div class="d-flex justify-content-between align-items-center py-1" style="border-top: 1px solid #e2e8f0; font-size: 12.5px;">
-                  <div>
-                    <strong style="color: #1e293b;">{{ $pm->siswa->nama ?? '-' }}</strong>
-                    <span class="text-muted">({{ $pm->orangTua->nama ?? 'Penjemput' }})</span>
-                    <div style="font-size: 11.5px; color: #64748b;">Petugas: {{ $pm->user->nama ?? '-' }}</div>
-                  </div>
-                  <span style="font-weight: 700; color: #1e293b; white-space: nowrap;">
-                    {{ \Carbon\Carbon::parse($pm->waktu)->format('H:i') }} WIB
-                  </span>
-                </div>
-              @endforeach
-            </div>
-          @endif
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= BARIS 3: REKAP KEHADIRAN MINGGUAN (ANGKA) & LOG AKTIVITAS TERBARU ================= -->
-  <div class="row">
-    <!-- Rekap Kehadiran 7 Hari Terakhir (Angka) -->
-    <div class="col-lg-6 mb-4 mb-lg-0">
-      <div class="admin-card h-100 mb-0">
-        <div class="card-header-flex">
-          <div>
-            <h2 class="card-title-main">Rekap Kehadiran Mingguan</h2>
-            <div class="card-subtitle-small">Ringkasan presensi 7 hari terakhir</div>
-          </div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-4">
-            <div class="p-2 text-center" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
-              <div style="font-size: 11.5px; font-weight: 700; color: #64748b;">Total Hadir</div>
-              <div style="font-size: 20px; font-weight: 800; color: #1e293b; line-height: 1.25;">{{ array_sum($weeklyHadir) }}</div>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="p-2 text-center" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
-              <div style="font-size: 11.5px; font-weight: 700; color: #64748b;">Izin / Sakit</div>
-              <div style="font-size: 20px; font-weight: 800; color: #1e293b; line-height: 1.25;">{{ array_sum($weeklyIzinSakit) }}</div>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="p-2 text-center" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
-              <div style="font-size: 11.5px; font-weight: 700; color: #64748b;">Alpa</div>
-              <div style="font-size: 20px; font-weight: 800; color: #1e293b; line-height: 1.25;">{{ array_sum($weeklyAlpa) }}</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-responsive">
-          <table class="custom-table mb-0" style="width: 100%; font-size: 12.5px;">
-            <thead>
-              <tr>
-                <th>Hari / Tanggal</th>
-                <th style="text-align: center;">Hadir</th>
-                <th style="text-align: center;">Izin / Sakit</th>
-                <th style="text-align: center;">Alpa</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($weeklyLabels as $idx => $label)
-                <tr>
-                  <td style="font-weight: 600; color: #334155;">{{ $label }}</td>
-                  <td style="text-align: center; font-weight: 700; color: #1e293b;">{{ $weeklyHadir[$idx] ?? 0 }}</td>
-                  <td style="text-align: center; font-weight: 600; color: #475569;">{{ $weeklyIzinSakit[$idx] ?? 0 }}</td>
-                  <td style="text-align: center; font-weight: 600; color: #475569;">{{ $weeklyAlpa[$idx] ?? 0 }}</td>
-                </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Log Aktivitas Terbaru -->
-    <div class="col-lg-6">
-      <div class="admin-card h-100 mb-0">
-        <div class="card-header-flex">
-          <div>
-            <h2 class="card-title-main">Log Aktivitas Terbaru</h2>
-            <div class="card-subtitle-small">Catatan presensi dan penjemputan terkini</div>
-          </div>
-        </div>
-
-        @if($aktivitasTerbaru->isEmpty())
-          <div class="text-muted py-4 text-center" style="font-size: 13px;">
-            Belum ada aktivitas presensi atau penjemputan yang tercatat.
+        @if($siswaBelumDijemput->isEmpty())
+          <div class="p-3 text-center" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; color: #64748b;">
+            @if($sudahDijemputCount > 0)
+              Semua siswa yang hadir hari ini sudah dijemput.
+            @else
+              Tidak ada siswa yang sedang menunggu penjemputan hari ini.
+            @endif
           </div>
         @else
-          <div style="max-height: 310px; overflow-y: auto; padding-right: 4px;">
-            @foreach($aktivitasTerbaru as $log)
+          <div style="font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px;">
+            Daftar Siswa Belum Dijemput ({{ $siswaBelumDijemput->count() }})
+          </div>
+          <div style="max-height: 170px; overflow-y: auto; padding-right: 4px;">
+            @foreach($siswaBelumDijemput as $item)
+              @php
+                $ortu = $item->orangTua ?? ($item->siswa->orangTua ?? null);
+              @endphp
               <div class="activity-row">
                 <div>
                   <div style="font-weight: 700; color: #1e293b; font-size: 13px;">
-                    {{ $log['judul'] }}
-                    @if($log['is_manual'])
-                      <span class="badge-pill badge-yellow ml-1" style="font-size: 10px; padding: 2px 7px;">Manual</span>
+                    {{ $item->siswa->nama ?? '-' }}
+                    @if(!empty($item->siswa?->nis))
+                      <span style="font-weight: 500; color: #64748b; font-size: 12px;">({{ $item->siswa->nis }})</span>
                     @endif
                   </div>
-                  <div style="font-size: 12px; color: #64748b;">{{ $log['detail'] }}</div>
-                  <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Petugas: {{ $log['petugas'] }}</div>
+                  <div style="font-size: 12px; color: #64748b;">
+                    Orang Tua / Wali: {{ $ortu->nama ?? '-' }}
+                    @if(!empty($ortu?->no_telp))
+                      • {{ $ortu->no_telp }}
+                    @endif
+                  </div>
                 </div>
-                <div style="font-size: 11.5px; font-weight: 600; color: #64748b; white-space: nowrap;">
-                  {{ $log['waktu'] }}
-                </div>
+                <span class="badge-pill badge-yellow" style="white-space: nowrap;">Belum Dijemput</span>
               </div>
             @endforeach
           </div>
@@ -272,4 +180,117 @@
     </div>
   </div>
 
+  <!-- ================= BARIS 3: AGENDA TERDEKAT & DISTRIBUSI SISWA ================= -->
+  <div class="dash-grid-split">
+    <!-- Kolom Kiri: Agenda Kalender Akademik Terdekat -->
+    <div class="admin-card" style="margin-bottom: 0;">
+      <div class="card-header-flex">
+        <div>
+          <h2 class="card-title-main">Agenda Terdekat Sekolah</h2>
+          <div class="card-subtitle-small">Jadwal kegiatan belajar dan agenda sekolah</div>
+        </div>
+        <a href="{{ route('admin.sekolah', ['tab' => 'kalender']) }}" class="btn-link-action">Buka Kalender &rarr;</a>
+      </div>
+
+      <div class="agenda-list">
+        @forelse($kegiatanTerdekat as $kegiatan)
+          <div class="agenda-item">
+            <div class="agenda-date-box">
+              <span class="agenda-day">{{ \Carbon\Carbon::parse($kegiatan->tanggal)->format('d') }}</span>
+              <span class="agenda-month">{{ \Carbon\Carbon::parse($kegiatan->tanggal)->locale('id')->isoFormat('MMM') }}</span>
+            </div>
+            <div class="agenda-info">
+              <div class="agenda-title">{{ $kegiatan->judul_kegiatan }}</div>
+              <div class="agenda-desc">{{ $kegiatan->keterangan ?? 'Kegiatan pembelajaran teragendakan' }}</div>
+            </div>
+            <span class="badge-pill badge-green">
+              {{ $kegiatan->semester ? 'Semester ' . $kegiatan->semester : '-' }}
+            </span>
+          </div>
+        @empty
+          <div class="p-3 text-center" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; color: #64748b;">
+            Belum ada agenda kalender akademik terdaftar.
+          </div>
+        @endforelse
+      </div>
+    </div>
+
+    <!-- Kolom Kanan: Distribusi Siswa (Doughnut Chart) -->
+    <div class="admin-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div class="card-header-flex">
+          <div>
+            <h2 class="card-title-main">Distribusi Siswa</h2>
+            <div class="card-subtitle-small">Perbandingan jumlah siswa laki-laki dan perempuan</div>
+          </div>
+        </div>
+
+        <div style="position: relative; height: 195px; display: flex; align-items: center; justify-content: center; margin: 10px 0;">
+          <canvas id="studentsDonutChart"></canvas>
+          <div class="donut-center-label">
+            <div class="donut-sub">Total Siswa</div>
+            <div class="donut-num">{{ $totalSiswa }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gender-legend-wrap">
+        <span class="gender-item">
+          <span class="gender-dot" style="background: #16a34a;"></span>
+          <span class="gender-text">Laki-laki ({{ $totalLakiLaki }})</span>
+        </span>
+        <span class="gender-item">
+          <span class="gender-dot" style="background: #86efac;"></span>
+          <span class="gender-text">Perempuan ({{ $totalPerempuan }})</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+@endsection
+
+@section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const ctxDonut = document.getElementById('studentsDonutChart');
+    if (ctxDonut) {
+      const maleCount = {{ (int) $totalLakiLaki }};
+      const femaleCount = {{ (int) $totalPerempuan }};
+      const hasData = (maleCount + femaleCount) > 0;
+
+      new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['Laki-laki', 'Perempuan'],
+          datasets: [{
+            label: 'Distribusi Siswa',
+            data: hasData ? [maleCount, femaleCount] : [0, 0],
+            backgroundColor: ['#16a34a', '#86efac'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '72%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1e293b',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: function (context) {
+                  return ' ' + context.label + ': ' + context.raw + ' Siswa';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
 @endsection

@@ -23,8 +23,8 @@
   <link rel="stylesheet" href="{{ asset('adward/css/datatables/datatables.min.css') }}" />
 
   <!-- Portal Shared & Admin Theme Stylesheets -->
-  <link rel="stylesheet" href="{{ asset('css/portal.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/admin.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=4" />
+  <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v=4" />
 
   @yield('styles')
 </head>

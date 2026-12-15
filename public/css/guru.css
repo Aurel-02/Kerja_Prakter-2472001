@@ -454,7 +454,7 @@ body {
 .custom-table th {
   background: #fafbfc;
   color: #64748b;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -478,6 +478,42 @@ body {
   vertical-align: middle;
   border-bottom: 1px solid #f8fafc;
   color: #334155;
+  font-weight: 400;
+}
+
+.custom-table th,
+.custom-table td,
+table.custom-table.dataTable th,
+table.custom-table.dataTable td,
+table.custom-table.dataTable th.dt-type-numeric,
+table.custom-table.dataTable th.dt-type-date,
+table.custom-table.dataTable td.dt-type-numeric,
+table.custom-table.dataTable td.dt-type-date {
+  text-align: left !important;
+}
+
+table.custom-table.dataTable th.dt-type-numeric div.dt-column-header,
+table.custom-table.dataTable th.dt-type-date div.dt-column-header,
+table.custom-table.dataTable td.dt-type-numeric div.dt-column-header,
+table.custom-table.dataTable td.dt-type-date div.dt-column-header {
+  flex-direction: row !important;
+}
+
+.custom-table td.dt-empty,
+.custom-table td[colspan] {
+  text-align: center !important;
+}
+
+.custom-table tbody td .d-flex.justify-content-center {
+  justify-content: flex-start !important;
+}
+
+.custom-table tbody td *:not(.badge-pill):not(.btn-view-qr):not(i):not(.fas):not(.fa-solid):not(.far):not(.fab) {
+  font-weight: 400 !important;
+}
+
+.custom-table tbody td .btn-view-qr {
+  font-weight: 700 !important;
 }
 
 .custom-table tr:hover td {

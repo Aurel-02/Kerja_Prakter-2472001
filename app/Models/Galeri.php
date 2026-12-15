@@ -23,6 +23,24 @@ class Galeri extends Model
         'deskripsi',
     ];
 
+    public function getFotoUrlAttribute(): string
+    {
+        $link = trim((string) ($this->link_foto ?? ''));
+        if ($link === '') {
+            return '';
+        }
+
+        if (preg_match('#drive\.google\.com/(?:file/d/|open\?id=|uc\?[^"\s]*id=)([a-zA-Z0-9_-]+)#', $link, $matches)) {
+            return 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1200';
+        }
+
+        if (str_starts_with($link, 'http://') || str_starts_with($link, 'https://')) {
+            return $link;
+        }
+
+        return asset($link);
+    }
+
     public function sekolah(): BelongsTo
     {
         return $this->belongsTo(Sekolah::class, 'id_profil', 'id_profil');

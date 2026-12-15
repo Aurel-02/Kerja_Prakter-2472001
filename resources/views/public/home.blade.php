@@ -69,16 +69,7 @@
                 TK Harapan Bunda
               </h1>
               <p class="lead text-white mb-0 hero-desc-p" style="font-size: 1.12rem; line-height: 1.65; text-shadow: 0 2px 8px rgba(0,0,0,0.65); max-width: 720px;">
-                @php
-                  $ringkasanProfil = 'Sekolah taman kanak-kanak di Babakan Ciparay, Kota Bandung di bawah naungan Yayasan Pendidikan Cahaya Pelita yang melayani anak usia 4–6 tahun dengan lingkungan belajar aman, inklusif, dan berbasis bermain.';
-                  if (!empty($sekolah?->deskripsi_profil)) {
-                    $paragraf = preg_split('/\r\n|\r|\n/', trim($sekolah->deskripsi_profil));
-                    if (!empty($paragraf[0])) {
-                      $ringkasanProfil = $paragraf[0];
-                    }
-                  }
-                @endphp
-                {{ $ringkasanProfil }}
+                {{ !empty($sekolah?->deskripsi_beranda) ? $sekolah->deskripsi_beranda : 'TK Harapan Bunda merupakan taman kanak-kanak di bawah naungan Yayasan Pendidikan Cahaya Pelita yang berlokasi di Babakan Ciparay, Kota Bandung, untuk anak usia 4–6 tahun (Kelompok A dan B). Kami berkomitmen menciptakan lingkungan belajar yang aman, inklusif, dan penuh keceriaan bagi semua anak.' }}
               </p>
             </div>
           </div>
@@ -92,6 +83,7 @@
 @section('content')
 
   <!-- teacher section -->
+  @if($guruList->isNotEmpty())
   <section class="teacher_section layout_padding">
     <div class="container">
       <h2 class="main-heading">
@@ -123,9 +115,10 @@
       </div>
     </div>
   </section>
-
+  @endif
 
   <!-- fasilitas section -->
+  @if($fasilitas->isNotEmpty())
   <section class="fasilitas_section layout_padding">
     <div class="container">
       <h2 class="main-heading">
@@ -137,13 +130,14 @@
       <div class="fasilitas-grid">
         @foreach($fasilitas as $item)
         <div class="fasilitas-item">
-          <img src="{{ asset($item->link_foto) }}" alt="{{ $item->judul }}" class="img-fluid fasilitas-img-placeholder">
+          <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" class="img-fluid fasilitas-img-placeholder">
           <div class="fasilitas-overlay"><span>{{ $item->judul }}</span></div>
         </div>
         @endforeach
       </div>
     </div>
   </section>
+  @endif
 
   <!-- map section (ukuran semula) -->
   <section class="map_section layout_padding-top">

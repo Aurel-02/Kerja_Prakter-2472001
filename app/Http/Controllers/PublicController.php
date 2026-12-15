@@ -68,9 +68,6 @@ class PublicController extends Controller
     {
         try {
             $fasilitas = Galeri::where('kategori', 'like', '%Fasilitas%')->get();
-            if ($fasilitas->isEmpty()) {
-                $fasilitas = Galeri::all();
-            }
         } catch (\Throwable $e) {
             $fasilitas = collect();
         }

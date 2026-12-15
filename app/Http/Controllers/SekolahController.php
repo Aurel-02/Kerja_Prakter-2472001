@@ -38,6 +38,7 @@ class SekolahController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
+            'deskripsi_beranda' => 'nullable|string',
             'deskripsi_profil' => 'nullable|string',
             'visi' => 'required|string',
             'misi' => 'required|string',

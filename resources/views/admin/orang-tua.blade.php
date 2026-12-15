@@ -29,7 +29,7 @@
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td>
-              <div style="font-weight: 700; color: #1e293b; font-size: 13.5px;">{{ $ortu->nama }}</div>
+              <div style="color: #334155; font-size: 13px;">{{ $ortu->nama }}</div>
             </td>
             <td>
               <span style="font-size: 13px; color: #334155;">{{ $ortu->no_telp }}</span>
@@ -51,11 +51,9 @@
             </td>
             <td>
               @if($ortu->siswa && $ortu->siswa->count() > 0)
-                @foreach($ortu->siswa as $s)
-                  <span class="badge-pill badge-green" style="font-size: 11px; margin: 2px 2px 2px 0; display: inline-block;">{{ $s->nama }}</span>
-                @endforeach
+                <span style="font-size: 13px; color: #334155;">{{ $ortu->siswa->pluck('nama')->implode(', ') }}</span>
               @else
-                <span class="text-muted" style="font-size: 12px;">-</span>
+                <span class="text-muted" style="font-size: 13px;">-</span>
               @endif
             </td>
             <td style="text-align: center;">
@@ -123,7 +121,7 @@
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" id="modalEditOrtuLabel" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-pencil text-primary mr-2"></i> Ubah Data Orang Tua / Wali
+              Ubah Data Orang Tua / Wali
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>

@@ -24,27 +24,18 @@ class GaleriController extends Controller
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
             'kategori' => 'required|in:Fasilitas,Kegiatan,Prestasi Siswa',
-            'link_foto' => 'nullable|string|max:255',
-            'foto_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'link_foto' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
         ]);
 
         $sekolah = Sekolah::first();
         $idProfil = $sekolah ? $sekolah->id_profil : 1;
 
-        $linkFoto = $validated['link_foto'] ?? 'adward/images/kids.jpg';
-        if ($request->hasFile('foto_file')) {
-            $file = $request->file('foto_file');
-            $filename = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/galeri'), $filename);
-            $linkFoto = 'uploads/galeri/'.$filename;
-        }
-
         Galeri::create([
             'id_profil' => $idProfil,
             'judul' => $validated['judul'],
             'kategori' => $validated['kategori'] ?? null,
-            'link_foto' => $linkFoto,
+            'link_foto' => trim($validated['link_foto']),
             'deskripsi' => $validated['deskripsi'] ?? null,
         ]);
 
@@ -58,23 +49,14 @@ class GaleriController extends Controller
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
             'kategori' => 'required|in:Fasilitas,Kegiatan,Prestasi Siswa',
-            'link_foto' => 'nullable|string|max:255',
-            'foto_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'link_foto' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
         ]);
-
-        $linkFoto = $validated['link_foto'] ?? $galeri->link_foto;
-        if ($request->hasFile('foto_file')) {
-            $file = $request->file('foto_file');
-            $filename = time().'_'.$file->getClientOriginalName();
-            $file->move(public_path('uploads/galeri'), $filename);
-            $linkFoto = 'uploads/galeri/'.$filename;
-        }
 
         $galeri->update([
             'judul' => $validated['judul'],
             'kategori' => $validated['kategori'] ?? null,
-            'link_foto' => $linkFoto,
+            'link_foto' => trim($validated['link_foto']),
             'deskripsi' => $validated['deskripsi'] ?? null,
         ]);
 

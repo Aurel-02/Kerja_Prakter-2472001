@@ -89,10 +89,18 @@
 
           <div class="form-group mb-4">
             <label style="font-weight: 700; color: #1e293b; font-size: 13.5px; margin-bottom: 6px;">
-              Deskripsi Profil Sekolah <span class="text-muted font-weight-normal">(Tampil di Beranda &amp; Halaman Profil Sekolah)</span>
+              Ringkasan Profil Beranda <span class="text-muted font-weight-normal">(Tampil di Halaman Utama Website)</span>
             </label>
-            <textarea name="deskripsi_profil" class="form-control" rows="5" placeholder="Masukkan deskripsi singkat dan profil lengkap sekolah..." style="border-radius: 10px; font-size: 13.5px; line-height: 1.6;">{{ old('deskripsi_profil', $sekolah->deskripsi_profil ?? '') }}</textarea>
-            <small class="text-muted">Paragraf pertama akan otomatis ditampilkan sebagai rangkuman pada banner Beranda website utama.</small>
+            <textarea name="deskripsi_beranda" class="form-control" rows="3" placeholder="Masukkan ringkasan singkat untuk banner halaman utama..." style="border-radius: 10px; font-size: 13.5px; line-height: 1.6;">{{ old('deskripsi_beranda', $sekolah->deskripsi_beranda ?? '') }}</textarea>
+            <small class="text-muted">Ditampilkan pada banner halaman pertama saat website dibuka.</small>
+          </div>
+
+          <div class="form-group mb-4">
+            <label style="font-weight: 700; color: #1e293b; font-size: 13.5px; margin-bottom: 6px;">
+              Profil Lengkap Sekolah <span class="text-muted font-weight-normal">(Tampil di Halaman Profil Sekolah)</span>
+            </label>
+            <textarea name="deskripsi_profil" class="form-control" rows="5" placeholder="Masukkan deskripsi profil lengkap sekolah..." style="border-radius: 10px; font-size: 13.5px; line-height: 1.6;">{{ old('deskripsi_profil', $sekolah->deskripsi_profil ?? '') }}</textarea>
+            <small class="text-muted">Ditampilkan secara lengkap pada halaman Profil Sekolah.</small>
           </div>
 
           <div class="row">
@@ -130,7 +138,7 @@
 
           <div class="d-flex justify-content-end pt-2" style="border-top: 1px solid #f1f5f9;">
             <button type="submit" class="btn-brand-primary" style="padding: 10px 24px; font-size: 13.5px;">
-              <i class="fa-solid fa-save mr-1"></i> Simpan Perubahan
+              Simpan Perubahan
             </button>
           </div>
         </form>
@@ -318,13 +326,13 @@
               @foreach($kalenderList as $index => $item)
               <tr>
                 <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
-                <td style="font-weight: 600; color: #1e293b;">
+                <td style="color: #334155; font-size: 13px;">
                   {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}
                 </td>
-                <td style="font-weight: 700; color: #1e293b;">{{ $item->judul_kegiatan }}</td>
-                <td><span class="badge-pill badge-blue">{{ $item->tahun_ajaran }}</span></td>
-                <td style="text-align: center;"><span class="badge-pill badge-green">{{ $item->semester ?? '-' }}</span></td>
-                <td class="text-muted">{{ $item->keterangan ?? '-' }}</td>
+                <td style="color: #334155; font-size: 13px;">{{ $item->judul_kegiatan }}</td>
+                <td style="color: #334155; font-size: 13px;">{{ $item->tahun_ajaran }}</td>
+                <td style="color: #334155; font-size: 13px;">{{ $item->semester ?? '-' }}</td>
+                <td style="color: #334155; font-size: 13px;">{{ $item->keterangan ?? '-' }}</td>
                 <td style="text-align: center;">
                   <div class="d-flex justify-content-center" style="gap: 6px;">
                     <button type="button" class="btn btn-sm btn-outline-primary btn-edit-kalender"
@@ -370,7 +378,7 @@
           @csrf
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-user-plus text-success mr-2"></i> Tambah Tenaga Pengajar
+              Tambah Tenaga Pengajar
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -418,7 +426,7 @@
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-pencil text-primary mr-2"></i> Ubah Data Tenaga Pengajar
+              Ubah Data Tenaga Pengajar
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -466,7 +474,7 @@
           @csrf
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-book text-success mr-2"></i> Tambah Pilar Kurikulum
+              Tambah Pilar Kurikulum
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -509,7 +517,7 @@
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-pencil text-primary mr-2"></i> Ubah Pilar Kurikulum
+              Ubah Pilar Kurikulum
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -551,7 +559,7 @@
           @csrf
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-calendar-plus text-success mr-2"></i> Tambah Agenda Kalender
+              Tambah Agenda Kalender
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
@@ -602,7 +610,7 @@
           @method('PUT')
           <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
             <h5 class="modal-title" style="font-weight: 700; color: #1e293b;">
-              <i class="fa-solid fa-pencil text-primary mr-2"></i> Ubah Agenda Kalender
+              Ubah Agenda Kalender
             </h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
               <span aria-hidden="true">&times;</span>
