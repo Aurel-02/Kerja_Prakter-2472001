@@ -22,8 +22,17 @@
     border-radius: 10px;
     padding: 10px 14px;
     font-size: 0.94rem;
+    line-height: 1.5;
+    height: auto;
     color: #1e293b;
     margin: 0;
+  }
+
+  .public-contact-card select.form-control {
+    height: auto !important;
+    min-height: 44px;
+    padding-top: 9px;
+    padding-bottom: 9px;
   }
 
   .public-contact-card .form-control::placeholder {
