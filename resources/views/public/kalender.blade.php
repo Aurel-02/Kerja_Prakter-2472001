@@ -9,64 +9,20 @@
 @section('content')
 
   <section class="kalender_section layout_padding">
-    <div class="container">
+    <div class="container" style="max-width: 1340px;">
 
       <h2 class="main-heading text-center mb-2">Kalender Akademik</h2>
       <p class="text-center mb-5">
         Jadwal kegiatan belajar dan agenda tahunan TK Harapan Bunda.
       </p>
 
-      {{-- Semester 1 (Ganjil) --}}
-      <div class="semester-section mb-5">
-        <div class="semester-badge-title mb-4">
-          <span class="semester-badge">
-            <i class="fa fa-calendar-check-o mr-2"></i> Semester 1 (Ganjil)
-          </span>
-        </div>
-        <div class="kal-year-grid">
-          @forelse($kalenderSem1 as $item)
-          <div class="kal-month-box">
-            <div class="kal-box-top">
-              <span class="kal-box-name">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}</span>
-            </div>
-            <div class="kal-box-content">
-              <i class="fa {{ $item->icon ?? 'fa-calendar-check-o' }} kal-icon"></i>
-              <strong>{{ $item->judul_kegiatan }}</strong>
-              <p>{{ $item->keterangan ?? '-' }}</p>
-            </div>
-          </div>
-          @empty
-          <div class="col-12 text-center text-muted py-3">Belum ada agenda terdaftar untuk Semester 1.</div>
-          @endforelse
-        </div>
-      </div>
-
-      {{-- Semester 2 (Genap) --}}
-      <div class="semester-section mb-5">
-        <div class="semester-badge-title mb-4">
-          <span class="semester-badge">
-            <i class="fa fa-calendar-check-o mr-2"></i> Semester 2 (Genap)
-          </span>
-        </div>
-        <div class="kal-year-grid">
-          @forelse($kalenderSem2 as $item)
-          <div class="kal-month-box">
-            <div class="kal-box-top">
-              <span class="kal-box-name">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}</span>
-            </div>
-            <div class="kal-box-content">
-              <i class="fa {{ $item->icon ?? 'fa-calendar-check-o' }} kal-icon"></i>
-              <strong>{{ $item->judul_kegiatan }}</strong>
-              <p>{{ $item->keterangan ?? '-' }}</p>
-            </div>
-          </div>
-          @empty
-          <div class="col-12 text-center text-muted py-3">Belum ada agenda terdaftar untuk Semester 2.</div>
-          @endforelse
-        </div>
-      </div>
+      @include('partials.fullcalendar-akademik', ['kalenderList' => $kalenderList])
 
     </div>
   </section>
 
+@endsection
+
+@section('scripts')
+  @include('partials.fullcalendar-akademik-scripts')
 @endsection

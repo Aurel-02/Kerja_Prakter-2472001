@@ -57,15 +57,20 @@
             <ul class="vm-misi-list">
               @php
                 $misiText = $sekolah->misi ?? "1. Menanamkan nilai-nilai keimanan dan ketaqwaan sejak dini.\n2. Mengembangkan kreatifitas dalam setiap kegiatan pembelajaran dan mengembangkan bakat dan minat anak.\n3. Membiasakan sikap mandiri pada anak.\n4. Membiasakan hidup sehat.";
-                $misiLines = preg_split('/\r\n|\r|\n/', trim($misiText));
+                $misiLines = array_values(array_filter(
+                  preg_split('/\r\n|\r|\n/', trim($misiText)),
+                  fn ($line) => trim($line) !== ''
+                ));
               @endphp
               @foreach($misiLines as $index => $line)
-                @if(!empty(trim($line)))
-                  <li class="vm-misi-item">
-                    <span class="vm-misi-num">{{ preg_match('/^\d+\.?\s*/', $line) ? '' : ($index + 1).'.' }}</span>
-                    <p class="vm-misi-text">{{ preg_replace('/^\d+\.?\s*/', '', $line) }}</p>
-                  </li>
-                @endif
+                @php
+                  $trimmedLine = trim($line);
+                  $cleanText = preg_replace('/^\d+\.?\s*/', '', $trimmedLine);
+                @endphp
+                <li class="vm-misi-item">
+                  <span class="vm-misi-num">{{ $index + 1 }}.</span>
+                  <p class="vm-misi-text">{{ $cleanText }}</p>
+                </li>
               @endforeach
             </ul>
           </div>
@@ -76,7 +81,7 @@
   <!-- end visi misi section -->
 
   <!-- CTA ke Halaman Kurikulum -->
-  <section class="layout_padding-bottom text-center bg-white">
+  <section class="layout_padding text-center bg-white" style="border-top: 1px solid #eef2f6;">
     <div class="container">
       <h3 style="font-weight: 700; color: #1e293b; margin-bottom: 12px;">Ingin Mengenal Lebih Dekat Kurikulum Kami?</h3>
       <p class="text-muted mx-auto mb-4" style="max-width: 600px; font-size: 1rem;">

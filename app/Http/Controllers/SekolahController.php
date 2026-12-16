@@ -43,7 +43,10 @@ class SekolahController extends Controller
             'visi' => 'required|string',
             'misi' => 'required|string',
             'link_maps' => 'nullable|string',
-            'kontak' => 'nullable|string|max:255',
+            'kontak' => 'nullable|email|max:255',
+            'no_wa' => 'nullable|string|max:30',
+        ], [
+            'kontak.email' => 'Format email sekolah tidak valid.',
         ]);
 
         $sekolah = Sekolah::first();

@@ -42,6 +42,9 @@
               <li class="nav-item {{ request()->routeIs('galeri') ? 'active' : '' }}">
                 <a class="nav-link font-weight-bold" href="{{ route('galeri') }}">Galeri</a>
               </li>
+              <li class="nav-item {{ request()->routeIs('contact') ? 'active' : '' }}">
+                <a class="nav-link font-weight-bold" href="{{ route('contact') }}">Hubungi Kami</a>
+              </li>
             </ul>
 
             <!-- Tombol Login -->
@@ -145,9 +148,14 @@
       <h2 class="main-heading">
         Lokasi TK Harapan Bunda
       </h2>
-      <p class="text-center">
+      <p class="text-center mb-1">
         Jl. Babakan Ciparay No.251, Sukahaji, Kec. Babakan Ciparay, Kota Bandung, Jawa Barat 40242
       </p>
+      @if(!empty($sekolah?->kontak))
+        <p class="text-center text-muted mb-0">
+          Email: {{ $sekolah->kontak }}
+        </p>
+      @endif
     </div>
     <div class="container-fluid p-0">
       <iframe

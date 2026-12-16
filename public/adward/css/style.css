@@ -251,6 +251,11 @@ nav.navbar {
   padding-top: 0;
 }
 
+.top_container.sub_pages + section.layout_padding,
+.top_container.sub_pages + .layout_padding {
+  padding-top: 30px !important;
+}
+
 /* Home hero — full wallpaper */
 .top_container.home_wallpaper_hero {
   position: relative;

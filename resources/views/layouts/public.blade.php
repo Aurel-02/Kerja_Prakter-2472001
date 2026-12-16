@@ -21,7 +21,7 @@
   <!-- font awesome stylesheet -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
   <!-- Custom styles for this template -->
-  <link href="{{ asset('adward/css/style.css') }}?v=2" rel="stylesheet" />
+  <link href="{{ asset('adward/css/style.css') }}?v=3" rel="stylesheet" />
   <!-- responsive style -->
   <link href="{{ asset('adward/css/responsive.css') }}" rel="stylesheet" />
   @yield('styles')
@@ -31,14 +31,6 @@
   @yield('top_container')
 
   @yield('content')
-
-  <!-- footer section -->
-  <section class="container-fluid footer_section">
-    <p>
-      Copyright &copy; 2026 TK Harapan Bunda. All Rights Reserved.
-    </p>
-  </section>
-  <!-- footer section -->
 
   <script type="text/javascript" src="{{ asset('adward/js/jquery-3.4.1.min.js') }}"></script>
   <script type="text/javascript" src="{{ asset('adward/js/bootstrap.js') }}"></script>

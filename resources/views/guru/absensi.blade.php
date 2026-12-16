@@ -200,10 +200,15 @@
           <div class="admin-card">
             <div class="card-header-flex">
               <div>
-                <h2 class="card-title-main" id="jemputScannerTitle">Kamera Pemindai (Siswa)</h2>
-                <div class="card-subtitle-small" id="jemputScannerHint">Klik "Absen Pulang" pada daftar siswa atau pindai QR Siswa</div>
+                <h2 class="card-title-main" id="jemputScannerTitle">Kamera Pemindai QR</h2>
+                <div class="card-subtitle-small" id="jemputScannerHint">Buka kamera untuk langsung pindai QR Penjemput, atau klik "Scan Penjemputan" pada siswa</div>
               </div>
+              <button type="button" id="btnResetJemput" class="btn btn-sm btn-outline-danger" style="display: none; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                Batal
+              </button>
             </div>
+
+            <div id="jemputAlertFeedback" style="display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;"></div>
 
             <div style="position: relative; background: #0f172a; border-radius: 12px; overflow: hidden; min-height: 220px; max-width: 280px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
               <div id="readerJemput" style="width: 100%; max-width: 280px; margin: 0 auto;"></div>
@@ -233,7 +238,7 @@
 
             <div style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--border-color);">
               <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">Input Kode Manual / Scanner Barcode</div>
-              <p id="jemputManualHint" style="font-size: 11.5px; color: #64748b; margin-bottom: 8px;">Ketik QR Code atau NIS siswa lalu tekan Periksa.</p>
+              <p id="jemputManualHint" style="font-size: 11.5px; color: #64748b; margin-bottom: 8px;">Ketik kode QR Penjemput / Siswa lalu tekan Periksa.</p>
               
               <div class="input-group">
                 <input type="text" id="manualQrJemput" class="form-control" placeholder="Contoh: SISWA-TK-001 atau ORTU-TK-001..." style="border-radius: 8px 0 0 8px; font-size: 13px;">
@@ -247,105 +252,8 @@
           </div>
         </div>
 
-        <!-- Kolom Kanan: Verifikasi, Siswa Siap Dijemput & Rekap Pulang -->
+        <!-- Kolom Kanan: Siswa Siap Dijemput & Rekap Pulang -->
         <div class="col-lg-8 mb-4">
-
-          <!-- Proses Verifikasi Penjemputan -->
-          <div class="admin-card mb-4">
-            <div class="card-header-flex">
-              <div>
-                <h2 class="card-title-main">Proses Verifikasi Penjemputan</h2>
-                <div class="card-subtitle-small">Kesesuaian data siswa dan penjemput</div>
-              </div>
-              <button type="button" id="btnResetJemput" class="btn btn-sm btn-outline-danger" style="display: none; border-radius: 6px; font-size: 11.5px; font-weight: 600;">
-                Batal / Ulangi
-              </button>
-            </div>
-
-            <div id="jemputAlertFeedback" style="display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;"></div>
-
-            <!-- State 0 -->
-            <div id="stateJemputInitial" style="text-align: center; padding: 28px 16px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px;">
-              <div style="font-size: 14px; font-weight: 700; color: #475569; margin-bottom: 6px;">Siap Memverifikasi Penjemputan</div>
-              <p style="font-size: 12px; color: #94a3b8; margin: 0 auto; max-width: 360px;">
-                Klik tombol <strong>Absen Pulang</strong> pada daftar siswa di bawah, atau pindai QR Code siswa terlebih dahulu.
-              </p>
-            </div>
-
-            <!-- State 1: Siswa Dipilih -> Scan Ortu -->
-            <div id="stateJemputSiswa" style="display: none;">
-              <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px; margin-bottom: 14px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                  <span class="badge-pill badge-green">Siswa Dipilih untuk Dijemput</span>
-                </div>
-                <div class="row" style="font-size: 12.5px; color: #334155;">
-                  <div class="col-6 mb-1"><strong>Nama Siswa:</strong> <span id="viewJemputSiswaNama" style="color: #0f172a; font-weight: 700;">-</span></div>
-                  <div class="col-6 mb-1"><strong>NIS:</strong> <span id="viewJemputSiswaNis">-</span></div>
-                  <div class="col-12 mt-1 pt-1" style="border-top: 1px dashed #dcfce7;">
-                    <strong>Orang Tua Terdaftar:</strong> <span id="viewJemputSiswaOrtu" style="font-weight: 700; color: #166534;">-</span>
-                    <span id="viewJemputSiswaOrtuTelp" style="color: #64748b; font-size: 11.5px; margin-left: 4px;"></span>
-                  </div>
-                </div>
-              </div>
-
-              <div id="promptScanOrtu" style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 10px; padding: 14px; text-align: center;">
-                <div style="font-size: 13.5px; font-weight: 700; color: #b45309; margin-bottom: 4px;">
-                  Sekarang Silakan Pindai QR Code Orang Tua / Penjemput
-                </div>
-                <p style="font-size: 12px; color: #78350f; margin: 0;">
-                  Sistem akan memverifikasi kesesuaian penjemput dengan orang tua sah siswa di atas.
-                </p>
-              </div>
-            </div>
-
-            <!-- State 2A: Ortu Cocok -->
-            <div id="stateOrtuMatched" style="display: none; margin-top: 14px;">
-              <div style="background: #ecfdf5; border: 2px solid #10b981; border-radius: 10px; padding: 16px;">
-                <div class="mb-2">
-                  <span class="badge-pill badge-green" style="font-size: 12px;">Verifikasi Berhasil: Penjemput Cocok</span>
-                </div>
-                <div style="font-size: 12.5px; color: #1e293b; margin-bottom: 12px;">
-                  <div><strong>Nama Penjemput:</strong> <span id="viewOrtuNama" style="font-weight: 700;">-</span></div>
-                  <div><strong>No. Telepon:</strong> <span id="viewOrtuTelp">-</span></div>
-                </div>
-
-                <form id="formSimpanPenjemputan">
-                  @csrf
-                  <input type="hidden" id="inputJemputSiswaId" name="id_siswa" value="">
-                  <input type="hidden" id="inputJemputOrtuId" name="id_ortu_wali" value="">
-                  <div class="form-group mb-3">
-                    <label for="inputJemputKet" style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px;">Catatan / Keterangan (Opsional):</label>
-                    <input type="text" id="inputJemputKet" name="keterangan" class="form-control" placeholder="Contoh: Dijemput Ibu" style="border-radius: 8px; font-size: 12.5px;">
-                  </div>
-                  <button type="submit" id="btnKonfirmasiPenjemputan" class="btn btn-success btn-block py-2 font-weight-bold" style="border-radius: 8px; font-size: 13.5px;">
-                    Konfirmasi &amp; Simpan Penjemputan
-                  </button>
-                </form>
-              </div>
-            </div>
-
-            <!-- State 2B: Ortu Tidak Cocok -->
-            <div id="stateOrtuMismatch" style="display: none; margin-top: 14px;">
-              <div style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 10px; padding: 16px;">
-                <div class="badge-pill badge-red mb-2" style="font-size: 12px;">Peringatan: Penjemput Tidak Cocok!</div>
-                <p id="mismatchMessage" style="font-size: 12.5px; color: #991b1b; margin-bottom: 12px; line-height: 1.4;">
-                  Kode QR penjemput tidak cocok dengan data orang tua / wali siswa ini.
-                </p>
-                <div class="row" style="gap: 8px 0;">
-                  <div class="col-sm-6">
-                    <button type="button" id="btnRetryOrtu" class="btn btn-sm btn-outline-danger btn-block font-weight-bold py-2" style="border-radius: 6px; font-size: 12px;">
-                      Scan Ulang Penjemput
-                    </button>
-                  </div>
-                  <div class="col-sm-6">
-                    <button type="button" id="btnCancelToStart" class="btn btn-sm btn-outline-secondary btn-block font-weight-bold py-2" style="border-radius: 6px; font-size: 12px;">
-                      Batal Dari Awal
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
 
           <!-- Daftar Siswa Hadir / Siap Absen Pulang -->
           <div class="admin-card mb-4">
@@ -363,9 +271,7 @@
                   <div class="waiting-item" data-id-siswa="{{ $w->id_siswa }}" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
                     <div>
                       <div style="font-size: 13px; font-weight: 700; color: #1e293b;">{{ $w->siswa->nama ?? 'Siswa' }}</div>
-                      <div style="font-size: 11px; color: #64748b;">
-                        NIS: {{ $w->siswa->nis ?? '-' }} &bull; Ortu: {{ $w->orangTua->nama ?? '-' }} &bull; Hadir: {{ \Carbon\Carbon::parse($w->waktu)->format('H:i') }} WIB
-                      </div>
+                      <div style="font-size: 11px; color: #64748b;">NIS: {{ $w->siswa->nis ?? '-' }}</div>
                     </div>
                     <div style="flex-shrink: 0;">
                       <button type="button" class="btn btn-sm btn-success font-weight-bold btn-scan-ortu-waiting"
@@ -378,7 +284,7 @@
                         data-id-ortu="{{ $w->id_ortu_wali }}"
                         data-nama-ortu="{{ $w->orangTua->nama ?? '-' }}"
                         data-telp-ortu="{{ $w->orangTua->no_telp ?? '-' }}">
-                        <i class="fa-solid fa-qrcode mr-1"></i> Absen Pulang
+                        <i class="fa-solid fa-qrcode mr-1"></i> Scan Penjemputan
                       </button>
                     </div>
                   </div>
@@ -404,12 +310,18 @@
             <div id="riwayatListContainer" style="display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto;">
               @if(isset($riwayatHariIni) && $riwayatHariIni->count() > 0)
                 @foreach($riwayatHariIni as $r)
-                  <div class="riwayat-item" style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;">
-                    <div>
-                      <div style="font-size: 13px; font-weight: 700; color: #1e293b;">{{ $r->siswa->nama ?? 'Siswa' }}</div>
-                      <div style="font-size: 11px; color: #64748b;">Penjemput: {{ $r->orangTua->nama ?? '-' }} &bull; {{ $r->keterangan ?? '-' }}</div>
-                    </div>
-                    <div style="text-align: right;">
+                  @php
+                    $ketTrim = trim((string) ($r->keterangan ?? ''));
+                    $penjemputTampil = ($ketTrim !== '' && $ketTrim !== '-')
+                      ? $ketTrim
+                      : ($r->orangTua->nama ?? '-');
+                  @endphp
+                  <div class="riwayat-item" style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px;">
+                    <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">{{ $r->siswa->nama ?? 'Siswa' }}</div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                      <div style="font-size: 11.5px; color: #64748b;">
+                        Penjemput: <span style="color: #334155; font-weight: 600;">{{ $penjemputTampil }}</span>
+                      </div>
                       <span class="badge-pill badge-green" style="font-size: 10.5px;">{{ \Carbon\Carbon::parse($r->waktu)->format('H:i') }} WIB</span>
                     </div>
                   </div>
@@ -497,7 +409,7 @@
             Tutup
           </button>
           <button type="button" id="btnPopupScanOrtu" class="btn btn-success font-weight-bold" style="border-radius: 8px; font-size: 12.5px; padding: 7px 16px; background: #16a34a;">
-            <i class="fa-solid fa-qrcode mr-1"></i> Absen Pulang Sekarang
+            <i class="fa-solid fa-qrcode mr-1"></i> Scan Penjemputan
           </button>
         </div>
       </div>
@@ -531,6 +443,82 @@
             Tutup
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup Modal Konfirmasi Penjemputan (Terpadu) -->
+  <div class="modal fade" id="modalKonfirmasiPenjemputan" tabindex="-1" role="dialog" aria-labelledby="modalKonfirmasiPenjemputanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 12px 32px rgba(0,0,0,0.16); overflow: hidden;">
+        <form id="formPopupSimpanPenjemputan">
+          @csrf
+          <input type="hidden" id="popupInputJemputOrtuId" name="id_ortu_wali" value="">
+
+          <div class="modal-header" style="background: #16a34a; color: #ffffff; padding: 14px 20px; border: none;">
+            <h5 class="modal-title" id="modalKonfirmasiPenjemputanLabel" style="font-weight: 700; font-size: 15.5px; display: flex; align-items: center; gap: 8px; color: #ffffff;">
+              <i class="fa-solid fa-circle-check"></i> Scan QR Penjemput Berhasil!
+            </h5>
+            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.95; outline: none; background: none; border: none; font-size: 22px; cursor: pointer;">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body" style="padding: 22px 22px 16px;">
+            <div class="text-center mb-3">
+              <div style="width: 54px; height: 54px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 10px;">
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <div id="popupConfirmSiswaList"></div>
+            </div>
+
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: #166534; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px;">
+                Orang Tua / Wali
+              </div>
+              <div id="popupConfirmOrtuNama" style="font-size: 15px; font-weight: 800; color: #0f172a;">-</div>
+              <div id="popupConfirmOrtuTelp" style="font-size: 12px; color: #64748b;">No. Telepon: -</div>
+            </div>
+
+            <div id="popupConfirmAlreadyNote" style="display: none; margin-bottom: 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #92400e; font-weight: 600;"></div>
+
+            <div class="form-group mb-3">
+              <label style="font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
+                Dijemput Oleh:
+              </label>
+              <div class="row" style="gap: 8px 0;">
+                <div class="col-6 pr-1">
+                  <label style="display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; cursor: pointer; margin: 0; font-size: 12.5px; font-weight: 600; color: #1e293b;">
+                    <input type="radio" name="jenis_penjemput_popup" value="ortu" checked>
+                    <span>Orang Tua / Wali</span>
+                  </label>
+                </div>
+                <div class="col-6 pl-1">
+                  <label style="display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; cursor: pointer; margin: 0; font-size: 12.5px; font-weight: 600; color: #1e293b;">
+                    <input type="radio" name="jenis_penjemput_popup" value="diwakilkan">
+                    <span>Diwakilkan</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group mb-0" id="popupKetGroup" style="display: none;">
+              <label for="popupInputJemputKet" style="font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 5px;">
+                Keterangan Penjemput <span class="text-danger">*</span>
+              </label>
+              <input type="text" id="popupInputJemputKet" name="keterangan" class="form-control" value="-" placeholder="Contoh: Dijemput oleh Kakak / Bibi" style="border-radius: 8px; font-size: 13px;">
+            </div>
+          </div>
+
+          <div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #f1f5f9; padding: 12px 20px; display: flex; justify-content: space-between; gap: 8px;">
+            <button type="button" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal" style="border-radius: 8px; font-size: 13px; padding: 7px 16px;">
+              Batal
+            </button>
+            <button type="submit" id="btnPopupKonfirmasiPenjemputan" class="btn btn-success font-weight-bold" style="border-radius: 8px; font-size: 13px; padding: 7px 18px; background: #16a34a;">
+              Konfirmasi &amp; Simpan Penjemputan
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -613,6 +601,7 @@
 
   // Routes
   const routeScanAbsensi = "{{ route($routePrefix . '.absensi.scan') }}";
+  const routeCekOtomatis = "{{ route($routePrefix . '.scan-qr.cek-otomatis') }}";
   const routeCekSiswa    = "{{ route($routePrefix . '.scan-qr.cek-siswa') }}";
   const routeAbsenSiswa  = "{{ route($routePrefix . '.scan-qr.absen-siswa') }}";
   const routeCekOrtu     = "{{ route($routePrefix . '.scan-qr.cek-ortu') }}";
@@ -724,6 +713,7 @@
 
   function showQrResultPopup(type, title, heading, messageHtml) {
     const isSuccess = type === 'success';
+    const isWarning = type === 'warning';
     const header = document.getElementById('qrPopupHeader');
     const headerIcon = document.getElementById('qrPopupHeaderIcon');
     const titleEl = document.getElementById('qrPopupTitle');
@@ -733,22 +723,24 @@
     const msgEl = document.getElementById('qrPopupMessage');
     const closeBtn = document.getElementById('qrPopupCloseBtn');
 
-    header.style.background = isSuccess ? '#16a34a' : '#dc2626';
-    headerIcon.className = isSuccess ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark';
+    header.style.background = isSuccess ? '#16a34a' : (isWarning ? '#d97706' : '#dc2626');
+    headerIcon.className = isSuccess ? 'fa-solid fa-circle-check' : (isWarning ? 'fa-solid fa-circle-info' : 'fa-solid fa-circle-xmark');
     titleEl.textContent = title;
 
-    iconWrap.style.background = isSuccess ? '#dcfce7' : '#fee2e2';
-    iconWrap.style.color = isSuccess ? '#16a34a' : '#dc2626';
-    bodyIcon.className = isSuccess ? 'fa-solid fa-check' : 'fa-solid fa-xmark';
+    iconWrap.style.background = isSuccess ? '#dcfce7' : (isWarning ? '#fef3c7' : '#fee2e2');
+    iconWrap.style.color = isSuccess ? '#16a34a' : (isWarning ? '#d97706' : '#dc2626');
+    bodyIcon.className = isSuccess ? 'fa-solid fa-check' : (isWarning ? 'fa-solid fa-exclamation' : 'fa-solid fa-xmark');
 
     headingEl.textContent = heading;
-    msgEl.style.background = isSuccess ? '#f0fdf4' : '#fef2f2';
-    msgEl.style.borderColor = isSuccess ? '#bbf7d0' : '#fecaca';
-    msgEl.style.color = isSuccess ? '#166534' : '#991b1b';
+    msgEl.style.background = isSuccess ? '#f0fdf4' : (isWarning ? '#fffbeb' : '#fef2f2');
+    msgEl.style.borderColor = isSuccess ? '#bbf7d0' : (isWarning ? '#fde68a' : '#fecaca');
+    msgEl.style.color = isSuccess ? '#166534' : (isWarning ? '#92400e' : '#991b1b');
     msgEl.innerHTML = messageHtml;
 
-    closeBtn.className = isSuccess ? 'btn btn-success font-weight-bold px-4' : 'btn btn-danger font-weight-bold px-4';
-    closeBtn.style.background = isSuccess ? '#16a34a' : '#dc2626';
+    closeBtn.className = isSuccess
+      ? 'btn btn-success font-weight-bold px-4'
+      : (isWarning ? 'btn btn-warning font-weight-bold px-4 text-white' : 'btn btn-danger font-weight-bold px-4');
+    closeBtn.style.background = isSuccess ? '#16a34a' : (isWarning ? '#d97706' : '#dc2626');
 
     $('#modalHasilScanQr').modal('show');
   }
@@ -842,11 +834,6 @@
 
   const btnResetJemput = document.getElementById('btnResetJemput');
   const jemputAlertFeedback = document.getElementById('jemputAlertFeedback');
-  const stateJemputInitial = document.getElementById('stateJemputInitial');
-  const stateJemputSiswa = document.getElementById('stateJemputSiswa');
-  const promptScanOrtu = document.getElementById('promptScanOrtu');
-  const stateOrtuMatched = document.getElementById('stateOrtuMatched');
-  const stateOrtuMismatch = document.getElementById('stateOrtuMismatch');
 
   const waitingListContainer = document.getElementById('waitingListContainer');
   const emptyWaitingMessage = document.getElementById('emptyWaitingMessage');
@@ -860,20 +847,15 @@
   function setJemputStep1(keepAlert = false) {
     jemputStep = 1;
     activeSiswa = null;
-    jemputScannerTitle.textContent = 'Kamera Pemindai (Siswa)';
-    jemputScannerHint.textContent = 'Klik "Absen Pulang" pada daftar siswa atau pindai QR Siswa';
-    manualQrJemput.placeholder = 'Contoh: SISWA-TK-001 atau NIS...';
-    jemputManualHint.textContent = 'Ketik QR Code atau NIS siswa lalu tekan Periksa.';
+    jemputScannerTitle.textContent = 'Kamera Pemindai QR';
+    jemputScannerHint.textContent = 'Buka kamera untuk langsung pindai QR Penjemput, atau klik "Scan Penjemputan" pada siswa';
+    manualQrJemput.placeholder = 'Contoh: ORTU-TK-001 atau SISWA-TK-001...';
+    jemputManualHint.textContent = 'Ketik kode QR Penjemput / Siswa lalu tekan Periksa.';
 
-    stateJemputInitial.style.display = 'block';
-    stateJemputSiswa.style.display = 'none';
-    promptScanOrtu.style.display = 'none';
-    stateOrtuMatched.style.display = 'none';
-    stateOrtuMismatch.style.display = 'none';
     btnResetJemput.style.display = 'none';
     if (!keepAlert) jemputAlertFeedback.style.display = 'none';
 
-    jemputStatusBadge.textContent = isScanningJemput ? 'Memindai Siswa...' : 'Kamera Siap';
+    jemputStatusBadge.textContent = isScanningJemput ? 'Memindai QR...' : 'Kamera Siap';
     jemputStatusBadge.className = isScanningJemput ? 'badge-pill badge-green' : 'badge-pill badge-yellow';
   }
 
@@ -885,39 +867,99 @@
     manualQrJemput.placeholder = 'Ketik QR Code / ID Orang Tua...';
     jemputManualHint.textContent = 'Ketik kode QR penjemput lalu tekan Periksa.';
 
-    stateJemputInitial.style.display = 'none';
-    stateJemputSiswa.style.display = 'block';
-    promptScanOrtu.style.display = 'block';
-    stateOrtuMatched.style.display = 'none';
-    stateOrtuMismatch.style.display = 'none';
     btnResetJemput.style.display = 'inline-block';
-
-    document.getElementById('viewJemputSiswaNama').textContent = siswa.nama;
-    document.getElementById('viewJemputSiswaNis').textContent = siswa.nis || '-';
-    document.getElementById('viewJemputSiswaOrtu').textContent = siswa.nama_ortu || '-';
-    document.getElementById('viewJemputSiswaOrtuTelp').textContent = siswa.no_telp_ortu ? '(' + siswa.no_telp_ortu + ')' : '';
 
     jemputStatusBadge.textContent = isScanningJemput ? 'Memindai Ortu...' : 'Siap Scan Ortu';
     jemputStatusBadge.className = isScanningJemput ? 'badge-pill badge-green' : 'badge-pill badge-yellow';
   }
 
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text == null ? '' : String(text);
+    return div.innerHTML;
+  }
+
+  function syncPopupPenjemputMode(mode) {
+    const ketGroup = document.getElementById('popupKetGroup');
+    const ketInput = document.getElementById('popupInputJemputKet');
+    if (mode === 'diwakilkan') {
+      ketGroup.style.display = 'block';
+      ketInput.required = true;
+      if (ketInput.value.trim() === '-') ketInput.value = '';
+      setTimeout(() => ketInput.focus(), 50);
+    } else {
+      ketGroup.style.display = 'none';
+      ketInput.required = false;
+      ketInput.value = '-';
+    }
+  }
+
+  document.querySelectorAll('input[name="jenis_penjemput_popup"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+      syncPopupPenjemputMode(this.value);
+    });
+  });
+
+  function openKonfirmasiPenjemputanModal(penjemput, siswaList, sudahDijemputList = []) {
+    document.getElementById('popupInputJemputOrtuId').value = penjemput.id_ortu_wali;
+    document.getElementById('popupConfirmOrtuNama').textContent = penjemput.nama || '-';
+    document.getElementById('popupConfirmOrtuTelp').textContent = 'No. Telepon: ' + (penjemput.no_telp || '-');
+
+    const ortuRadio = document.querySelector('input[name="jenis_penjemput_popup"][value="ortu"]');
+    if (ortuRadio) ortuRadio.checked = true;
+    syncPopupPenjemputMode('ortu');
+
+    const listContainer = document.getElementById('popupConfirmSiswaList');
+    if (siswaList.length === 1) {
+      const s = siswaList[0];
+      listContainer.innerHTML = `
+        <input type="hidden" name="id_siswa_list[]" value="${s.id_siswa}">
+        <h4 style="font-weight: 800; color: #0f172a; margin-bottom: 2px; font-size: 18px;">${escapeHtml(s.nama)}</h4>
+        <div style="font-size: 12.5px; color: #64748b;">NIS: ${escapeHtml(s.nis || '-')}</div>
+      `;
+    } else {
+      listContainer.innerHTML = '<div style="font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 8px;">Pilih siswa yang dijemput:</div>' +
+        siswaList.map((s, idx) => `
+          <label style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; margin-bottom: ${idx < siswaList.length - 1 ? '6px' : '0'}; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; text-align: left;">
+            <input type="checkbox" name="id_siswa_list[]" value="${s.id_siswa}" checked>
+            <div>
+              <div style="font-size: 14px; font-weight: 700; color: #0f172a;">${escapeHtml(s.nama)}</div>
+              <div style="font-size: 11.5px; color: #64748b;">NIS: ${escapeHtml(s.nis || '-')}</div>
+            </div>
+          </label>
+        `).join('');
+    }
+
+    const alreadyNote = document.getElementById('popupConfirmAlreadyNote');
+    if (sudahDijemputList && sudahDijemputList.length > 0) {
+      const names = sudahDijemputList.map(item => `${escapeHtml(item.nama)} (${escapeHtml(item.waktu)})`).join(', ');
+      alreadyNote.style.display = 'block';
+      alreadyNote.innerHTML = 'Info: Siswa lain atas penjemput ini sudah dijemput hari ini: ' + names;
+    } else {
+      alreadyNote.style.display = 'none';
+      alreadyNote.innerHTML = '';
+    }
+
+    $('#modalKonfirmasiPenjemputan').modal('show');
+  }
+
   function handleJemputCode(code) {
-    if (jemputCooldown) return;
+    if (jemputCooldown || $('.modal.show').length > 0) return;
     jemputCooldown = true;
     setTimeout(() => { jemputCooldown = false; }, 1800);
 
     if (jemputStep === 1) {
-      processJemputStep1Siswa(code);
+      processJemputOtomatis(code);
     } else if (jemputStep === 2) {
       processJemputStep2Ortu(code);
     }
   }
 
-  function processJemputStep1Siswa(kode) {
+  function processJemputOtomatis(kode) {
     jemputAlertFeedback.style.display = 'none';
-    jemputStatusBadge.textContent = 'Memeriksa Siswa...';
+    jemputStatusBadge.textContent = 'Memeriksa QR...';
 
-    fetch(routeCekSiswa, {
+    fetch(routeCekOtomatis, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -928,7 +970,37 @@
     })
     .then(res => res.json())
     .then(data => {
-      if (data.success && data.siswa) {
+      if (!data.success) {
+        setAlertBox(jemputAlertFeedback, data.message || 'Kode QR tidak ditemukan.', 'error');
+        showQrResultPopup('error', 'Scan QR Gagal', 'Kode QR Tidak Ditemukan', data.message || 'Kode QR tidak ditemukan di sistem.');
+        jemputStatusBadge.textContent = 'Tidak Ditemukan';
+        jemputStatusBadge.className = 'badge-pill badge-red';
+        return;
+      }
+
+      if (data.type === 'ortu') {
+        if (data.already_picked_up) {
+          jemputStatusBadge.textContent = 'Sudah Dijemput';
+          jemputStatusBadge.className = 'badge-pill badge-yellow';
+          const namaSiswaList = (data.sudah_dijemput_list || []).map(i => i.nama).join(', ');
+          showQrResultPopup('warning', 'Siswa Sudah Dijemput', namaSiswaList || (data.penjemput ? data.penjemput.nama : 'Sudah Dijemput'), data.message);
+          return;
+        }
+
+        jemputStatusBadge.textContent = 'Penjemput Terdeteksi';
+        jemputStatusBadge.className = 'badge-pill badge-green';
+        openKonfirmasiPenjemputanModal(data.penjemput, data.siswa_list || [], data.sudah_dijemput_list || []);
+        return;
+      }
+
+      if (data.type === 'siswa' && data.siswa) {
+        if (data.already_picked_up) {
+          jemputStatusBadge.textContent = 'Sudah Dijemput';
+          jemputStatusBadge.className = 'badge-pill badge-yellow';
+          showQrResultPopup('warning', 'Siswa Sudah Dijemput', data.siswa.nama, data.message);
+          return;
+        }
+
         lastScannedSiswa = data.siswa;
 
         fetch(routeAbsenSiswa, {
@@ -951,22 +1023,10 @@
         document.getElementById('popupSiswaNama').textContent = data.siswa.nama;
         document.getElementById('popupSiswaNis').textContent = data.siswa.nis || '-';
         document.getElementById('popupSiswaOrtu').textContent = data.siswa.nama_ortu || '-';
-
-        const noteEl = document.getElementById('popupAlreadyNote');
-        if (data.sudah_dijemput) {
-          noteEl.style.display = 'block';
-          noteEl.innerHTML = 'Catatan: Siswa ini sudah selesai dijemput sebelumnya pada pukul ' + data.sudah_dijemput.waktu + '.';
-        } else {
-          noteEl.style.display = 'none';
-        }
+        document.getElementById('popupAlreadyNote').style.display = 'none';
 
         $('#modalScanSiswaBerhasil').modal('show');
         setJemputStep1(false);
-      } else {
-        setAlertBox(jemputAlertFeedback, data.message || 'Data siswa tidak ditemukan.', 'error');
-        showQrResultPopup('error', 'Scan QR Siswa Gagal', 'Kode QR Tidak Ditemukan', data.message || 'Data siswa tidak ditemukan di sistem.');
-        jemputStatusBadge.textContent = 'Tidak Ditemukan';
-        jemputStatusBadge.className = 'badge-pill badge-red';
       }
     })
     .catch(() => {
@@ -980,6 +1040,7 @@
     $('#modalScanSiswaBerhasil').modal('hide');
     setJemputStep2(lastScannedSiswa);
     setAlertBox(jemputAlertFeedback, 'Siap memindai QR Orang Tua untuk menjemput <strong>' + lastScannedSiswa.nama + '</strong>.', 'success');
+    if (!isScanningJemput) startJemputCamera();
   });
 
   $(document).on('click', '.btn-scan-ortu-waiting', function () {
@@ -997,6 +1058,7 @@
     setJemputStep2(siswaObj);
     setAlertBox(jemputAlertFeedback, 'Siap memindai QR Orang Tua untuk menjemput <strong>' + siswaObj.nama + '</strong>.', 'success');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!isScanningJemput) startJemputCamera();
   });
 
   function processJemputStep2Ortu(kodeOrtu) {
@@ -1015,37 +1077,34 @@
     })
     .then(res => res.json())
     .then(data => {
-      promptScanOrtu.style.display = 'none';
+      if (data.already_picked_up) {
+        jemputStatusBadge.textContent = 'Sudah Dijemput';
+        jemputStatusBadge.className = 'badge-pill badge-yellow';
+        showQrResultPopup('warning', 'Siswa Sudah Dijemput', data.siswa ? data.siswa.nama : activeSiswa.nama, data.message);
+        setJemputStep1(false);
+        return;
+      }
 
       if (data.success && data.matched) {
-        stateOrtuMatched.style.display = 'block';
-        stateOrtuMismatch.style.display = 'none';
-        document.getElementById('viewOrtuNama').textContent = data.penjemput.nama;
-        document.getElementById('viewOrtuTelp').textContent = data.penjemput.no_telp || '-';
-        document.getElementById('inputJemputSiswaId').value = activeSiswa.id_siswa;
-        document.getElementById('inputJemputOrtuId').value = data.penjemput.id_ortu_wali;
-        document.getElementById('inputJemputKet').value = '-';
-
         jemputStatusBadge.textContent = 'Penjemput Cocok!';
         jemputStatusBadge.className = 'badge-pill badge-green';
-        showQrResultPopup(
-          'success',
-          'Scan QR Penjemput Berhasil!',
-          data.penjemput.nama,
-          'QR Code penjemput <strong>cocok</strong> sebagai orang tua/wali sah dari <strong>' + activeSiswa.nama + '</strong>. Silakan klik tombol Konfirmasi Penjemputan.'
+        openKonfirmasiPenjemputanModal(
+          data.penjemput,
+          [{
+            id_siswa: activeSiswa.id_siswa,
+            nama: activeSiswa.nama,
+            nis: activeSiswa.nis || '-'
+          }],
+          []
         );
       } else {
-        stateOrtuMatched.style.display = 'none';
-        stateOrtuMismatch.style.display = 'block';
-
-        const mismatchEl = document.getElementById('mismatchMessage');
         let mismatchHtml = '';
         if (data.penjemput) {
           mismatchHtml = 'QR Code terdeteksi atas nama <strong>' + data.penjemput.nama + '</strong>, namun orang tua terdaftar dari <strong>' + (data.siswa ? data.siswa.nama : 'siswa') + '</strong> adalah <strong>' + (data.siswa ? data.siswa.nama_ortu_sah : '-') + '</strong>.';
         } else {
           mismatchHtml = data.message || 'QR Code penjemput tidak terdaftar atau tidak cocok.';
         }
-        mismatchEl.innerHTML = mismatchHtml;
+        setAlertBox(jemputAlertFeedback, mismatchHtml, 'error');
         jemputStatusBadge.textContent = 'Penjemput Tidak Cocok';
         jemputStatusBadge.className = 'badge-pill badge-red';
         showQrResultPopup('error', 'Verifikasi QR Penjemput Gagal', 'Penjemput Tidak Cocok!', mismatchHtml);
@@ -1057,28 +1116,39 @@
     });
   }
 
-  document.getElementById('formSimpanPenjemputan').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const btn = document.getElementById('btnKonfirmasiPenjemputan');
+  function submitPenjemputanForm(formEl, btn, defaultBtnText) {
+    const formData = new FormData(formEl);
+    const hasStudents = formData.getAll('id_siswa_list[]').length > 0 || Boolean(formData.get('id_siswa'));
+    if (!hasStudents) {
+      alert('Pilih minimal satu siswa yang dijemput.');
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
 
     fetch(routeSimpan, {
       method: 'POST',
       headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
-      body: new FormData(this)
+      body: formData
     })
     .then(res => res.json())
     .then(data => {
       btn.disabled = false;
-      btn.textContent = 'Konfirmasi & Simpan Penjemputan';
+      btn.textContent = defaultBtnText;
 
-      if (data.success && data.data) {
+      if (data.success && (data.items || data.data)) {
+        const items = data.items || [data.data];
+        $('#modalKonfirmasiPenjemputan').modal('hide');
         setAlertBox(jemputAlertFeedback, '<i class="fa-solid fa-circle-check mr-1"></i> ' + data.message, 'success');
-        removeWaitingItemFromDom(data.data.id_siswa);
-        addRiwayatItemToDom(data.data);
-        showQrResultPopup('success', 'Penjemputan Berhasil Dicatat!', data.data.nama_siswa || 'Siswa', data.message);
-        setTimeout(() => setJemputStep1(), 1200);
+        items.forEach(item => {
+          removeWaitingItemFromDom(item.id_siswa);
+          addRiwayatItemToDom(item);
+        });
+        if (typeof window.showToast === 'function') {
+          window.showToast(data.message, 'success');
+        }
+        setTimeout(() => setJemputStep1(true), 300);
       } else {
         setAlertBox(jemputAlertFeedback, data.message || 'Gagal menyimpan penjemputan.', 'error');
         showQrResultPopup('error', 'Gagal Menyimpan Penjemputan', 'Proses Gagal', data.message || 'Gagal menyimpan penjemputan.');
@@ -1086,9 +1156,18 @@
     })
     .catch(() => {
       btn.disabled = false;
-      btn.textContent = 'Konfirmasi & Simpan Penjemputan';
+      btn.textContent = defaultBtnText;
       setAlertBox(jemputAlertFeedback, 'Terjadi kesalahan koneksi saat menyimpan.', 'error');
     });
+  }
+
+  document.getElementById('formPopupSimpanPenjemputan').addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitPenjemputanForm(
+      this,
+      document.getElementById('btnPopupKonfirmasiPenjemputan'),
+      'Konfirmasi & Simpan Penjemputan'
+    );
   });
 
   function addWaitingItemToDom(item) {
@@ -1102,9 +1181,7 @@
     div.innerHTML = `
       <div>
         <div style="font-size: 13px; font-weight: 700; color: #1e293b;">${item.nama}</div>
-        <div style="font-size: 11px; color: #64748b;">
-          NIS: ${item.nis || '-'} &bull; Ortu: ${item.nama_ortu || '-'} &bull; Hadir: ${item.waktu}
-        </div>
+        <div style="font-size: 11px; color: #64748b;">NIS: ${item.nis || '-'}</div>
       </div>
       <div style="flex-shrink: 0;">
         <button type="button" class="btn btn-sm btn-success font-weight-bold btn-scan-ortu-waiting"
@@ -1117,7 +1194,7 @@
           data-id-ortu="${item.id_ortu_wali}"
           data-nama-ortu="${item.nama_ortu || '-'}"
           data-telp-ortu="${item.no_telp_ortu || '-'}">
-          <i class="fa-solid fa-qrcode mr-1"></i> Absen Pulang
+          <i class="fa-solid fa-qrcode mr-1"></i> Scan Penjemputan
         </button>
       </div>
     `;
@@ -1141,16 +1218,18 @@
 
   function addRiwayatItemToDom(item) {
     if (emptyRiwayatMessage) emptyRiwayatMessage.style.display = 'none';
+    const ketTrim = (item.keterangan || '').trim();
+    const penjemputTampil = (ketTrim !== '' && ketTrim !== '-') ? ketTrim : (item.nama_ortu || '-');
     const div = document.createElement('div');
     div.className = 'riwayat-item';
-    div.style.cssText = 'background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;';
+    div.style.cssText = 'background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px;';
     div.innerHTML = `
-      <div>
-        <div style="font-size: 13px; font-weight: 700; color: #1e293b;">${item.nama_siswa}</div>
-        <div style="font-size: 11px; color: #64748b;">Penjemput: ${item.nama_ortu} &bull; ${item.keterangan || '-'}</div>
-      </div>
-      <div style="text-align: right;">
-        <span class="badge-pill badge-green" style="font-size: 10.5px;">${item.waktu}</span>
+      <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">${escapeHtml(item.nama_siswa)}</div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <div style="font-size: 11.5px; color: #64748b;">
+          Penjemput: <span style="color: #334155; font-weight: 600;">${escapeHtml(penjemputTampil)}</span>
+        </div>
+        <span class="badge-pill badge-green" style="font-size: 10.5px;">${escapeHtml(item.waktu)}</span>
       </div>
     `;
     riwayatListContainer.prepend(div);
@@ -1158,15 +1237,7 @@
     todayCountBadge.textContent = (curr + 1) + ' Tercatat';
   }
 
-  document.getElementById('btnRetryOrtu').addEventListener('click', function () {
-    stateOrtuMismatch.style.display = 'none';
-    promptScanOrtu.style.display = 'block';
-    jemputStatusBadge.textContent = isScanningJemput ? 'Memindai Ortu...' : 'Kamera Siap';
-    jemputStatusBadge.className = isScanningJemput ? 'badge-pill badge-green' : 'badge-pill badge-yellow';
-  });
-
   btnResetJemput.addEventListener('click', () => setJemputStep1(false));
-  document.getElementById('btnCancelToStart').addEventListener('click', () => setJemputStep1(false));
 
   btnSubmitManualJemput.addEventListener('click', function () {
     const val = manualQrJemput.value.trim();

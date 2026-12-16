@@ -7,6 +7,7 @@ use App\Models\KalenderAkademik;
 use App\Models\Kurikulum;
 use App\Models\Sekolah;
 use App\Models\StrukturSekolah;
+use Illuminate\Http\Request;
 
 class PublicController extends Controller
 {
@@ -86,9 +87,43 @@ class PublicController extends Controller
         return view('public.contact', compact('sekolah'));
     }
 
-    public function sendContact()
+    public function sendContact(Request $request)
     {
-        return redirect()->route('contact')->with('success', 'Pesan berhasil dikirim!');
+        $validated = $request->validate([
+            'name'    => 'required|string|max:120',
+            'phone'   => 'required|string|max:30',
+            'subject' => 'required|string|max:150',
+            'message' => 'required|string|max:2000',
+        ], [
+            'name.required'    => 'Nama lengkap wajib diisi.',
+            'phone.required'   => 'Nomor telepon wajib diisi.',
+            'subject.required' => 'Topik / subjek pesan wajib diisi.',
+            'message.required' => 'Isi pesan wajib ditulis.',
+        ]);
+
+        $sekolah = Sekolah::first();
+        $rawWa = trim((string) ($sekolah?->no_wa ?? ''));
+
+        $waNumber = preg_replace('/[^0-9]/', '', $rawWa);
+        if (str_starts_with($waNumber, '0')) {
+            $waNumber = '62'.substr($waNumber, 1);
+        }
+
+        if ($waNumber === '') {
+            return back()->withInput()->with('error', 'Nomor telepon (WhatsApp) tujuan sekolah belum diatur oleh admin di menu Profil Sekolah.');
+        }
+
+        $lines = [
+            'Halo TK Harapan Bunda,',
+            'Nama: '.trim($validated['name']),
+            'No. Telepon: '.trim($validated['phone']),
+            'Topik: '.trim($validated['subject']),
+            'Pesan: '.trim($validated['message']),
+        ];
+
+        $waUrl = 'https://wa.me/'.$waNumber.'?text='.rawurlencode(implode("\n", $lines));
+
+        return redirect()->away($waUrl);
     }
 
     public function kalender()

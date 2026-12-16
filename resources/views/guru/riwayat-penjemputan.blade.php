@@ -24,7 +24,7 @@
 
   <!-- Kartu Terpadu: Filter + Ringkasan + Export + Tabel Riwayat Penjemputan -->
   <div class="admin-card">
-    <form action="{{ route($routePrefix . '.riwayat-penjemputan') }}" method="GET" class="row align-items-end pb-3 mb-3" style="gap: 10px 0; border-bottom: 1px solid #f1f5f9;">
+    <form id="formFilterPenjemputan" action="{{ route($routePrefix . '.riwayat-penjemputan') }}" method="GET" class="row align-items-end pb-3 mb-3" style="gap: 10px 0; border-bottom: 1px solid #f1f5f9;">
       <div class="col-md-3 col-sm-6">
         <label style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">Semester</label>
         <select id="selectSemesterPenjemputan" name="semester" class="form-control" style="border-radius: 8px; font-size: 13px;">
@@ -57,7 +57,7 @@
     <!-- Baris Total & Export -->
     <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
       <div class="d-inline-flex flex-wrap align-items-center" style="gap: 10px; font-size: 12.5px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 12px;">
-        <span>Total Penjemputan: <strong style="color: #1e293b;">{{ $penjemputanList->count() }}</strong></span>
+        <span>Total Penjemputan: <strong id="badgeTotalPenjemputan" style="color: #1e293b;">{{ $penjemputanList->count() }}</strong></span>
       </div>
 
       <div class="dropdown">
@@ -127,19 +127,29 @@
 @section('scripts')
 <script>
   $(document).ready(function() {
-    $('#selectSemesterPenjemputan').on('change', function() {
-      const opt = $(this).find('option:selected');
-      const mulai = opt.data('mulai');
-      const selesai = opt.data('selesai');
-      if (mulai && selesai) {
-        $('#inputMulaiPenjemputan').val(mulai);
-        $('#inputSelesaiPenjemputan').val(selesai);
-      }
-    });
+    const serverMulai = '{{ $tanggalMulai }}';
+    const serverSelesai = '{{ $tanggalSelesai }}';
 
-    $('#inputMulaiPenjemputan, #inputSelesaiPenjemputan').on('change', function() {
-      $('#selectSemesterPenjemputan').val('');
-    });
+    function matchesPenjemputanFilter(tr) {
+      if (!tr || !tr.dataset) return true;
+      const tgl = tr.dataset.tanggal || '';
+      const mulai = $('#inputMulaiPenjemputan').val() || '';
+      const selesai = $('#inputSelesaiPenjemputan').val() || '';
+
+      if (mulai && tgl && tgl < mulai) return false;
+      if (selesai && tgl && tgl > selesai) return false;
+      return true;
+    }
+
+    if ($.fn.dataTable && $.fn.dataTable.ext && Array.isArray($.fn.dataTable.ext.search)) {
+      $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+        if (!settings || !settings.nTable || settings.nTable.id !== 'tableRiwayatPenjemputan') {
+          return true;
+        }
+        const tr = settings.aoData && settings.aoData[dataIndex] ? settings.aoData[dataIndex].nTr : null;
+        return matchesPenjemputanFilter(tr);
+      });
+    }
 
     const dtPenjemputan = $('#tableRiwayatPenjemputan').DataTable({
       language: {
@@ -161,14 +171,75 @@
       order: [[0, 'asc']]
     });
 
+    function refreshPenjemputanCount() {
+      const visibleCount = dtPenjemputan.rows({ search: 'applied' }).nodes().toArray().length;
+      $('#badgeTotalPenjemputan').text(visibleCount);
+    }
+
+    $('#selectSemesterPenjemputan').on('change', function() {
+      const opt = $(this).find('option:selected');
+      const mulai = opt.data('mulai');
+      const selesai = opt.data('selesai');
+      if (mulai && selesai) {
+        $('#inputMulaiPenjemputan').val(mulai);
+        $('#inputSelesaiPenjemputan').val(selesai);
+        $('#formFilterPenjemputan').submit();
+      }
+    });
+
+    $('#inputMulaiPenjemputan, #inputSelesaiPenjemputan').on('change', function() {
+      $('#selectSemesterPenjemputan').val('');
+      const mulai = $('#inputMulaiPenjemputan').val() || '';
+      const selesai = $('#inputSelesaiPenjemputan').val() || '';
+      if (mulai && selesai && mulai <= selesai) {
+        if (mulai < serverMulai || selesai > serverSelesai) {
+          $('#formFilterPenjemputan').submit();
+          return;
+        }
+      }
+      dtPenjemputan.draw();
+      refreshPenjemputanCount();
+    });
+
     if (typeof window.attachDtExport === 'function') {
       window.attachDtExport(dtPenjemputan, {
         title: 'Daftar Penjemputan Pulang TK Harapan Bunda ({{ $tanggalMulai }} s.d. {{ $tanggalSelesai }})',
         filename: 'Daftar_Penjemputan_TK_Harapan_Bunda_{{ $tanggalMulai }}_{{ $tanggalSelesai }}',
+        getTitle: function() {
+          const m = $('#inputMulaiPenjemputan').val() || serverMulai;
+          const s = $('#inputSelesaiPenjemputan').val() || serverSelesai;
+          return 'Daftar Penjemputan Pulang TK Harapan Bunda (' + m + ' s.d. ' + s + ')';
+        },
+        getFilename: function() {
+          const m = $('#inputMulaiPenjemputan').val() || serverMulai;
+          const s = $('#inputSelesaiPenjemputan').val() || serverSelesai;
+          return 'Daftar_Penjemputan_TK_Harapan_Bunda_' + m + '_' + s;
+        },
         columns: [0, 1, 2, 3, 4, 5, 6],
         orientation: 'landscape',
+        customExcel: function (dt, opts) {
+          if (typeof window.exportExcelSheetsByDate === 'function') {
+            window.exportExcelSheetsByDate({
+              rowNodes: dt.rows({ search: 'applied' }).nodes().toArray(),
+              filterFn: matchesPenjemputanFilter,
+              sheetTitle: 'Daftar Penjemputan Pulang TK Harapan Bunda',
+              headers: ['No', 'Jam Pulang', 'Nama Siswa', 'Orang Tua / Penjemput', 'Keterangan', 'Petugas'],
+              mapRow: function (tr, idx) {
+                return [
+                  idx + 1,
+                  tr.dataset.jam || '-',
+                  tr.dataset.nama || '-',
+                  tr.dataset.ortu || '-',
+                  tr.dataset.keterangan || '-',
+                  tr.dataset.petugas || '-'
+                ];
+              },
+              filename: opts.filename
+            });
+          }
+        },
         customPdf: function (dt, opts) {
-          const rowNodes = dt.rows({ search: 'applied' }).nodes().toArray();
+          const rowNodes = dt.rows({ search: 'applied' }).nodes().toArray().filter(matchesPenjemputanFilter);
           if (rowNodes.length === 0) {
             if (typeof window.showToast === 'function') {
               window.showToast('Tidak ada data untuk diekspor.', 'info');

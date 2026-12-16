@@ -21,6 +21,7 @@ class Sekolah extends Model
         'misi',
         'link_maps',
         'kontak',
+        'no_wa',
     ];
 
     public function galeri(): HasMany

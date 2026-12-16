@@ -33,7 +33,8 @@ Route::get('/about', [PublicController::class, 'about'])->name('about');
 Route::get('/kurikulum', [PublicController::class, 'kurikulum'])->name('kurikulum');
 Route::get('/teacher', [PublicController::class, 'teacher'])->name('teacher');
 Route::get('/vehicle', [PublicController::class, 'vehicle'])->name('vehicle');
-Route::redirect('/contact', '/')->name('contact');
+Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'sendContact'])->name('contact.send');
 Route::get('/kalender', [PublicController::class, 'kalender'])->name('kalender');
 Route::get('/galeri', [PublicController::class, 'galeri'])->name('galeri');
 
@@ -88,6 +89,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // Scan QR Penjemputan (Admin)
     Route::get('/scan-qr', [PenjemputanController::class, 'scanQr'])->name('scan-qr');
+    Route::post('/scan-qr/cek-otomatis', [PenjemputanController::class, 'cekOtomatis'])->name('scan-qr.cek-otomatis');
     Route::post('/scan-qr/cek-siswa', [PenjemputanController::class, 'cekSiswa'])->name('scan-qr.cek-siswa');
     Route::post('/scan-qr/absen-siswa', [PenjemputanController::class, 'absenPulangSiswa'])->name('scan-qr.absen-siswa');
     Route::post('/scan-qr/cek-ortu', [PenjemputanController::class, 'cekOrtu'])->name('scan-qr.cek-ortu');
@@ -106,6 +108,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 Route::prefix('guru')->name('guru.')->middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/scan-qr', [PenjemputanController::class, 'scanQr'])->name('scan-qr');
+    Route::post('/scan-qr/cek-otomatis', [PenjemputanController::class, 'cekOtomatis'])->name('scan-qr.cek-otomatis');
     Route::post('/scan-qr/cek-siswa', [PenjemputanController::class, 'cekSiswa'])->name('scan-qr.cek-siswa');
     Route::post('/scan-qr/absen-siswa', [PenjemputanController::class, 'absenPulangSiswa'])->name('scan-qr.absen-siswa');
     Route::post('/scan-qr/cek-ortu', [PenjemputanController::class, 'cekOrtu'])->name('scan-qr.cek-ortu');

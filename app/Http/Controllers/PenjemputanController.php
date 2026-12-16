@@ -21,6 +21,151 @@ class PenjemputanController extends Controller
     }
 
     /**
+     * Cek QR Otomatis (Tanpa harus memilih siswa terlebih dahulu):
+     * Mengenali QR Penjemput (Orang Tua) maupun QR Siswa & mengecek status jemput hari ini.
+     */
+    public function cekOtomatis(Request $request)
+    {
+        $kode = trim((string) $request->input('kode'));
+        if ($kode === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode QR tidak boleh kosong.',
+            ], 400);
+        }
+
+        // 1. Prioritaskan pencocokan kode QR spesifik (qr_code_penjemput / qr_code_siswa / nis)
+        $ortu = OrangTuaWali::where('qr_code_penjemput', $kode)->first();
+        $siswa = null;
+
+        if (!$ortu) {
+            $siswa = Siswa::with('orangTua')
+                ->where('qr_code_siswa', $kode)
+                ->orWhere('nis', $kode)
+                ->first();
+        }
+
+        // 2. Fallback pencarian berdasarkan primary key ID jika belum ditemukan
+        if (!$ortu && !$siswa) {
+            $ortu = OrangTuaWali::where('id_ortu_wali', $kode)->first();
+            if (!$ortu) {
+                $siswa = Siswa::with('orangTua')->where('id_siswa', $kode)->first();
+            }
+        }
+
+        if ($ortu) {
+            $anakList = $ortu->siswa()->where('status', 'Aktif')->orderBy('nama', 'asc')->get();
+            if ($anakList->isEmpty()) {
+                $anakList = $ortu->siswa()->orderBy('nama', 'asc')->get();
+            }
+
+            if ($anakList->isEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'type' => 'ortu',
+                    'message' => 'QR Code atas nama "' . $ortu->nama . '" belum terhubung dengan data siswa di sistem.',
+                ], 404);
+            }
+
+            $belumDijemput = [];
+            $sudahDijemput = [];
+
+            foreach ($anakList as $anak) {
+                $selesai = Penjemputan::where('id_siswa', $anak->id_siswa)
+                    ->whereDate('waktu', today())
+                    ->where('status', 'selesai')
+                    ->latest('waktu')
+                    ->first();
+
+                if ($selesai) {
+                    $sudahDijemput[] = [
+                        'id_siswa' => $anak->id_siswa,
+                        'nama' => $anak->nama,
+                        'nis' => $anak->nis ?? '-',
+                        'waktu' => $selesai->waktu->format('H:i') . ' WIB',
+                    ];
+                } else {
+                    $belumDijemput[] = [
+                        'id_siswa' => $anak->id_siswa,
+                        'nama' => $anak->nama,
+                        'nis' => $anak->nis ?? '-',
+                    ];
+                }
+            }
+
+            if (count($belumDijemput) === 0) {
+                $ringkasan = collect($sudahDijemput)
+                    ->map(fn ($item) => '<strong>' . e($item['nama']) . '</strong> (' . $item['waktu'] . ')')
+                    ->implode(', ');
+
+                return response()->json([
+                    'success' => true,
+                    'type' => 'ortu',
+                    'already_picked_up' => true,
+                    'penjemput' => [
+                        'id_ortu_wali' => $ortu->id_ortu_wali,
+                        'nama' => $ortu->nama,
+                        'no_telp' => $ortu->no_telp ?? '-',
+                    ],
+                    'sudah_dijemput_list' => $sudahDijemput,
+                    'message' => 'Siswa ' . $ringkasan . ' sudah selesai dijemput hari ini.',
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'type' => 'ortu',
+                'already_picked_up' => false,
+                'penjemput' => [
+                    'id_ortu_wali' => $ortu->id_ortu_wali,
+                    'nama' => $ortu->nama,
+                    'no_telp' => $ortu->no_telp ?? '-',
+                ],
+                'siswa_list' => $belumDijemput,
+                'sudah_dijemput_list' => $sudahDijemput,
+                'message' => 'QR Code penjemput atas nama ' . $ortu->nama . ' terverifikasi.',
+            ]);
+        }
+
+        if ($siswa) {
+            $sudahDijemput = Penjemputan::where('id_siswa', $siswa->id_siswa)
+                ->whereDate('waktu', today())
+                ->where('status', 'selesai')
+                ->latest('waktu')
+                ->first();
+
+            return response()->json([
+                'success' => true,
+                'type' => 'siswa',
+                'already_picked_up' => (bool) $sudahDijemput,
+                'siswa' => [
+                    'id_siswa' => $siswa->id_siswa,
+                    'nama' => $siswa->nama,
+                    'nis' => $siswa->nis ?? '-',
+                    'jenis_kelamin' => $siswa->jenis_kelamin ?? '-',
+                    'tahun_ajaran' => $siswa->tahun_ajaran ?? '-',
+                    'status' => $siswa->status ?? 'Aktif',
+                    'id_ortu_wali' => $siswa->id_ortu_wali,
+                    'nama_ortu' => $siswa->orangTua ? $siswa->orangTua->nama : 'Belum dihubungkan',
+                    'no_telp_ortu' => $siswa->orangTua ? $siswa->orangTua->no_telp : '-',
+                ],
+                'sudah_dijemput' => $sudahDijemput ? [
+                    'waktu' => $sudahDijemput->waktu->format('H:i') . ' WIB',
+                    'keterangan' => $sudahDijemput->keterangan,
+                ] : null,
+                'message' => $sudahDijemput
+                    ? 'Siswa <strong>' . e($siswa->nama) . '</strong> sudah dijemput hari ini pada pukul ' . $sudahDijemput->waktu->format('H:i') . ' WIB.'
+                    : 'Berhasil di-scan! Nama Siswa: ' . $siswa->nama,
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Kode QR "' . $kode . '" tidak ditemukan atau belum terdaftar di sistem.',
+        ], 404);
+    }
+
+    /**
      * Langkah 1: Cek & Validasi Kode QR Siswa
      */
     public function cekSiswa(Request $request)
@@ -217,10 +362,40 @@ class PenjemputanController extends Controller
             ]);
         }
 
+        // Cek apakah siswa sudah dijemput hari ini
+        $sudahDijemput = Penjemputan::where('id_siswa', $siswa->id_siswa)
+            ->whereDate('waktu', today())
+            ->where('status', 'selesai')
+            ->latest('waktu')
+            ->first();
+
+        if ($sudahDijemput) {
+            return response()->json([
+                'success' => true,
+                'matched' => true,
+                'already_picked_up' => true,
+                'message' => 'Siswa <strong>' . e($siswa->nama) . '</strong> sudah dijemput hari ini pada pukul ' . $sudahDijemput->waktu->format('H:i') . ' WIB.',
+                'penjemput' => [
+                    'id_ortu_wali' => $ortuScanned->id_ortu_wali,
+                    'nama' => $ortuScanned->nama,
+                    'no_telp' => $ortuScanned->no_telp,
+                ],
+                'siswa' => [
+                    'id_siswa' => $siswa->id_siswa,
+                    'nama' => $siswa->nama,
+                    'nis' => $siswa->nis ?? '-',
+                ],
+                'sudah_dijemput' => [
+                    'waktu' => $sudahDijemput->waktu->format('H:i') . ' WIB',
+                ],
+            ]);
+        }
+
         // Verifikasi Sukses dan Cocok
         return response()->json([
             'success' => true,
             'matched' => true,
+            'already_picked_up' => false,
             'message' => 'Verifikasi berhasil! Penjemput cocok dan terverifikasi.',
             'penjemput' => [
                 'id_ortu_wali' => $ortuScanned->id_ortu_wali,
@@ -230,6 +405,7 @@ class PenjemputanController extends Controller
             'siswa' => [
                 'id_siswa' => $siswa->id_siswa,
                 'nama' => $siswa->nama,
+                'nis' => $siswa->nis ?? '-',
             ]
         ]);
     }
@@ -240,51 +416,73 @@ class PenjemputanController extends Controller
     public function simpanPenjemputan(Request $request)
     {
         $request->validate([
-            'id_siswa' => 'required|exists:siswa,id_siswa',
+            'id_siswa' => 'nullable|exists:siswa,id_siswa',
+            'id_siswa_list' => 'nullable|array|min:1',
+            'id_siswa_list.*' => 'exists:siswa,id_siswa',
             'id_ortu_wali' => 'required|exists:orang_tua_wali,id_ortu_wali',
             'keterangan' => 'nullable|string|max:500',
         ]);
 
-        // Cek apakah siswa sudah ada dalam daftar tunggu hari ini
-        $penjemputan = Penjemputan::where('id_siswa', $request->id_siswa)
-            ->whereDate('waktu', today())
-            ->where('status', 'menunggu')
-            ->first();
-
-        if ($penjemputan) {
-            // Update data yang sudah absen pulang menjadi selesai
-            $penjemputan->update([
-                'id_user' => Auth::id() ?? 1,
-                'id_ortu_wali' => $request->id_ortu_wali,
-                'waktu' => now(),
-                'keterangan' => trim((string) $request->keterangan) ?: '-',
-                'status' => 'selesai',
-            ]);
-        } else {
-            // Buat data baru langsung selesai
-            $penjemputan = Penjemputan::create([
-                'id_user' => Auth::id() ?? 1,
-                'id_siswa' => $request->id_siswa,
-                'id_ortu_wali' => $request->id_ortu_wali,
-                'waktu' => now(),
-                'keterangan' => trim((string) $request->keterangan) ?: '-',
-                'status' => 'selesai',
-            ]);
+        $siswaIds = collect($request->input('id_siswa_list', []));
+        if ($siswaIds->isEmpty() && $request->filled('id_siswa')) {
+            $siswaIds = collect([$request->input('id_siswa')]);
         }
 
-        $penjemputan->load(['siswa', 'orangTua']);
+        $siswaIds = $siswaIds->filter()->unique()->values();
+        if ($siswaIds->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pilih minimal satu siswa untuk dicatat penjemputannya.',
+            ], 422);
+        }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Penjemputan ' . ($penjemputan->siswa->nama ?? 'Siswa') . ' berhasil dicatat!',
-            'data' => [
+        $keterangan = trim((string) $request->keterangan) ?: '-';
+        $savedItems = [];
+
+        foreach ($siswaIds as $idSiswa) {
+            // Cek apakah siswa sudah ada dalam daftar tunggu hari ini
+            $penjemputan = Penjemputan::where('id_siswa', $idSiswa)
+                ->whereDate('waktu', today())
+                ->where('status', 'menunggu')
+                ->first();
+
+            if ($penjemputan) {
+                $penjemputan->update([
+                    'id_user' => Auth::id() ?? 1,
+                    'id_ortu_wali' => $request->id_ortu_wali,
+                    'waktu' => now(),
+                    'keterangan' => $keterangan,
+                    'status' => 'selesai',
+                ]);
+            } else {
+                $penjemputan = Penjemputan::create([
+                    'id_user' => Auth::id() ?? 1,
+                    'id_siswa' => $idSiswa,
+                    'id_ortu_wali' => $request->id_ortu_wali,
+                    'waktu' => now(),
+                    'keterangan' => $keterangan,
+                    'status' => 'selesai',
+                ]);
+            }
+
+            $penjemputan->load(['siswa', 'orangTua']);
+            $savedItems[] = [
                 'id_penjemputan' => $penjemputan->id_penjemputan,
                 'id_siswa' => $penjemputan->id_siswa,
                 'nama_siswa' => $penjemputan->siswa->nama ?? 'Siswa',
                 'nama_ortu' => $penjemputan->orangTua->nama ?? 'Orang Tua / Wali',
                 'waktu' => $penjemputan->waktu->format('H:i') . ' WIB',
                 'keterangan' => $penjemputan->keterangan,
-            ]
+            ];
+        }
+
+        $namaList = collect($savedItems)->pluck('nama_siswa')->implode(', ');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Penjemputan ' . $namaList . ' berhasil dicatat!',
+            'data' => $savedItems[0],
+            'items' => $savedItems,
         ]);
     }
 }

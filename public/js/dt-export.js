@@ -11,6 +11,14 @@ window.attachDtExport = function (dtInstance, options) {
   const columns = Array.isArray(opts.columns) ? opts.columns : null;
   const orientation = opts.orientation || 'landscape';
 
+  function resolveTitle() {
+    return typeof opts.getTitle === 'function' ? opts.getTitle() : title;
+  }
+
+  function resolveFilename() {
+    return typeof opts.getFilename === 'function' ? opts.getFilename() : filename;
+  }
+
   function cleanText(el) {
     return (el ? el.textContent : '')
       .replace(/\s+/g, ' ')
@@ -44,6 +52,17 @@ window.attachDtExport = function (dtInstance, options) {
       return;
     }
 
+    const activeTitle = resolveTitle();
+    const activeFilename = resolveFilename();
+
+    if (typeof opts.customExcel === 'function') {
+      opts.customExcel(dtInstance, Object.assign({}, opts, {
+        title: activeTitle,
+        filename: activeFilename
+      }));
+      return;
+    }
+
     const { headers, rows } = extractData();
     if (rows.length === 0) {
       if (typeof window.showToast === 'function') {
@@ -52,7 +71,7 @@ window.attachDtExport = function (dtInstance, options) {
       return;
     }
 
-    const sheetData = [[title], [], headers, ...rows];
+    const sheetData = [[activeTitle], [], headers, ...rows];
     const ws = window.XLSX.utils.aoa_to_sheet(sheetData);
 
     // Auto-fit column widths
@@ -67,7 +86,7 @@ window.attachDtExport = function (dtInstance, options) {
 
     const wb = window.XLSX.utils.book_new();
     window.XLSX.utils.book_append_sheet(wb, ws, 'Data');
-    window.XLSX.writeFile(wb, filename + '.xlsx');
+    window.XLSX.writeFile(wb, activeFilename + '.xlsx');
   }
 
   function exportPdf() {
@@ -78,8 +97,14 @@ window.attachDtExport = function (dtInstance, options) {
       return;
     }
 
+    const activeTitle = resolveTitle();
+    const activeFilename = resolveFilename();
+
     if (typeof opts.customPdf === 'function') {
-      opts.customPdf(dtInstance, opts);
+      opts.customPdf(dtInstance, Object.assign({}, opts, {
+        title: activeTitle,
+        filename: activeFilename
+      }));
       return;
     }
 
@@ -112,7 +137,7 @@ window.attachDtExport = function (dtInstance, options) {
       pageMargins: [36, 36, 36, 36],
       content: [
         {
-          text: title,
+          text: activeTitle,
           style: 'title'
         },
         {
@@ -152,7 +177,7 @@ window.attachDtExport = function (dtInstance, options) {
       }
     };
 
-    window.pdfMake.createPdf(docDefinition).download(filename + '.pdf');
+    window.pdfMake.createPdf(docDefinition).download(activeFilename + '.pdf');
   }
 
   window.jQuery(document).off('click.dtExportExcel').on('click.dtExportExcel', '.btn-export-excel', function (e) {
@@ -164,4 +189,91 @@ window.attachDtExport = function (dtInstance, options) {
     e.preventDefault();
     exportPdf();
   });
+};
+
+window.exportExcelSheetsByDate = function (config) {
+  if (typeof window.XLSX === 'undefined') {
+    if (typeof window.showToast === 'function') {
+      window.showToast('Library Excel belum termuat. Periksa koneksi internet.', 'error');
+    }
+    return;
+  }
+
+  const rawNodes = Array.isArray(config.rowNodes) ? config.rowNodes : [];
+  const rowNodes = typeof config.filterFn === 'function' ? rawNodes.filter(config.filterFn) : rawNodes;
+  if (rowNodes.length === 0) {
+    if (typeof window.showToast === 'function') {
+      window.showToast('Tidak ada data untuk diekspor.', 'info');
+    }
+    return;
+  }
+
+  const grouped = {};
+  rowNodes.forEach(function (tr) {
+    const tgl = (tr.dataset && tr.dataset.tanggal) ? tr.dataset.tanggal : '-';
+    if (!grouped[tgl]) {
+      grouped[tgl] = {
+        hariTanggal: (tr.dataset && tr.dataset.hariTanggal) ? tr.dataset.hariTanggal : tgl,
+        nodes: []
+      };
+    }
+    grouped[tgl].nodes.push(tr);
+  });
+
+  const bulanShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function formatSheetName(isoDate, usedNames) {
+    let base = String(isoDate || 'Data');
+    const parts = base.split('-');
+    if (parts.length === 3) {
+      const mIdx = parseInt(parts[1], 10) - 1;
+      if (mIdx >= 0 && mIdx < 12) {
+        base = parts[2] + ' ' + bulanShort[mIdx] + ' ' + parts[0];
+      }
+    }
+    base = base.replace(/[\\/?*\[\]:]/g, '-').trim().slice(0, 31) || 'Data';
+    let candidate = base;
+    let suffix = 2;
+    while (usedNames[candidate]) {
+      const tag = ' (' + suffix + ')';
+      candidate = base.slice(0, 31 - tag.length) + tag;
+      suffix++;
+    }
+    usedNames[candidate] = true;
+    return candidate;
+  }
+
+  const wb = window.XLSX.utils.book_new();
+  const usedNames = {};
+  const sortedDates = Object.keys(grouped).sort();
+  const headers = config.headers || [];
+
+  sortedDates.forEach(function (tgl) {
+    const group = grouped[tgl];
+    const rows = group.nodes.map(function (tr, idx) {
+      return config.mapRow(tr, idx);
+    });
+
+    const sheetData = [
+      [config.sheetTitle || 'Laporan TK Harapan Bunda'],
+      ['Hari, Tanggal: ' + group.hariTanggal],
+      [],
+      headers,
+      ...rows
+    ];
+
+    const ws = window.XLSX.utils.aoa_to_sheet(sheetData);
+    ws['!cols'] = headers.map(function (h, i) {
+      let maxLen = String(h).length;
+      rows.forEach(function (r) {
+        const len = String(r[i] != null ? r[i] : '').length;
+        if (len > maxLen) maxLen = len;
+      });
+      return { wch: Math.min(Math.max(maxLen + 3, 10), 45) };
+    });
+
+    const sheetName = formatSheetName(tgl, usedNames);
+    window.XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  });
+
+  window.XLSX.writeFile(wb, (config.filename || 'Laporan_TK_Harapan_Bunda') + '.xlsx');
 };

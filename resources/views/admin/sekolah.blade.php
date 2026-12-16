@@ -140,14 +140,23 @@
         </div>
 
         <div class="row">
-          <div class="col-md-6 form-group mb-4">
+          <div class="col-md-4 form-group mb-4">
             <label style="font-weight: 700; color: #1e293b; font-size: 13.5px; margin-bottom: 6px;">
-              Kontak Telepon / Email
+              Email Sekolah
             </label>
-            <input type="text" name="kontak" class="form-control" value="{{ old('kontak', $sekolah->kontak ?? '') }}" placeholder="Contoh: (022) 1234567 / tkharapanbunda@gmail.com" style="border-radius: 10px;">
+            <input type="email" name="kontak" class="form-control" value="{{ old('kontak', $sekolah->kontak ?? '') }}" placeholder="Contoh: tkharapanbunda@gmail.com" style="border-radius: 10px;">
+            <small class="text-muted">Ditampilkan pada informasi kontak umum di website.</small>
           </div>
 
-          <div class="col-md-6 form-group mb-4">
+          <div class="col-md-4 form-group mb-4">
+            <label style="font-weight: 700; color: #1e293b; font-size: 13.5px; margin-bottom: 6px;">
+              Nomor Telepon (WhatsApp)
+            </label>
+            <input type="text" name="no_wa" class="form-control" value="{{ old('no_wa', $sekolah->no_wa ?? '') }}" placeholder="Contoh: 081234567890" style="border-radius: 10px;">
+            <small class="text-muted">Tujuan pesan WhatsApp dari halaman Hubungi Kami.</small>
+          </div>
+
+          <div class="col-md-4 form-group mb-4">
             <label style="font-weight: 700; color: #1e293b; font-size: 13.5px; margin-bottom: 6px;">
               Link Google Maps (Embed URL)
             </label>
@@ -174,7 +183,7 @@
                 <th>Nama Lengkap</th>
                 <th>Jabatan</th>
                 <th>Pendidikan</th>
-                <th style="width: 190px; text-align: center;">Aksi</th>
+                <th style="width: 140px; text-align: center;">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -187,19 +196,6 @@
                 <td style="color: #334155; font-size: 13px;">{{ $guru->pendidikan ?? '-' }}</td>
                 <td style="text-align: center;">
                   <div class="d-flex justify-content-center" style="gap: 6px;">
-                    <button type="button" class="btn btn-sm btn-outline-success btn-detail-guru"
-                      title="Lihat Detail"
-                      style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
-                      data-nip="{{ $guru->nip }}"
-                      data-nama="{{ $guru->nama }}"
-                      data-jabatan="{{ $guru->jabatan }}"
-                      data-pendidikan="{{ $guru->pendidikan ?? '-' }}"
-                      data-foto="{{ $guru->foto ? asset($guru->foto) : '' }}"
-                      data-toggle="modal"
-                      data-target="#modalDetailGuru">
-                      Detail
-                    </button>
-
                     <button type="button" class="btn btn-sm btn-outline-primary btn-edit-guru"
                       title="Ubah Data"
                       style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
@@ -207,6 +203,7 @@
                       data-nama="{{ $guru->nama }}"
                       data-jabatan="{{ $guru->jabatan }}"
                       data-pendidikan="{{ $guru->pendidikan }}"
+                      data-foto="{{ $guru->foto ? asset($guru->foto) : '' }}"
                       data-toggle="modal"
                       data-target="#modalEditGuru">
                       Edit
@@ -364,55 +361,6 @@
   </div>
 
   <!-- ================= MODALS: GURU / STRUKTUR ================= -->
-  <div class="modal fade" id="modalDetailGuru" tabindex="-1" role="dialog" aria-labelledby="modalDetailGuruLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
-          <h5 class="modal-title" id="modalDetailGuruLabel" style="font-weight: 700; color: #1e293b;">
-            Detail Tenaga Pengajar
-          </h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="modal-body" style="padding: 20px 24px;">
-          <div class="text-center mb-3">
-            <img id="detail_guru_foto_img" src="" alt="Foto Guru"
-              class="rounded-circle"
-              style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
-            <div id="detail_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
-              <i class="fas fa-user" style="font-size: 32px;"></i>
-            </div>
-          </div>
-
-          <div class="form-group mb-3">
-            <label style="font-weight: 600; color: #475569; font-size: 13px;">NIP / Nomor Identitas</label>
-            <input type="text" id="detail_guru_nip" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-          </div>
-
-          <div class="form-group mb-3">
-            <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Lengkap &amp; Gelar</label>
-            <input type="text" id="detail_guru_nama" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-          </div>
-
-          <div class="row">
-            <div class="col-md-6 form-group mb-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Jabatan</label>
-              <input type="text" id="detail_guru_jabatan" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-            </div>
-            <div class="col-md-6 form-group mb-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Pendidikan Terakhir</label>
-              <input type="text" id="detail_guru_pendidikan" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 14px 24px;">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Tutup</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="modal" id="modalPreviewFotoGuru" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content" style="background: transparent; border: none; box-shadow: none;">
@@ -437,6 +385,15 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
+            <div class="text-center mb-3">
+              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
+                class="rounded-circle"
+                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
+              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+                <i class="fas fa-user" style="font-size: 32px;"></i>
+              </div>
+            </div>
+
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">NIP / Nomor Identitas <span class="text-danger">*</span></label>
               <input type="text" name="nip" class="form-control" placeholder="Contoh: 19780512 200501 2 003" required style="border-radius: 8px;">
@@ -485,6 +442,15 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
+            <div class="text-center mb-3">
+              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
+                class="rounded-circle"
+                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
+              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+                <i class="fas fa-user" style="font-size: 32px;"></i>
+              </div>
+            </div>
+
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">NIP / Nomor Identitas <span class="text-danger">*</span></label>
               <input type="text" id="edit_nip" name="nip" class="form-control" required style="border-radius: 8px;">
@@ -533,6 +499,15 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
+            <div class="text-center mb-3">
+              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
+                class="rounded-circle"
+                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
+              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+                <i class="fas fa-user" style="font-size: 32px;"></i>
+              </div>
+            </div>
+
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
               <select name="kategori" class="form-control" required style="border-radius: 8px;">
@@ -576,6 +551,15 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
+            <div class="text-center mb-3">
+              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
+                class="rounded-circle"
+                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
+              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+                <i class="fas fa-user" style="font-size: 32px;"></i>
+              </div>
+            </div>
+
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Kategori <span class="text-danger">*</span></label>
               <select id="edit_kuri_kategori" name="kategori" class="form-control" required style="border-radius: 8px;">
@@ -618,6 +602,15 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
+            <div class="text-center mb-3">
+              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
+                class="rounded-circle"
+                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
+              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+                <i class="fas fa-user" style="font-size: 32px;"></i>
+              </div>
+            </div>
+
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Kegiatan / Agenda <span class="text-danger">*</span></label>
               <input type="text" name="judul_kegiatan" class="form-control" placeholder="Contoh: Hari Sumpah Pemuda / MPLS" required style="border-radius: 8px;">
@@ -669,6 +662,15 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
+            <div class="text-center mb-3">
+              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
+                class="rounded-circle"
+                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
+              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+                <i class="fas fa-user" style="font-size: 32px;"></i>
+              </div>
+            </div>
+
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Kegiatan / Agenda <span class="text-danger">*</span></label>
               <input type="text" id="edit_kalender_judul" name="judul_kegiatan" class="form-control" required style="border-radius: 8px;">
@@ -725,53 +727,48 @@
       }
     });
 
-    function populateDetailGuru($btn) {
+    function populateEditGuru($btn) {
       if (!$btn || !$btn.length) return;
+      const nip = $btn.attr('data-nip') || '';
+      const nama = $btn.attr('data-nama') || '';
       const foto = $btn.attr('data-foto') || '';
-      const nama = $btn.attr('data-nama') || '-';
+
       if (foto) {
-        $('#detail_guru_foto_img').attr('src', foto).attr('alt', nama).show();
-        $('#detail_guru_foto_empty').hide().removeClass('d-inline-flex');
+        $('#edit_guru_foto_img').attr('src', foto).attr('alt', nama).show();
+        $('#edit_guru_foto_empty').hide().removeClass('d-inline-flex');
       } else {
-        $('#detail_guru_foto_img').hide().attr('src', '');
-        $('#detail_guru_foto_empty').show().addClass('d-inline-flex');
+        $('#edit_guru_foto_img').hide().attr('src', '');
+        $('#edit_guru_foto_empty').show().addClass('d-inline-flex');
       }
-      $('#detail_guru_nip').val($btn.attr('data-nip') || '-');
-      $('#detail_guru_nama').val(nama);
-      $('#detail_guru_jabatan').val($btn.attr('data-jabatan') || '-');
-      $('#detail_guru_pendidikan').val($btn.attr('data-pendidikan') || '-');
+
+      $('#edit_nip').val(nip);
+      $('#edit_nama').val(nama);
+      $('#edit_jabatan').val($btn.attr('data-jabatan') || '');
+      $('#edit_pendidikan').val($btn.attr('data-pendidikan') || '');
+      $('#formEditGuru').attr('action', "{{ url('/admin/guru') }}/" + encodeURIComponent(nip));
     }
 
-    $('#modalDetailGuru').on('show.bs.modal', function(e) {
+    $('#modalEditGuru').on('show.bs.modal', function(e) {
       if (e.relatedTarget) {
-        populateDetailGuru($(e.relatedTarget));
-      }
-    });
-
-    $(document).on('click', '.btn-detail-guru', function() {
-      populateDetailGuru($(this));
-    });
-
-    $(document).on('click', '#detail_guru_foto_img', function() {
-      const src = $(this).attr('src');
-      if (!src) return;
-      $('#previewFotoGuruImg').attr('src', src).attr('alt', $('#detail_guru_nama').val() || '');
-      $('#modalPreviewFotoGuru').modal('show');
-    });
-
-    $('#modalPreviewFotoGuru').on('hidden.bs.modal', function() {
-      if ($('#modalDetailGuru').hasClass('show')) {
-        $('body').addClass('modal-open');
+        populateEditGuru($(e.relatedTarget));
       }
     });
 
     $(document).on('click', '.btn-edit-guru', function() {
-      const nip = $(this).attr('data-nip') || '';
-      $('#edit_nip').val(nip);
-      $('#edit_nama').val($(this).attr('data-nama') || '');
-      $('#edit_jabatan').val($(this).attr('data-jabatan') || '');
-      $('#edit_pendidikan').val($(this).attr('data-pendidikan') || '');
-      $('#formEditGuru').attr('action', "{{ url('/admin/guru') }}/" + encodeURIComponent(nip));
+      populateEditGuru($(this));
+    });
+
+    $(document).on('click', '#edit_guru_foto_img', function() {
+      const src = $(this).attr('src');
+      if (!src) return;
+      $('#previewFotoGuruImg').attr('src', src).attr('alt', $('#edit_nama').val() || '');
+      $('#modalPreviewFotoGuru').modal('show');
+    });
+
+    $('#modalPreviewFotoGuru').on('hidden.bs.modal', function() {
+      if ($('#modalEditGuru').hasClass('show')) {
+        $('body').addClass('modal-open');
+      }
     });
 
     $(document).on('click', '.btn-edit-kurikulum', function() {

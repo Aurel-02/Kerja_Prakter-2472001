@@ -46,7 +46,7 @@
       </div>
       <div class="col-lg-2 col-sm-6">
         <label style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px;">Status Kehadiran</label>
-        <select name="status" class="form-control" style="border-radius: 8px; font-size: 13px;">
+        <select id="selectStatusPresensi" name="status" class="form-control" style="border-radius: 8px; font-size: 13px;">
           <option value="all" {{ $statusFilter === 'all' ? 'selected' : '' }}>Semua Status</option>
           <option value="hadir" {{ $statusFilter === 'hadir' ? 'selected' : '' }}>Hadir</option>
           <option value="izin" {{ $statusFilter === 'izin' ? 'selected' : '' }}>Izin</option>
@@ -67,13 +67,13 @@
     <!-- Baris Ringkasan Status sejajar dengan Export -->
     <div class="d-flex justify-content-between align-items-center flex-wrap mb-3" style="gap: 10px;">
       <div id="riwayatStatusBadges" class="d-inline-flex flex-wrap align-items-center" style="gap: 10px; font-size: 12.5px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 12px;">
-        <span>Hadir: <strong style="color: #1e293b;">{{ $totalHadir }}</strong></span>
+        <span>Hadir: <strong id="badgeTotalHadir" style="color: #1e293b;">{{ $totalHadir }}</strong></span>
         <span style="color: #cbd5e1;">|</span>
-        <span>Izin: <strong style="color: #1e293b;">{{ $totalIzin }}</strong></span>
+        <span>Izin: <strong id="badgeTotalIzin" style="color: #1e293b;">{{ $totalIzin }}</strong></span>
         <span style="color: #cbd5e1;">|</span>
-        <span>Sakit: <strong style="color: #1e293b;">{{ $totalSakit }}</strong></span>
+        <span>Sakit: <strong id="badgeTotalSakit" style="color: #1e293b;">{{ $totalSakit }}</strong></span>
         <span style="color: #cbd5e1;">|</span>
-        <span>Alpha: <strong style="color: #1e293b;">{{ $totalAlpha }}</strong></span>
+        <span>Alpha: <strong id="badgeTotalAlpha" style="color: #1e293b;">{{ $totalAlpha }}</strong></span>
       </div>
 
       <div class="dropdown">
@@ -141,19 +141,33 @@
 @section('scripts')
 <script>
   $(document).ready(function() {
-    $('#selectSemesterPresensi').on('change', function() {
-      const opt = $(this).find('option:selected');
-      const mulai = opt.data('mulai');
-      const selesai = opt.data('selesai');
-      if (mulai && selesai) {
-        $('#inputTanggalMulai').val(mulai);
-        $('#inputTanggalSelesai').val(selesai);
-      }
-    });
+    const serverMulai = '{{ $tanggalMulai }}';
+    const serverSelesai = '{{ $tanggalSelesai }}';
+    const serverStatus = '{{ $statusFilter }}';
 
-    $('#inputTanggalMulai, #inputTanggalSelesai').on('change', function() {
-      $('#selectSemesterPresensi').val('');
-    });
+    function matchesPresensiFilter(tr) {
+      if (!tr || !tr.dataset) return true;
+      const tgl = tr.dataset.tanggal || '';
+      const rowStatus = (tr.dataset.status || '').toLowerCase();
+      const mulai = $('#inputTanggalMulai').val() || '';
+      const selesai = $('#inputTanggalSelesai').val() || '';
+      const status = ($('#selectStatusPresensi').val() || 'all').toLowerCase();
+
+      if (mulai && tgl && tgl < mulai) return false;
+      if (selesai && tgl && tgl > selesai) return false;
+      if (status !== 'all' && rowStatus !== status) return false;
+      return true;
+    }
+
+    if ($.fn.dataTable && $.fn.dataTable.ext && Array.isArray($.fn.dataTable.ext.search)) {
+      $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+        if (!settings || !settings.nTable || settings.nTable.id !== 'tableRiwayatPresensi') {
+          return true;
+        }
+        const tr = settings.aoData && settings.aoData[dataIndex] ? settings.aoData[dataIndex].nTr : null;
+        return matchesPresensiFilter(tr);
+      });
+    }
 
     const dtRiwayat = $('#tableRiwayatPresensi').DataTable({
       language: {
@@ -175,14 +189,93 @@
       order: [[0, 'asc']]
     });
 
+    function refreshStatusBadges() {
+      const visibleRows = dtRiwayat.rows({ search: 'applied' }).nodes().toArray();
+      let hadir = 0, izin = 0, sakit = 0, alpha = 0;
+      visibleRows.forEach(function(tr) {
+        const st = (tr.dataset.status || '').toLowerCase();
+        if (st === 'hadir') hadir++;
+        else if (st === 'izin') izin++;
+        else if (st === 'sakit') sakit++;
+        else if (st === 'alpha') alpha++;
+      });
+      $('#badgeTotalHadir').text(hadir);
+      $('#badgeTotalIzin').text(izin);
+      $('#badgeTotalSakit').text(sakit);
+      $('#badgeTotalAlpha').text(alpha);
+    }
+
+    $('#selectSemesterPresensi').on('change', function() {
+      const opt = $(this).find('option:selected');
+      const mulai = opt.data('mulai');
+      const selesai = opt.data('selesai');
+      if (mulai && selesai) {
+        $('#inputTanggalMulai').val(mulai);
+        $('#inputTanggalSelesai').val(selesai);
+        $('#formFilterRiwayat').submit();
+      }
+    });
+
+    $('#inputTanggalMulai, #inputTanggalSelesai').on('change', function() {
+      $('#selectSemesterPresensi').val('');
+      const mulai = $('#inputTanggalMulai').val() || '';
+      const selesai = $('#inputTanggalSelesai').val() || '';
+      if (mulai && selesai && mulai <= selesai) {
+        if (mulai < serverMulai || selesai > serverSelesai) {
+          $('#formFilterRiwayat').submit();
+          return;
+        }
+      }
+      dtRiwayat.draw();
+      refreshStatusBadges();
+    });
+
+    $('#selectStatusPresensi').on('change', function() {
+      if (serverStatus !== 'all') {
+        $('#formFilterRiwayat').submit();
+        return;
+      }
+      dtRiwayat.draw();
+      refreshStatusBadges();
+    });
+
     if (typeof window.attachDtExport === 'function') {
       window.attachDtExport(dtRiwayat, {
         title: 'Daftar Hadir TK Harapan Bunda ({{ $tanggalMulai }} s.d. {{ $tanggalSelesai }})',
         filename: 'Daftar_Hadir_TK_Harapan_Bunda_{{ $tanggalMulai }}_{{ $tanggalSelesai }}',
+        getTitle: function() {
+          const m = $('#inputTanggalMulai').val() || serverMulai;
+          const s = $('#inputTanggalSelesai').val() || serverSelesai;
+          return 'Daftar Hadir TK Harapan Bunda (' + m + ' s.d. ' + s + ')';
+        },
+        getFilename: function() {
+          const m = $('#inputTanggalMulai').val() || serverMulai;
+          const s = $('#inputTanggalSelesai').val() || serverSelesai;
+          return 'Daftar_Hadir_TK_Harapan_Bunda_' + m + '_' + s;
+        },
         columns: [0, 1, 2, 3, 4],
         orientation: 'portrait',
+        customExcel: function (dt, opts) {
+          if (typeof window.exportExcelSheetsByDate === 'function') {
+            window.exportExcelSheetsByDate({
+              rowNodes: dt.rows({ search: 'applied' }).nodes().toArray(),
+              filterFn: matchesPresensiFilter,
+              sheetTitle: 'Daftar Hadir TK Harapan Bunda',
+              headers: ['No', 'Nama Siswa', 'Status', 'Keterangan'],
+              mapRow: function (tr, idx) {
+                return [
+                  idx + 1,
+                  tr.dataset.nama || '-',
+                  tr.dataset.status || '-',
+                  tr.dataset.keterangan || '-'
+                ];
+              },
+              filename: opts.filename
+            });
+          }
+        },
         customPdf: function (dt, opts) {
-          const rowNodes = dt.rows({ search: 'applied' }).nodes().toArray();
+          const rowNodes = dt.rows({ search: 'applied' }).nodes().toArray().filter(matchesPresensiFilter);
           if (rowNodes.length === 0) {
             if (typeof window.showToast === 'function') {
               window.showToast('Tidak ada data untuk diekspor.', 'info');

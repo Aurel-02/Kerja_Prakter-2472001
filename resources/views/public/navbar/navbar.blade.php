@@ -39,6 +39,9 @@
             <li class="nav-item {{ request()->routeIs('galeri') ? 'active' : '' }}">
               <a class="nav-link font-weight-bold" href="{{ route('galeri') }}">Galeri</a>
             </li>
+            <li class="nav-item {{ request()->routeIs('contact') ? 'active' : '' }}">
+              <a class="nav-link font-weight-bold" href="{{ route('contact') }}">Hubungi Kami</a>
+            </li>
           </ul>
 
           <!-- Tombol Login -->
