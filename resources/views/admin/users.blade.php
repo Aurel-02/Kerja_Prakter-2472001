@@ -26,11 +26,11 @@
             <th style="width: 150px;">Role Akses</th>
             <th style="width: 120px;">Status</th>
             <th style="width: 150px;">Terdaftar Sejak</th>
-            <th style="width: 190px; text-align: center;">Aksi</th>
+            <th style="width: 120px; text-align: center;">Aksi</th>
           </tr>
         </thead>
         <tbody>
-          @forelse($users as $index => $u)
+          @foreach($users as $index => $u)
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td style="color: #334155; font-size: 13px;">
@@ -51,26 +51,9 @@
             </td>
             <td style="text-align: center;">
               <div class="d-flex justify-content-center" style="gap: 6px;">
-                <!-- Tombol Detail -->
-                <button type="button" class="btn btn-sm btn-outline-success btn-detail-user"
-                  title="Lihat Detail Akun"
-                  style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
-                  data-id="{{ $u->id_user }}"
-                  data-nama="{{ $u->nama }}"
-                  data-foto="{{ $u->foto ? asset($u->foto) : '' }}"
-                  data-username="{{ $u->username }}"
-                  data-password="{{ $u->readable_password ?? '' }}"
-                  data-role="{{ $u->role === 'admin' ? 'Administrator' : 'Guru' }}"
-                  data-status="{{ $u->status === 'aktif' ? 'Aktif' : 'Nonaktif' }}"
-                  data-created="{{ $u->created_at ? $u->created_at->format('d M Y') : '-' }}"
-                  data-toggle="modal"
-                  data-target="#modalDetailUser">
-                  Detail
-                </button>
-
                 <!-- Tombol Ubah Data -->
                 <button type="button" class="btn btn-sm btn-outline-primary btn-edit-user"
-                  title="Ubah Data Akun"
+                  title="Lihat & Ubah Data Akun"
                   style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
                   data-id="{{ $u->id_user }}"
                   data-nama="{{ $u->nama }}"
@@ -79,6 +62,7 @@
                   data-password="{{ $u->readable_password ?? '' }}"
                   data-role="{{ $u->role }}"
                   data-status="{{ $u->status }}"
+                  data-created="{{ $u->created_at ? $u->created_at->format('d M Y') : '-' }}"
                   data-is-self="{{ Auth::id() == $u->id_user ? '1' : '0' }}"
                   data-toggle="modal"
                   data-target="#modalEditUser">
@@ -107,70 +91,9 @@
               </div>
             </td>
           </tr>
-          @empty
-          <tr>
-            <td colspan="6" class="text-center py-4 text-muted">Belum ada akun pengguna terdaftar.</td>
-          </tr>
-          @endforelse
+          @endforeach
         </tbody>
       </table>
-    </div>
-  </div>
-
-  <!-- Modal Detail Akun Pengguna -->
-  <div class="modal fade" id="modalDetailUser" tabindex="-1" role="dialog" aria-labelledby="modalDetailUserLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-        <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
-          <h5 class="modal-title" id="modalDetailUserLabel" style="font-weight: 700; color: #1e293b;">
-            Detail Akun Pengguna
-          </h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="modal-body" style="padding: 20px 24px;">
-          <div class="text-center mb-3">
-            <img id="detail_foto_img" src="" alt="Foto Profil" class="rounded-circle" style="width: 84px; height: 84px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; display: none;">
-            <div id="detail_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 84px; height: 84px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
-              <i class="fas fa-user" style="font-size: 32px;"></i>
-            </div>
-          </div>
-
-          <div class="form-group mb-3">
-            <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Lengkap</label>
-            <input type="text" id="detail_nama" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-          </div>
-
-          <div class="form-group mb-3">
-            <label style="font-weight: 600; color: #475569; font-size: 13px;">Username</label>
-            <input type="text" id="detail_username" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-          </div>
-
-          <div class="form-group mb-3">
-            <label style="font-weight: 600; color: #475569; font-size: 13px;">Password</label>
-            <input type="text" id="detail_password" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-          </div>
-
-          <div class="row">
-            <div class="col-md-4 form-group mb-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Role Akses</label>
-              <input type="text" id="detail_role" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-            </div>
-            <div class="col-md-4 form-group mb-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Status</label>
-              <input type="text" id="detail_status" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-            </div>
-            <div class="col-md-4 form-group mb-0">
-              <label style="font-weight: 600; color: #475569; font-size: 13px;">Terdaftar Sejak</label>
-              <input type="text" id="detail_created" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 14px 24px;">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Tutup</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -259,7 +182,14 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
-            
+            <div class="text-center mb-3">
+              <img id="edit_foto_img" src="" alt="Foto Profil" class="rounded-circle" style="width: 84px; height: 84px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; display: none;">
+              <div id="edit_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 84px; height: 84px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+                <i class="fas fa-user" style="font-size: 32px;"></i>
+              </div>
+              <div id="edit_created_info" class="text-muted mt-2" style="font-size: 12px;"></div>
+            </div>
+
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Lengkap <span class="text-danger">*</span></label>
               <input type="text" id="edit_nama" name="nama" class="form-control" required style="border-radius: 8px;">
@@ -366,38 +296,31 @@
     $('#add_role').on('change', toggleTambahRoleFields);
     toggleTambahRoleFields();
 
-    // Handle Modal Detail User
-    $(document).on('click', '.btn-detail-user', function() {
-      const foto = $(this).data('foto');
+    // Handle Modal Edit User (sekalian menampilkan detail akun)
+    function populateEditUser($btn) {
+      if (!$btn || !$btn.length) return;
+      const id       = $btn.attr('data-id');
+      const nama     = $btn.attr('data-nama') || '';
+      const foto     = $btn.attr('data-foto') || '';
+      const username = $btn.attr('data-username') || '';
+      const password = $btn.attr('data-password') || '';
+      const role     = $btn.attr('data-role') || 'guru';
+      const status   = $btn.attr('data-status') || 'aktif';
+      const created  = $btn.attr('data-created') || '-';
+      const isSelf   = $btn.attr('data-is-self') == '1';
+
       if (foto) {
-        $('#detail_foto_img').attr('src', foto).show();
-        $('#detail_foto_empty').hide().removeClass('d-inline-flex');
+        $('#edit_foto_img').attr('src', foto).attr('alt', nama).show();
+        $('#edit_foto_empty').hide().removeClass('d-inline-flex');
       } else {
-        $('#detail_foto_img').hide().attr('src', '');
-        $('#detail_foto_empty').show().addClass('d-inline-flex');
+        $('#edit_foto_img').hide().attr('src', '');
+        $('#edit_foto_empty').show().addClass('d-inline-flex');
       }
 
-      $('#detail_nama').val($(this).data('nama') || '-');
-      $('#detail_username').val($(this).data('username') || '-');
-      $('#detail_password').val($(this).data('password') || 'Belum tersimpan (atur ulang di Edit)');
-      $('#detail_role').val($(this).data('role') || '-');
-      $('#detail_status').val($(this).data('status') || '-');
-      $('#detail_created').val($(this).data('created') || '-');
-    });
-
-    // Handle Modal Edit User
-    $(document).on('click', '.btn-edit-user', function() {
-      const id       = $(this).data('id');
-      const nama     = $(this).data('nama');
-      const username = $(this).data('username');
-      const password = $(this).data('password');
-      const role     = $(this).data('role');
-      const status   = $(this).data('status');
-      const isSelf   = $(this).data('is-self') == '1';
-
+      $('#edit_created_info').text('Terdaftar sejak: ' + created);
       $('#edit_nama').val(nama);
       $('#edit_username').val(username);
-      $('#edit_current_password').val(password || '');
+      $('#edit_current_password').val(password);
       $('#edit_role').val(role);
       $('#edit_status').val(status);
 
@@ -416,6 +339,16 @@
 
       const updateUrl = "{{ url('/admin/users') }}/" + id;
       $('#formEditUser').attr('action', updateUrl);
+    }
+
+    $('#modalEditUser').on('show.bs.modal', function(e) {
+      if (e.relatedTarget) {
+        populateEditUser($(e.relatedTarget));
+      }
+    });
+
+    $(document).on('click', '.btn-edit-user', function() {
+      populateEditUser($(this));
     });
   });
 </script>
