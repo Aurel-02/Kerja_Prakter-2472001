@@ -67,7 +67,7 @@
                 </button>
 
                 <!-- Tombol Hapus (Ikon Sampah) -->
-                <form action="{{ route('admin.guru.destroy', $guru->nip) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pengajar {{ $guru->nama }}?');" style="display: inline;">
+                <form action="{{ route('admin.guru.destroy', $guru->nip) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus data pengajar {{ $guru->nama }}?" style="display: inline;">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger" 

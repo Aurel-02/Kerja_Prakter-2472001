@@ -570,3 +570,18 @@ a.stat-banner-card:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ====================================================
+   8. FORM CONTROLS
+   ==================================================== */
+.form-control,
+.custom-select,
+.form-control-file {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.form-control::placeholder {
+  font-size: 12.5px;
+  color: #94a3b8;
+}

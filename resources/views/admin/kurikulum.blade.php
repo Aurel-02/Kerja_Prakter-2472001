@@ -51,7 +51,7 @@
                 </button>
 
                 <!-- Tombol Hapus (Ikon Sampah) -->
-                <form action="{{ route('admin.kurikulum.destroy', $item->id_kurikulum) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kurikulum {{ $item->judul }}?');" style="display: inline;">
+                <form action="{{ route('admin.kurikulum.destroy', $item->id_kurikulum) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus kurikulum {{ $item->judul }}?" style="display: inline;">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger" 

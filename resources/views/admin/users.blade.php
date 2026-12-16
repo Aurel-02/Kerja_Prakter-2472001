@@ -23,67 +23,58 @@
           <tr>
             <th style="width: 50px; text-align: center;">No</th>
             <th>Nama Lengkap</th>
-            <th style="width: 150px;">Username</th>
-            <th style="width: 140px; text-align: center;">Role Akses</th>
-            <th style="width: 110px; text-align: center;">Status</th>
-            <th style="width: 140px;">Terdaftar Sejak</th>
-            <th style="width: 110px; text-align: center;">Aksi</th>
+            <th style="width: 150px;">Role Akses</th>
+            <th style="width: 120px;">Status</th>
+            <th style="width: 150px;">Terdaftar Sejak</th>
+            <th style="width: 190px; text-align: center;">Aksi</th>
           </tr>
         </thead>
         <tbody>
           @forelse($users as $index => $u)
           <tr>
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
-            <td>
-              <div class="d-flex align-items-center" style="gap: 10px;">
-                <div style="width: 36px; height: 36px; border-radius: 50%; background: {{ $u->role === 'admin' ? '#dcfce7' : '#e0f2fe' }}; color: {{ $u->role === 'admin' ? '#15803d' : '#0369a1' }}; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;">
-                  {{ strtoupper(substr($u->nama, 0, 1)) }}
-                </div>
-                <div>
-                  <div style="font-weight: 700; color: #1e293b; font-size: 13.5px;">
-                    {{ $u->nama }}
-                    @if(Auth::id() == $u->id_user)
-                      <span class="badge-pill badge-green" style="font-size: 10px; padding: 1px 7px; margin-left: 4px;">Akun Anda</span>
-                    @endif
-                  </div>
-                  <div style="font-size: 11.5px; color: #64748b;">ID Pengguna: #{{ $u->id_user }}</div>
-                </div>
-              </div>
+            <td style="color: #334155; font-size: 13px;">
+              {{ $u->nama }}
+            </td>
+            <td style="color: #334155; font-size: 13px;">
+              {{ $u->role === 'admin' ? 'Administrator' : 'Guru' }}
             </td>
             <td>
-              <span style="font-family: monospace; font-size: 13px; font-weight: 700; color: #0f172a;">
-                {{ $u->username }}
-              </span>
-            </td>
-            <td style="text-align: center;">
-              @if($u->role === 'admin')
-                <span class="badge-pill badge-green">
-                  <i class="fa-solid fa-user-shield"></i> Administrator
-                </span>
-              @else
-                <span class="badge-pill badge-blue">
-                  <i class="fa-solid fa-chalkboard-user"></i> Guru
-                </span>
-              @endif
-            </td>
-            <td style="text-align: center;">
               @if($u->status === 'aktif')
                 <span class="badge-pill badge-green">Aktif</span>
               @else
                 <span class="badge-pill badge-red">Nonaktif</span>
               @endif
             </td>
-            <td class="text-muted" style="font-size: 12px;">
+            <td style="color: #334155; font-size: 13px;">
               {{ $u->created_at ? $u->created_at->format('d M Y') : '-' }}
             </td>
             <td style="text-align: center;">
               <div class="d-flex justify-content-center" style="gap: 6px;">
+                <!-- Tombol Detail -->
+                <button type="button" class="btn btn-sm btn-outline-success btn-detail-user"
+                  title="Lihat Detail Akun"
+                  style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
+                  data-id="{{ $u->id_user }}"
+                  data-nama="{{ $u->nama }}"
+                  data-foto="{{ $u->foto ? asset($u->foto) : '' }}"
+                  data-username="{{ $u->username }}"
+                  data-password="{{ $u->readable_password ?? '' }}"
+                  data-role="{{ $u->role === 'admin' ? 'Administrator' : 'Guru' }}"
+                  data-status="{{ $u->status === 'aktif' ? 'Aktif' : 'Nonaktif' }}"
+                  data-created="{{ $u->created_at ? $u->created_at->format('d M Y') : '-' }}"
+                  data-toggle="modal"
+                  data-target="#modalDetailUser">
+                  Detail
+                </button>
+
                 <!-- Tombol Ubah Data -->
                 <button type="button" class="btn btn-sm btn-outline-primary btn-edit-user"
                   title="Ubah Data Akun"
                   style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
                   data-id="{{ $u->id_user }}"
                   data-nama="{{ $u->nama }}"
+                  data-foto="{{ $u->foto ? asset($u->foto) : '' }}"
                   data-username="{{ $u->username }}"
                   data-password="{{ $u->readable_password ?? '' }}"
                   data-role="{{ $u->role }}"
@@ -96,7 +87,7 @@
 
                 <!-- Tombol Hapus -->
                 @if(Auth::id() != $u->id_user)
-                  <form action="{{ route('admin.users.destroy', $u->id_user) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun pengguna {{ $u->nama }} ({{ $u->username }})?');" style="display: inline;">
+                  <form action="{{ route('admin.users.destroy', $u->id_user) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus akun pengguna {{ $u->nama }} ({{ $u->username }})?" style="display: inline;">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-outline-danger"
@@ -118,11 +109,68 @@
           </tr>
           @empty
           <tr>
-            <td colspan="7" class="text-center py-4 text-muted">Belum ada akun pengguna terdaftar.</td>
+            <td colspan="6" class="text-center py-4 text-muted">Belum ada akun pengguna terdaftar.</td>
           </tr>
           @endforelse
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- Modal Detail Akun Pengguna -->
+  <div class="modal fade" id="modalDetailUser" tabindex="-1" role="dialog" aria-labelledby="modalDetailUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+        <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 18px 24px;">
+          <h5 class="modal-title" id="modalDetailUserLabel" style="font-weight: 700; color: #1e293b;">
+            Detail Akun Pengguna
+          </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body" style="padding: 20px 24px;">
+          <div class="text-center mb-3">
+            <img id="detail_foto_img" src="" alt="Foto Profil" class="rounded-circle" style="width: 84px; height: 84px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; display: none;">
+            <div id="detail_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 84px; height: 84px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
+              <i class="fas fa-user" style="font-size: 32px;"></i>
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Lengkap</label>
+            <input type="text" id="detail_nama" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
+          </div>
+
+          <div class="form-group mb-3">
+            <label style="font-weight: 600; color: #475569; font-size: 13px;">Username</label>
+            <input type="text" id="detail_username" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
+          </div>
+
+          <div class="form-group mb-3">
+            <label style="font-weight: 600; color: #475569; font-size: 13px;">Password</label>
+            <input type="text" id="detail_password" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 form-group mb-0">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Role Akses</label>
+              <input type="text" id="detail_role" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
+            </div>
+            <div class="col-md-4 form-group mb-0">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Status</label>
+              <input type="text" id="detail_status" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
+            </div>
+            <div class="col-md-4 form-group mb-0">
+              <label style="font-weight: 600; color: #475569; font-size: 13px;">Terdaftar Sejak</label>
+              <input type="text" id="detail_created" class="form-control" readonly style="border-radius: 8px; background: #f8fafc;">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 14px 24px;">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Tutup</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -180,7 +228,7 @@
             <!-- 4. Password -->
             <div class="form-group mb-0">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Password <span class="text-danger">*</span></label>
-              <input type="text" name="password" class="form-control" placeholder="Minimal 6 karakter" required minlength="6" style="border-radius: 8px; font-family: monospace;">
+              <input type="text" name="password" class="form-control" placeholder="Minimal 6 karakter" required minlength="6" style="border-radius: 8px;">
             </div>
 
           </div>
@@ -219,18 +267,18 @@
 
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Username <span class="text-danger">*</span></label>
-              <input type="text" id="edit_username" name="username" class="form-control" required style="border-radius: 8px; font-family: monospace;">
+              <input type="text" id="edit_username" name="username" class="form-control" required style="border-radius: 8px;">
             </div>
 
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Password Saat Ini</label>
-              <input type="text" id="edit_current_password" class="form-control" readonly placeholder="Belum tersimpan — isi password baru di bawah untuk mengatur ulang" style="border-radius: 8px; background: #f8fafc; font-family: monospace; font-weight: 700; color: #0f172a;">
+              <input type="text" id="edit_current_password" class="form-control" readonly placeholder="Belum tersimpan — isi password baru di bawah untuk mengatur ulang" style="border-radius: 8px; background: #f8fafc;">
               <small class="text-muted">Password aktif pengguna saat ini (dapat dicek jika pengguna lupa sandi).</small>
             </div>
 
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Password Baru (Opsional)</label>
-              <input type="text" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah password" minlength="6" style="border-radius: 8px; font-family: monospace;">
+              <input type="text" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah password" minlength="6" style="border-radius: 8px;">
               <small class="text-muted">Biarkan kosong bila pengguna tetap menggunakan password di atas.</small>
             </div>
 
@@ -293,7 +341,7 @@
         emptyTable: 'Belum ada data akun pengguna.'
       },
       columnDefs: [
-        { orderable: false, targets: [6] } // Kolom Aksi tidak bisa diurutkan
+        { orderable: false, targets: [5] } // Kolom Aksi tidak bisa diurutkan
       ],
       pageLength: 10,
       order: [[0, 'asc']]
@@ -317,6 +365,25 @@
 
     $('#add_role').on('change', toggleTambahRoleFields);
     toggleTambahRoleFields();
+
+    // Handle Modal Detail User
+    $(document).on('click', '.btn-detail-user', function() {
+      const foto = $(this).data('foto');
+      if (foto) {
+        $('#detail_foto_img').attr('src', foto).show();
+        $('#detail_foto_empty').hide().removeClass('d-inline-flex');
+      } else {
+        $('#detail_foto_img').hide().attr('src', '');
+        $('#detail_foto_empty').show().addClass('d-inline-flex');
+      }
+
+      $('#detail_nama').val($(this).data('nama') || '-');
+      $('#detail_username').val($(this).data('username') || '-');
+      $('#detail_password').val($(this).data('password') || 'Belum tersimpan (atur ulang di Edit)');
+      $('#detail_role').val($(this).data('role') || '-');
+      $('#detail_status').val($(this).data('status') || '-');
+      $('#detail_created').val($(this).data('created') || '-');
+    });
 
     // Handle Modal Edit User
     $(document).on('click', '.btn-edit-user', function() {

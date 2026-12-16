@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="{{ asset('adward/css/datatables/datatables.min.css') }}" />
 
   <!-- Portal Shared & Guru Theme Stylesheets -->
-  <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=4" />
+  <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=5" />
   <link rel="stylesheet" href="{{ asset('css/guru.css') }}?v=4" />
 
   @yield('styles')

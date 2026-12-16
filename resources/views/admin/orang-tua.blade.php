@@ -73,7 +73,7 @@
 
                 <!-- Tombol Hapus -->
                 <form action="{{ route('admin.orang-tua.destroy', $ortu->id_ortu_wali) }}" method="POST"
-                  onsubmit="return confirm('Hapus data orang tua {{ $ortu->nama }}? Data penjemputan terkait juga akan terhapus.');"
+                  data-confirm="Apakah Anda yakin ingin menghapus data orang tua {{ $ortu->nama }}? Data penjemputan terkait juga akan terhapus."
                   style="display: inline;">
                   @csrf
                   @method('DELETE')

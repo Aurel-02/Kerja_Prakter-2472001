@@ -2,69 +2,172 @@
 
 @section('title', 'Galeri - Admin TK Harapan Bunda')
 
+@section('styles')
+<style>
+  .galeri-nav-tabs {
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 20px;
+    gap: 24px;
+  }
+
+  .galeri-nav-tabs .nav-link {
+    border: none !important;
+    background: transparent !important;
+    color: #64748b;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 0 2px 12px;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+  }
+
+  .galeri-nav-tabs .nav-link:hover {
+    color: #16a34a;
+  }
+
+  .galeri-nav-tabs .nav-link.active {
+    color: #16a34a;
+    font-weight: 700;
+    border-bottom-color: #16a34a !important;
+  }
+</style>
+@endsection
+
 @section('content')
 
   <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 22px; gap: 12px;">
     <div>
-      <h1 class="page-header-title">Galeri &amp; Fasilitas Sekolah</h1>
-      <p class="page-header-sub mb-0">Dokumentasi sarana prasarana, ruang kelas, dan area bermain anak di TK Harapan Bunda.</p>
+      <h1 class="page-header-title">Galeri Sekolah</h1>
+      <p class="page-header-sub mb-0">Kelola foto fasilitas, kegiatan, dan prestasi siswa TK Harapan Bunda.</p>
     </div>
     <button type="button" class="btn-brand-primary" data-toggle="modal" data-target="#modalTambahGaleri">
-      <i class="fa-solid fa-plus"></i> Tambah Foto Galeri
+      Tambah Foto
     </button>
   </div>
 
+  @php
+    $fasilitasList = $galeriList->filter(fn ($item) => str_contains(strtolower($item->kategori ?? ''), 'fasilitas'))->values();
+    $prestasiList = $galeriList->filter(function ($item) {
+      $cat = strtolower($item->kategori ?? '');
+      return !str_contains($cat, 'fasilitas') && (str_contains($cat, 'prestasi') || str_contains($cat, 'lomba'));
+    })->values();
+    $kegiatanList = $galeriList->filter(function ($item) {
+      $cat = strtolower($item->kategori ?? '');
+      return !str_contains($cat, 'fasilitas') && !str_contains($cat, 'prestasi') && !str_contains($cat, 'lomba');
+    })->values();
+
+    $galeriGroups = [
+      'fasilitas' => ['label' => 'Fasilitas', 'items' => $fasilitasList],
+      'kegiatan' => ['label' => 'Kegiatan', 'items' => $kegiatanList],
+      'prestasi' => ['label' => 'Prestasi Siswa', 'items' => $prestasiList],
+    ];
+  @endphp
+
   <div class="admin-card">
-    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:20px;">
-      @forelse($galeriList as $item)
-      <div style="background:#ffffff; border:1px solid #edf2f7; border-radius:14px; overflow:hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.02); display: flex; flex-direction: column;">
-        <div style="position: relative;">
-          <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}"
-            style="width:100%; height:150px; object-fit:cover; display:block;">
-          <span class="badge-pill badge-green" style="position: absolute; top: 10px; left: 10px; font-size:10.5px; padding:3px 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
-            {{ $item->kategori ?? 'Umum' }}
-          </span>
+    <div class="d-flex justify-content-between align-items-center flex-wrap" style="border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; gap: 12px;">
+      <ul class="nav nav-tabs galeri-nav-tabs mb-0" id="galeriTab" role="tablist" style="border-bottom: none;">
+        @foreach($galeriGroups as $slug => $group)
+        <li class="nav-item">
+          <a class="nav-link {{ $loop->first ? 'active' : '' }}"
+            id="tab-{{ $slug }}-link"
+            data-toggle="tab"
+            href="#tab-{{ $slug }}"
+            data-kategori="{{ $group['label'] }}"
+            role="tab"
+            aria-controls="tab-{{ $slug }}"
+            aria-selected="{{ $loop->first ? 'true' : 'false' }}">
+            {{ $group['label'] }}
+          </a>
+        </li>
+        @endforeach
+      </ul>
+
+      <div style="padding-bottom: 10px;">
+        <input type="text" id="searchGaleri" class="form-control" placeholder="Cari foto..." autocomplete="off" style="width: 220px; border-radius: 8px; height: 34px;">
+      </div>
+    </div>
+
+    <div class="tab-content" id="galeriTabContent">
+      @foreach($galeriGroups as $slug => $group)
+      <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="tab-{{ $slug }}" role="tabpanel" aria-labelledby="tab-{{ $slug }}-link">
+        @if($group['items']->isEmpty())
+          <div class="text-center py-4 text-muted" style="font-size: 13px;">
+            Belum ada foto untuk kategori {{ $group['label'] }}.
+          </div>
+        @else
+          <div class="galeri-grid-wrap" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
+            @foreach($group['items'] as $item)
+            <div class="galeri-photo-card"
+              data-search="{{ strtolower($item->judul . ' ' . ($item->deskripsi ?? '')) }}"
+              style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;">
+              <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}"
+                class="btn-preview-foto"
+                data-judul="{{ $item->judul }}"
+                data-src="{{ $item->foto_url }}"
+                data-toggle="modal"
+                data-target="#modalPreviewFoto"
+                title="Klik untuk memperbesar"
+                style="width: 100%; height: 145px; object-fit: cover; display: block; cursor: pointer;">
+
+              <div style="padding: 12px 14px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-size: 13.5px; font-weight: 600; color: #1e293b; margin-bottom: 4px;">{{ $item->judul }}</div>
+                  <p style="font-size: 12.5px; color: #64748b; line-height: 1.5; margin-bottom: 12px;">
+                    {{ $item->deskripsi ?: '-' }}
+                  </p>
+                </div>
+
+                <div class="d-flex justify-content-end" style="gap: 6px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
+                  <button type="button" class="btn btn-sm btn-outline-primary btn-edit-galeri"
+                    title="Ubah Foto"
+                    style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
+                    data-id="{{ $item->id_galeri }}"
+                    data-judul="{{ $item->judul }}"
+                    data-kategori="{{ $item->kategori }}"
+                    data-link="{{ $item->link_foto }}"
+                    data-deskripsi="{{ $item->deskripsi }}"
+                    data-toggle="modal"
+                    data-target="#modalEditGaleri">
+                    Edit
+                  </button>
+
+                  <form action="{{ route('admin.galeri.destroy', $item->id_galeri) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus foto {{ $item->judul }}?" style="display: inline;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                      title="Hapus Foto"
+                      style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;">
+                      Hapus
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            @endforeach
+          </div>
+          <div class="galeri-search-empty text-center py-4 text-muted" style="display: none; font-size: 13px;">
+            Foto yang dicari tidak ditemukan di kategori {{ $group['label'] }}.
+          </div>
+        @endif
+      </div>
+      @endforeach
+    </div>
+  </div>
+
+  <!-- Modal Preview Foto -->
+  <div class="modal fade" id="modalPreviewFoto" tabindex="-1" role="dialog" aria-labelledby="modalPreviewFotoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+        <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 16px 22px;">
+          <h5 class="modal-title" id="modalPreviewFotoLabel" style="font-weight: 700; color: #1e293b;">Preview Foto</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
+            <span aria-hidden="true">&times;</span>
+          </button>
         </div>
-
-        <div style="padding:14px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
-          <div>
-            <div style="font-size:14px; font-weight:700; color:#1e293b; margin-bottom: 4px;">{{ $item->judul }}</div>
-            <p style="font-size: 12px; color: #64748b; line-height: 1.5; margin-bottom: 12px;">
-              {{ $item->deskripsi ?? 'Tidak ada deskripsi.' }}
-            </p>
-          </div>
-
-          <div class="d-flex justify-content-end" style="gap: 6px; border-top: 1px solid #f1f5f9; padding-top: 10px;">
-            <!-- Tombol Edit (Ikon Pensil) -->
-            <button type="button" class="btn btn-sm btn-outline-primary btn-edit-galeri"
-              title="Ubah Foto"
-              style="border-radius: 8px; font-size: 12px; padding: 4px 10px;"
-              data-id="{{ $item->id_galeri }}"
-              data-judul="{{ $item->judul }}"
-              data-kategori="{{ $item->kategori }}"
-              data-link="{{ $item->link_foto }}"
-              data-deskripsi="{{ $item->deskripsi }}"
-              data-toggle="modal"
-              data-target="#modalEditGaleri">
-              <i class="fa-solid fa-pencil"></i> Ubah
-            </button>
-
-            <!-- Tombol Hapus -->
-            <form action="{{ route('admin.galeri.destroy', $item->id_galeri) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus foto {{ $item->judul }}?');" style="display:inline;">
-              @csrf
-              @method('DELETE')
-              <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Foto" style="border-radius: 8px; font-size: 12px; padding: 4px 10px;">
-                <i class="fa-solid fa-trash"></i> Hapus
-              </button>
-            </form>
-          </div>
+        <div class="modal-body text-center" style="padding: 20px;">
+          <img id="previewFotoImg" src="" alt="" style="max-width: 100%; max-height: 400px; border-radius: 10px; object-fit: contain;">
         </div>
       </div>
-      @empty
-      <div style="grid-column: 1 / -1; text-align: center; padding: 40px 0; color: #94a3b8;">
-        Belum ada dokumentasi galeri foto. Silakan klik tombol "Tambah Foto Galeri".
-      </div>
-      @endforelse
     </div>
   </div>
 
@@ -173,7 +276,40 @@
 @section('scripts')
 <script>
   $(document).ready(function() {
-    $('.btn-edit-galeri').on('click', function() {
+    function filterGaleriPhotos() {
+      const keyword = ($('#searchGaleri').val() || '').toLowerCase().trim();
+      $('#galeriTabContent .tab-pane').each(function() {
+        const $pane = $(this);
+        const $cards = $pane.find('.galeri-photo-card');
+        if ($cards.length === 0) return;
+
+        let visibleCount = 0;
+        $cards.each(function() {
+          const text = String($(this).data('search') || '');
+          const match = !keyword || text.includes(keyword);
+          this.style.display = match ? 'flex' : 'none';
+          if (match) visibleCount++;
+        });
+
+        $pane.find('.galeri-search-empty').toggle(visibleCount === 0);
+      });
+    }
+
+    $('#searchGaleri').on('input', filterGaleriPhotos);
+
+    $('#modalTambahGaleri').on('show.bs.modal', function() {
+      const activeKategori = $('#galeriTab .nav-link.active').data('kategori');
+      if (activeKategori) {
+        $(this).find('select[name="kategori"]').val(activeKategori);
+      }
+    });
+
+    $(document).on('click', '.btn-preview-foto', function() {
+      $('#modalPreviewFotoLabel').text($(this).data('judul') || 'Preview Foto');
+      $('#previewFotoImg').attr('src', $(this).data('src')).attr('alt', $(this).data('judul') || '');
+    });
+
+    $(document).on('click', '.btn-edit-galeri', function() {
       const id = $(this).data('id');
       const judul = $(this).data('judul');
       const kategori = $(this).data('kategori');

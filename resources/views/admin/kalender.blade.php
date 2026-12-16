@@ -57,7 +57,7 @@
                 </button>
 
                 <!-- Tombol Hapus (Ikon Sampah) -->
-                <form action="{{ route('admin.kalender.destroy', $item->id_kalender) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus agenda {{ $item->judul_kegiatan }}?');" style="display: inline;">
+                <form action="{{ route('admin.kalender.destroy', $item->id_kalender) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus agenda {{ $item->judul_kegiatan }}?" style="display: inline;">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger" 

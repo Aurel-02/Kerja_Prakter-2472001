@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="{{ asset('adward/css/datatables/datatables.min.css') }}" />
 
   <!-- Portal Shared & Admin Theme Stylesheets -->
-  <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=4" />
+  <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=5" />
   <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v=4" />
 
   @yield('styles')
@@ -217,6 +217,31 @@
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
+  <!-- Modal Konfirmasi Hapus Global -->
+  <div class="modal fade" id="modalKonfirmasiHapus" tabindex="-1" role="dialog" aria-labelledby="modalKonfirmasiHapusLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 420px;">
+      <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 12px 32px rgba(0,0,0,0.15);">
+        <div class="modal-header" style="border-bottom: 1px solid #f1f5f9; padding: 16px 22px;">
+          <h5 class="modal-title" id="modalKonfirmasiHapusLabel" style="font-weight: 700; color: #1e293b; font-size: 16px;">
+            Konfirmasi Hapus
+          </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="background: none; border: none; font-size: 20px;">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body" style="padding: 20px 22px;">
+          <p id="deleteConfirmMessage" class="mb-0" style="color: #475569; font-size: 13.5px; line-height: 1.6;">
+            Apakah Anda yakin ingin menghapus data ini?
+          </p>
+        </div>
+        <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 14px 22px;">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px; font-weight: 600;">Batal</button>
+          <button type="button" id="btnConfirmDeleteSubmit" class="btn btn-danger" style="border-radius: 8px; font-weight: 600;">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast JS -->
   <script src="{{ asset('js/toast.js') }}?v=3"></script>
   <script>
@@ -232,6 +257,32 @@
           showToast(@json($error), 'error', 5500);
         @endforeach
       @endif
+
+      let pendingDeleteForm = null;
+      $(document).on('submit', 'form[data-confirm]', function(e) {
+        if (this.dataset.confirmed === 'true') {
+          return true;
+        }
+        e.preventDefault();
+        pendingDeleteForm = this;
+        const msg = $(this).data('confirm') || 'Apakah Anda yakin ingin menghapus data ini?';
+        $('#deleteConfirmMessage').text(msg);
+        $('#modalKonfirmasiHapus').modal('show');
+      });
+
+      $('#btnConfirmDeleteSubmit').on('click', function() {
+        if (pendingDeleteForm) {
+          pendingDeleteForm.dataset.confirmed = 'true';
+          const formToSubmit = pendingDeleteForm;
+          pendingDeleteForm = null;
+          $('#modalKonfirmasiHapus').modal('hide');
+          HTMLFormElement.prototype.submit.call(formToSubmit);
+        }
+      });
+
+      $('#modalKonfirmasiHapus').on('hidden.bs.modal', function() {
+        pendingDeleteForm = null;
+      });
     });
   </script>
 

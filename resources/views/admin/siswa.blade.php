@@ -97,7 +97,7 @@
 
                 <!-- Tombol Hapus -->
                 <form action="{{ route('admin.siswa.destroy', $s->id_siswa) }}" method="POST"
-                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus data siswa {{ $s->nama }}?');"
+                  data-confirm="Apakah Anda yakin ingin menghapus data siswa {{ $s->nama }}?"
                   style="display: inline;">
                   @csrf
                   @method('DELETE')
