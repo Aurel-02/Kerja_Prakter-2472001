@@ -88,7 +88,7 @@
           Kami Siap Membantu Anda
         </h2>
         <p class="mx-auto text-muted mb-0" style="max-width: 680px; font-size: 0.98rem; line-height: 1.7;">
-          Silakan hubungi kami melalui telepon, WhatsApp, email, atau datang langsung ke TK Harapan Bunda. Layanan kantor sekolah buka setiap hari Senin – Jumat pukul 07.30 – 15.00 WIB, dan kami berusaha membalas setiap pesan dengan cepat.
+          Ada pertanyaan seputar pendaftaran atau kegiatan sekolah? Hubungi kami melalui telepon, WhatsApp, email, atau berkunjung langsung ke TK Harapan Bunda setiap Senin – Jumat pukul 07.00 – 12.00 WIB.
         </p>
       </div>
 
@@ -140,10 +140,6 @@
                 @endif
               </div>
             </div>
-
-            <p class="mb-0 mt-1" style="font-size: 0.86rem; color: #64748b; line-height: 1.6; padding: 0 4px;">
-              Terlambat menjemput anak? Silakan langsung hubungi nomor telepon atau WhatsApp sekolah agar guru dapat mendampingi anak dengan baik.
-            </p>
           </div>
         </div>
 
@@ -232,11 +228,6 @@
       <p class="text-center mb-1">
         Jl. Babakan Ciparay No.251, Sukahaji, Kec. Babakan Ciparay, Kota Bandung, Jawa Barat 40242
       </p>
-      @if(!empty($sekolah?->kontak))
-        <p class="text-center text-muted mb-0">
-          Email: {{ $sekolah->kontak }}
-        </p>
-      @endif
     </div>
     <div class="container-fluid p-0">
       <iframe

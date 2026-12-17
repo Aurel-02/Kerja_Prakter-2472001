@@ -398,6 +398,146 @@ class AbsensiController extends Controller
     }
 
     /**
+     * Bangun matriks Rekap Absensi Bulanan (1-31) untuk rentang bulan tertentu
+     */
+    private function buildMonthlyRecapData(Carbon $startDate, Carbon $endDate): array
+    {
+        $startDate = $startDate->copy()->startOfMonth();
+        $endDate   = $endDate->copy()->startOfMonth();
+        if ($startDate->gt($endDate)) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
+
+        $monthCursors = [];
+        $cursor = $startDate->copy();
+        while ($cursor->lte($endDate) && count($monthCursors) < 24) {
+            $monthCursors[] = $cursor->copy();
+            $cursor->addMonth();
+        }
+
+        $rangeStart = $monthCursors[0]->copy()->startOfMonth()->toDateString();
+        $rangeEnd   = end($monthCursors)->copy()->endOfMonth()->toDateString();
+
+        $siswaList = Siswa::where('status', 'Aktif')->orderBy('nama', 'asc')->get();
+        if ($siswaList->isEmpty()) {
+            $siswaList = Siswa::orderBy('nama', 'asc')->get();
+        }
+
+        $absensiGrouped = Absensi::whereDate('tanggal', '>=', $rangeStart)
+            ->whereDate('tanggal', '<=', $rangeEnd)
+            ->get()
+            ->groupBy(function ($item) {
+                return Carbon::parse($item->tanggal)->format('Y-m');
+            });
+
+        $bulanIndo = [
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        $months = [];
+        foreach ($monthCursors as $mDate) {
+            $ym        = $mDate->format('Y-m');
+            $monthNum  = (int) $mDate->format('n');
+            $bulanNama = $bulanIndo[$monthNum];
+            $tahun     = $mDate->format('Y');
+
+            $monthAbsensiBySiswa = ($absensiGrouped->get($ym) ?? collect())->groupBy('id_siswa');
+
+            $rows = [];
+            foreach ($siswaList as $idx => $siswa) {
+                $siswaAbsensi = ($monthAbsensiBySiswa->get($siswa->id_siswa) ?? collect())
+                    ->keyBy(fn ($a) => (int) Carbon::parse($a->tanggal)->format('j'));
+
+                $days = [];
+                $sCount = 0;
+                $iCount = 0;
+                $aCount = 0;
+
+                for ($d = 1; $d <= 31; $d++) {
+                    $rec = $siswaAbsensi->get($d);
+                    if (!$rec) {
+                        $days[] = '';
+                        continue;
+                    }
+
+                    $st = strtolower((string) $rec->status);
+                    if ($st === 'hadir') {
+                        $days[] = '.';
+                    } elseif ($st === 'izin') {
+                        $days[] = 'I';
+                        $iCount++;
+                    } elseif ($st === 'sakit') {
+                        $days[] = 'S';
+                        $sCount++;
+                    } elseif ($st === 'alpha') {
+                        $days[] = 'A';
+                        $aCount++;
+                    } else {
+                        $days[] = '';
+                    }
+                }
+
+                $jkRaw = strtolower(trim((string) ($siswa->jenis_kelamin ?? '')));
+                $lp = ($jkRaw === 'l' || str_contains($jkRaw, 'laki'))
+                    ? 'L'
+                    : (($jkRaw === 'p' || str_contains($jkRaw, 'perempuan')) ? 'P' : '-');
+
+                $rows[] = [
+                    'no'   => $idx + 1,
+                    'nama' => $siswa->nama,
+                    'lp'   => $lp,
+                    'days' => $days,
+                    's'    => $sCount,
+                    'i'    => $iCount,
+                    'a'    => $aCount,
+                    'ket'  => '',
+                ];
+            }
+
+            $months[] = [
+                'ym'          => $ym,
+                'bulan_nama'  => $bulanNama,
+                'bulan_upper' => strtoupper($bulanNama),
+                'tahun'       => $tahun,
+                'sheet_name'  => $bulanNama . ' ' . $tahun,
+                'rows'        => $rows,
+            ];
+        }
+
+        return $months;
+    }
+
+    /**
+     * Data Rekap Absensi Bulanan (matriks tanggal 1-31 per siswa) untuk Export PDF & Excel
+     */
+    public function rekapBulanan(Request $request)
+    {
+        $mulaiYm   = trim((string) $request->input('bulan_mulai', ''));
+        $selesaiYm = trim((string) $request->input('bulan_selesai', ''));
+
+        if (preg_match('/^(\d{4})-(\d{2})$/', $mulaiYm, $m1) && preg_match('/^(\d{4})-(\d{2})$/', $selesaiYm, $m2)) {
+            $startDate = Carbon::createFromDate((int) $m1[1], max(1, min(12, (int) $m1[2])), 1);
+            $endDate   = Carbon::createFromDate((int) $m2[1], max(1, min(12, (int) $m2[2])), 1);
+            $months    = $this->buildMonthlyRecapData($startDate, $endDate);
+        } elseif ($request->filled('bulan') && $request->filled('tahun')) {
+            $bulan  = max(1, min(12, (int) $request->input('bulan')));
+            $tahun  = max(2000, min(2100, (int) $request->input('tahun')));
+            $date   = Carbon::createFromDate($tahun, $bulan, 1);
+            $months = $this->buildMonthlyRecapData($date, $date);
+        } else {
+            $semesterOptions = $this->getSemesterOptions();
+            [$tanggalMulai, $tanggalSelesai] = $this->resolveRentangRiwayat($request, $semesterOptions);
+            $months = $this->buildMonthlyRecapData(Carbon::parse($tanggalMulai), Carbon::parse($tanggalSelesai));
+        }
+
+        return response()->json([
+            'success' => true,
+            'months'  => $months,
+        ]);
+    }
+
+    /**
      * Tampilkan halaman Riwayat Penjemputan Pulang Siswa (terpisah dari Riwayat Presensi)
      */
     public function riwayatPenjemputan(Request $request)

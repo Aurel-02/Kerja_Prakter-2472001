@@ -130,14 +130,7 @@
       <p class="text-center mb-4">
         Berbagai fasilitas lengkap untuk mendukung tumbuh kembang dan kenyamanan belajar anak.
       </p>
-      <div class="fasilitas-grid">
-        @foreach($fasilitas as $item)
-        <div class="fasilitas-item">
-          <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" class="img-fluid fasilitas-img-placeholder">
-          <div class="fasilitas-overlay"><span>{{ $item->judul }}</span></div>
-        </div>
-        @endforeach
-      </div>
+      @include('partials.fasilitas-grid', ['fasilitas' => $fasilitas])
     </div>
   </section>
   @endif

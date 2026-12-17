@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <!-- Kartu Terpadu: Filter + Ringkasan + Export + Tabel Riwayat Presensi -->
+  <!-- Kartu Terpadu: Filter + Ringkasan + Export + Tabel -->
   <div class="admin-card">
     <form id="formFilterRiwayat" action="{{ route($routePrefix . '.riwayat-presensi') }}" method="GET" class="row align-items-end pb-3 mb-3" style="gap: 10px 0; border-bottom: 1px solid #f1f5f9;">
       <div class="col-lg-3 col-sm-6">
@@ -76,13 +76,19 @@
         <span>Alpha: <strong id="badgeTotalAlpha" style="color: #1e293b;">{{ $totalAlpha }}</strong></span>
       </div>
 
-      <div class="dropdown">
-        <button class="btn btn-success dropdown-toggle font-weight-bold" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px; font-size: 12.5px; padding: 6px 14px;">
-          Export
+      <div class="d-flex align-items-center" style="gap: 8px;">
+        <button type="button" class="btn btn-outline-success font-weight-bold" data-toggle="modal" data-target="#modalRekapBulanan" style="border-radius: 8px; font-size: 12.5px; padding: 6px 14px;">
+          Unduh Rekap Bulanan
         </button>
-        <div class="dropdown-menu dropdown-menu-right shadow-sm" style="border-radius: 10px;">
-          <a class="dropdown-item btn-export-excel" href="#">Export Excel (.xlsx)</a>
-          <a class="dropdown-item btn-export-pdf" href="#">Export PDF (.pdf)</a>
+
+        <div class="dropdown">
+          <button class="btn btn-success dropdown-toggle font-weight-bold" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px; font-size: 12.5px; padding: 6px 14px;">
+            Export
+          </button>
+          <div class="dropdown-menu dropdown-menu-right shadow-sm" style="border-radius: 10px;">
+            <a class="dropdown-item btn-export-excel" href="#">Export Excel (.xlsx)</a>
+            <a class="dropdown-item btn-export-pdf" href="#">Export PDF (.pdf)</a>
+          </div>
         </div>
       </div>
     </div>
@@ -108,11 +114,11 @@
               data-keterangan="{{ $item->status === 'hadir' ? '-' : ($item->keterangan ?: '-') }}"
             >
               <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
-              <td style="font-weight: 600; color: #334155; font-size: 12.5px;">
+              <td style="color: #334155; font-size: 13px;">
                 {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d M Y') }}
               </td>
               <td>
-                <div style="font-weight: 700; color: #1e293b; font-size: 13px;">{{ $item->siswa->nama ?? '-' }}</div>
+                <div style="color: #334155; font-size: 13px;">{{ $item->siswa->nama ?? '-' }}</div>
                 <div style="font-size: 11px; color: #64748b;">NIS: {{ $item->siswa->nis ?? '-' }}</div>
               </td>
               <td style="text-align: center;">
@@ -136,9 +142,50 @@
     </div>
   </div>
 
+  <!-- Modal Export Rekap Bulanan -->
+  <div class="modal fade" id="modalRekapBulanan" tabindex="-1" role="dialog" aria-labelledby="modalRekapBulananLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="border-radius: 12px; border: 1px solid #e2e8f0;">
+        <div class="modal-header" style="border-bottom: 1px solid #f1f5f9;">
+          <h5 class="modal-title font-weight-bold" id="modalRekapBulananLabel" style="font-size: 16px; color: #1e293b;">
+            Export Rekap Bulanan
+          </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="row" style="gap: 12px 0;">
+            <div class="col-sm-6">
+              <label for="inputBulanMulaiRekap" style="font-size: 13px; font-weight: 700; color: #475569;">Dari Bulan</label>
+              <input type="month" id="inputBulanMulaiRekap" class="form-control" value="{{ now()->format('Y-m') }}" required style="border-radius: 8px; font-size: 13.5px;">
+            </div>
+            <div class="col-sm-6">
+              <label for="inputBulanSelesaiRekap" style="font-size: 13px; font-weight: 700; color: #475569;">Sampai Bulan</label>
+              <input type="month" id="inputBulanSelesaiRekap" class="form-control" value="{{ now()->format('Y-m') }}" required style="border-radius: 8px; font-size: 13.5px;">
+            </div>
+          </div>
+          <small class="text-muted d-block mt-2" style="font-size: 12px;">
+            Setiap bulan akan dicetak pada halaman PDF / sheet Excel terpisah.
+          </small>
+        </div>
+        <div class="modal-footer" style="border-top: 1px solid #f1f5f9; gap: 8px;">
+          <button type="button" class="btn btn-outline-secondary font-weight-bold" data-dismiss="modal" style="border-radius: 8px; font-size: 13px;">Batal</button>
+          <button type="button" id="btnModalRekapPdf" class="btn btn-danger font-weight-bold" style="border-radius: 8px; font-size: 13px;">
+            Export PDF
+          </button>
+          <button type="button" id="btnModalRekapExcel" class="btn btn-success font-weight-bold" style="border-radius: 8px; font-size: 13px;">
+            Export Excel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 @endsection
 
 @section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
   $(document).ready(function() {
     const serverMulai = '{{ $tanggalMulai }}';
@@ -239,7 +286,7 @@
       refreshStatusBadges();
     });
 
-    if (typeof window.attachDtExport === 'function') {
+    if (dtRiwayat && typeof window.attachDtExport === 'function') {
       window.attachDtExport(dtRiwayat, {
         title: 'Daftar Hadir TK Harapan Bunda ({{ $tanggalMulai }} s.d. {{ $tanggalSelesai }})',
         filename: 'Daftar_Hadir_TK_Harapan_Bunda_{{ $tanggalMulai }}_{{ $tanggalSelesai }}',
@@ -389,6 +436,345 @@
         }
       });
     }
+
+    const routeRekapBulanan = "{{ route($routePrefix . '.riwayat-presensi.rekap-bulanan') }}";
+
+    function buildRekapFilename(months, ext) {
+      const first = months[0];
+      const last = months[months.length - 1];
+      if (months.length === 1) {
+        return 'Rekap_Absensi_Bulanan_' + first.bulan_nama + '_' + first.tahun + '.' + ext;
+      }
+      return 'Rekap_Absensi_Bulanan_' + first.bulan_nama + '_' + first.tahun + '_sd_' + last.bulan_nama + '_' + last.tahun + '.' + ext;
+    }
+
+    function fetchRekapBulananByMonthInput() {
+      const mulai = ($('#inputBulanMulaiRekap').val() || '').trim();
+      const selesai = ($('#inputBulanSelesaiRekap').val() || '').trim();
+      const ymPattern = /^\d{4}-\d{2}$/;
+      if (!ymPattern.test(mulai) || !ymPattern.test(selesai)) {
+        return Promise.reject(new Error('Silakan pilih rentang Dari Bulan dan Sampai Bulan terlebih dahulu.'));
+      }
+      const url = routeRekapBulanan
+        + '?bulan_mulai=' + encodeURIComponent(mulai)
+        + '&bulan_selesai=' + encodeURIComponent(selesai);
+
+      return fetch(url, { headers: { 'Accept': 'application/json' } })
+        .then(function (res) {
+          if (!res.ok) throw new Error('Gagal mengambil data rekap bulanan.');
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || !data.success || !Array.isArray(data.months) || data.months.length === 0) {
+            throw new Error('Data rekap bulanan tidak tersedia.');
+          }
+          return data.months;
+        });
+    }
+
+    function exportRekapBulananPdf(months) {
+      if (typeof window.pdfMake === 'undefined') {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Library PDF belum termuat. Periksa koneksi internet.', 'error');
+        }
+        return;
+      }
+
+      const content = [];
+      const dayWidths = [];
+      for (let d = 1; d <= 31; d++) dayWidths.push(14);
+
+      months.forEach(function (m, pageIdx) {
+        const headerRow1 = [
+          { text: 'NO', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
+          { text: 'NAMA', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
+          { text: 'L/P', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
+          { text: 'TANGGAL', colSpan: 31, style: 'rekapTh', alignment: 'center' }
+        ];
+        for (let i = 0; i < 30; i++) headerRow1.push({});
+        headerRow1.push(
+          { text: 'S', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
+          { text: 'I', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
+          { text: 'A', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
+          { text: 'Ket', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] }
+        );
+
+        const headerRow2 = [{}, {}, {}];
+        for (let d = 1; d <= 31; d++) {
+          headerRow2.push({ text: String(d), style: 'rekapDayTh', alignment: 'center' });
+        }
+        headerRow2.push({}, {}, {}, {});
+
+        const tableBody = [headerRow1, headerRow2];
+
+        (m.rows || []).forEach(function (r) {
+          const rowCells = [
+            { text: String(r.no), style: 'rekapTd', alignment: 'center' },
+            { text: r.nama || '-', style: 'rekapTd', alignment: 'left' },
+            { text: r.lp || '-', style: 'rekapTd', alignment: 'center' }
+          ];
+          (r.days || []).forEach(function (mark) {
+            rowCells.push({
+              text: mark || '',
+              style: mark === '.' ? 'rekapDotTd' : 'rekapTd',
+              alignment: 'center'
+            });
+          });
+          rowCells.push(
+            { text: String(r.s ?? 0), style: 'rekapTd', alignment: 'center' },
+            { text: String(r.i ?? 0), style: 'rekapTd', alignment: 'center' },
+            { text: String(r.a ?? 0), style: 'rekapTd', alignment: 'center' },
+            { text: '', style: 'rekapTd', alignment: 'left' }
+          );
+          tableBody.push(rowCells);
+        });
+
+        content.push({
+          text: 'TAMAN KANAK-KANAK HARAPAN BUNDA',
+          style: 'rekapTitle',
+          pageBreak: pageIdx > 0 ? 'before' : undefined
+        });
+
+        content.push({
+          columns: [
+            { text: 'BULAN : ' + m.bulan_upper, style: 'rekapMeta', alignment: 'left' },
+            { text: 'TAHUN : ' + m.tahun, style: 'rekapMeta', alignment: 'right' }
+          ],
+          margin: [0, 0, 0, 6]
+        });
+
+        content.push({
+          table: {
+            headerRows: 2,
+            widths: [18, 108, 20].concat(dayWidths, [16, 16, 16, '*']),
+            body: tableBody
+          },
+          layout: {
+            fillColor: function () { return null; },
+            hLineWidth: function () { return 0.6; },
+            vLineWidth: function () { return 0.6; },
+            hLineColor: function () { return '#000000'; },
+            vLineColor: function () { return '#000000'; },
+            paddingLeft: function (i) { return (i === 1 || i === 37) ? 3 : 0.5; },
+            paddingRight: function (i) { return (i === 1 || i === 37) ? 3 : 0.5; },
+            paddingTop: function () { return 2.5; },
+            paddingBottom: function () { return 2.5; }
+          }
+        });
+      });
+
+      const docDefinition = {
+        pageOrientation: 'landscape',
+        pageSize: 'A4',
+        pageMargins: [18, 22, 18, 22],
+        content: content,
+        styles: {
+          rekapTitle: { fontSize: 12, bold: true, color: '#000000', alignment: 'center', margin: [0, 0, 0, 6] },
+          rekapMeta: { fontSize: 9.5, bold: true, color: '#000000' },
+          rekapTh: { fontSize: 8, bold: true, color: '#000000' },
+          rekapDayTh: { fontSize: 7, bold: true, color: '#000000' },
+          rekapTd: { fontSize: 7.5, color: '#000000' },
+          rekapDotTd: { fontSize: 9, bold: true, color: '#000000', lineHeight: 0.85 }
+        }
+      };
+
+      window.pdfMake.createPdf(docDefinition).download(buildRekapFilename(months, 'pdf'));
+    }
+
+    async function exportRekapBulananExcel(months) {
+      if (typeof window.ExcelJS === 'undefined') {
+        if (typeof window.showToast === 'function') {
+          window.showToast('Library Excel belum termuat. Periksa koneksi internet.', 'error');
+        }
+        return;
+      }
+
+      const workbook = new window.ExcelJS.Workbook();
+      const usedSheetNames = {};
+
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FF000000' } },
+        left: { style: 'thin', color: { argb: 'FF000000' } },
+        bottom: { style: 'thin', color: { argb: 'FF000000' } },
+        right: { style: 'thin', color: { argb: 'FF000000' } }
+      };
+
+      months.forEach(function (m) {
+        const baseName = String(m.sheet_name || m.ym || 'Rekap').replace(/[\\/?*\[\]:]/g, '-').trim().slice(0, 31) || 'Rekap';
+        let sheetName = baseName;
+        let suffix = 2;
+        while (usedSheetNames[sheetName]) {
+          const tag = ' (' + suffix + ')';
+          sheetName = baseName.slice(0, 31 - tag.length) + tag;
+          suffix++;
+        }
+        usedSheetNames[sheetName] = true;
+
+        const sheet = workbook.addWorksheet(sheetName, {
+          pageSetup: {
+            paperSize: 9,
+            orientation: 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 }
+          }
+        });
+
+        // Baris 1: Judul Tengah
+        sheet.getCell('A1').value = 'TAMAN KANAK-KANAK HARAPAN BUNDA';
+        sheet.mergeCells('A1:AL1');
+        sheet.getRow(1).height = 22;
+        sheet.getCell('A1').font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF000000' } };
+        sheet.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+        // Baris 2: Info Bulan & Tahun
+        sheet.getCell('A2').value = 'BULAN : ' + m.bulan_upper;
+        sheet.mergeCells('A2:F2');
+        sheet.getCell('A2').font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF000000' } };
+        sheet.getCell('A2').alignment = { horizontal: 'left', vertical: 'middle' };
+
+        sheet.getCell('AG2').value = 'TAHUN : ' + m.tahun;
+        sheet.mergeCells('AG2:AL2');
+        sheet.getCell('AG2').font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF000000' } };
+        sheet.getCell('AG2').alignment = { horizontal: 'right', vertical: 'middle' };
+        sheet.getRow(2).height = 18;
+
+        sheet.getRow(3).height = 8;
+
+        // Baris 4 & 5: Header Tabel 2 Baris
+        const row4 = sheet.getRow(4);
+        const row5 = sheet.getRow(5);
+        row4.height = 18;
+        row5.height = 16;
+
+        row4.getCell(1).value = 'NO';
+        row4.getCell(2).value = 'NAMA';
+        row4.getCell(3).value = 'L/P';
+        row4.getCell(4).value = 'TANGGAL';
+        for (let d = 1; d <= 31; d++) {
+          row5.getCell(3 + d).value = d;
+        }
+        row4.getCell(35).value = 'S';
+        row4.getCell(36).value = 'I';
+        row4.getCell(37).value = 'A';
+        row4.getCell(38).value = 'Ket';
+
+        sheet.mergeCells('A4:A5');
+        sheet.mergeCells('B4:B5');
+        sheet.mergeCells('C4:C5');
+        sheet.mergeCells('D4:AH4');
+        sheet.mergeCells('AI4:AI5');
+        sheet.mergeCells('AJ4:AJ5');
+        sheet.mergeCells('AK4:AK5');
+        sheet.mergeCells('AL4:AL5');
+
+        for (let rIdx = 4; rIdx <= 5; rIdx++) {
+          const row = sheet.getRow(rIdx);
+          for (let c = 1; c <= 38; c++) {
+            const cell = row.getCell(c);
+            cell.font = { name: 'Arial', size: rIdx === 5 ? 8 : 9, bold: true, color: { argb: 'FF000000' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+        }
+
+        // Baris Data Siswa
+        (m.rows || []).forEach(function (r, idx) {
+          const rowNum = 6 + idx;
+          const row = sheet.getRow(rowNum);
+          row.height = 18;
+
+          const values = [
+            r.no,
+            r.nama || '-',
+            r.lp || '-',
+            ...(r.days || []),
+            r.s ?? 0,
+            r.i ?? 0,
+            r.a ?? 0,
+            ''
+          ];
+
+          for (let c = 1; c <= 38; c++) {
+            const val = values[c - 1];
+            const cell = row.getCell(c);
+            cell.value = val !== undefined && val !== null ? val : '';
+            cell.font = {
+              name: 'Arial',
+              size: val === '.' ? 11 : 9,
+              bold: val === '.',
+              color: { argb: 'FF000000' }
+            };
+            cell.alignment = {
+              horizontal: (c === 2 || c === 38) ? 'left' : 'center',
+              vertical: 'middle'
+            };
+            cell.border = thinBorder;
+          }
+        });
+
+        // Lebar kolom
+        const colWidths = [4.5, 28, 5];
+        for (let d = 1; d <= 31; d++) colWidths.push(3.2);
+        colWidths.push(4, 4, 4, 22);
+        colWidths.forEach(function (w, idx) {
+          sheet.getColumn(idx + 1).width = w;
+        });
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = buildRekapFilename(months, 'xlsx');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    $('#btnModalRekapPdf').on('click', function () {
+      const btn = $(this);
+      const originalText = btn.text();
+      btn.prop('disabled', true).text('Memproses...');
+
+      fetchRekapBulananByMonthInput()
+        .then(function (months) {
+          exportRekapBulananPdf(months);
+          $('#modalRekapBulanan').modal('hide');
+        })
+        .catch(function (err) {
+          if (typeof window.showToast === 'function') {
+            window.showToast(err.message || 'Gagal membuat rekap bulanan PDF.', 'error');
+          }
+        })
+        .finally(function () {
+          btn.prop('disabled', false).text(originalText);
+        });
+    });
+
+    $('#btnModalRekapExcel').on('click', function () {
+      const btn = $(this);
+      const originalText = btn.text();
+      btn.prop('disabled', true).text('Memproses...');
+
+      fetchRekapBulananByMonthInput()
+        .then(function (months) {
+          return exportRekapBulananExcel(months).then(function () {
+            $('#modalRekapBulanan').modal('hide');
+          });
+        })
+        .catch(function (err) {
+          if (typeof window.showToast === 'function') {
+            window.showToast(err.message || 'Gagal membuat rekap bulanan Excel.', 'error');
+          }
+        })
+        .finally(function () {
+          btn.prop('disabled', false).text(originalText);
+        });
+    });
   });
 </script>
 @endsection

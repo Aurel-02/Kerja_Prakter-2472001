@@ -21,7 +21,7 @@
   <!-- font awesome stylesheet -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
   <!-- Custom styles for this template -->
-  <link href="{{ asset('adward/css/style.css') }}?v=3" rel="stylesheet" />
+  <link href="{{ asset('adward/css/style.css') }}?v=4" rel="stylesheet" />
   <!-- responsive style -->
   <link href="{{ asset('adward/css/responsive.css') }}" rel="stylesheet" />
   @yield('styles')

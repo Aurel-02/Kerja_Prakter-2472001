@@ -298,6 +298,7 @@ table.custom-table.dataTable td.dt-type-date div.dt-column-header {
   justify-content: flex-start !important;
 }
 
+.custom-table tbody td,
 .custom-table tbody td *:not(.badge-pill):not(.btn-view-qr):not(i):not(.fas):not(.fa-solid):not(.far):not(.fab) {
   font-weight: 400 !important;
 }

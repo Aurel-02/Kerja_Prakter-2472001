@@ -369,47 +369,32 @@ nav.navbar {
 
 .fasilitas-item {
   position: relative;
-  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
   cursor: pointer;
 }
 
 .fasilitas-item img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
   object-fit: cover;
-  transition: transform 0.4s ease;
   display: block;
 }
 
-.fasilitas-item:hover img {
-  transform: scale(1.07);
-}
-
-.fasilitas-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(15, 23, 42, 0.82) 0%, rgba(22, 163, 74, 0.22) 40%, transparent 65%);
-  display: flex;
-  align-items: flex-end;
-  padding: 16px;
-  opacity: 1;
-  transition: background 0.3s ease;
-}
-
-.fasilitas-item:hover .fasilitas-overlay {
-  background: linear-gradient(to top, rgba(22, 163, 74, 0.88) 0%, rgba(22, 163, 74, 0.25) 45%, transparent 70%);
-}
-
-.fasilitas-overlay span {
-  color: #ffffff;
-  font-size: 15px;
+.fasilitas-caption {
+  padding: 12px 14px;
+  background: #ffffff;
+  text-align: center;
+  font-size: 14px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  color: #1e293b;
+  line-height: 1.4;
 }
 
 
@@ -434,7 +419,8 @@ nav.navbar {
 
 .fasilitas-img-placeholder {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
   object-fit: cover;
   display: block;
 }
@@ -443,11 +429,6 @@ nav.navbar {
 .fasilitas-img-placeholder:not([src]) {
   background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
   min-height: 200px;
-}
-
-.fasilitas-item:has(.fasilitas-img-placeholder[src=""]) .fasilitas-overlay {
-  opacity: 1;
-  background: linear-gradient(to top, rgba(37, 211, 102, 0.85) 0%, transparent 70%);
 }
 
 
@@ -661,90 +642,50 @@ nav.navbar {
 .galeri-masonry-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: 230px;
+  grid-auto-rows: auto;
   gap: 16px;
-}
-
-.galeri-item-wide {
-  grid-column: span 2;
-}
-
-.galeri-item-tall {
-  grid-row: span 2;
 }
 
 .galeri-item {
   position: relative;
-  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
 }
 
 .galeri-img-wrap {
   width: 100%;
-  height: 100%;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
 }
 
 .galeri-img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
   object-fit: cover;
   object-position: center;
   display: block;
-  transition: transform 0.4s ease;
 }
 
-.galeri-item:hover .galeri-img {
-  transform: scale(1.07);
-}
-
-.galeri-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(37, 211, 102, 0.88) 0%, transparent 60%);
-  display: flex;
-  align-items: flex-end;
-  padding: 16px;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.galeri-item:hover .galeri-overlay {
-  opacity: 1;
-}
-
-.galeri-overlay-content {
-  transform: translateY(10px);
-  transition: transform 0.35s ease;
-}
-
-.galeri-item:hover .galeri-overlay-content {
-  transform: translateY(0);
-}
-
-.galeri-zoom-icon {
-  font-size: 1.2rem;
-  color: rgba(255, 255, 255, 0.85);
-  display: block;
-  margin-bottom: 4px;
+.galeri-caption-bar {
+  padding: 12px 14px;
+  background: #ffffff;
+  text-align: center;
 }
 
 .galeri-img-title {
-  color: #ffffff;
+  color: #1e293b;
   font-size: 14px;
   font-weight: 700;
-  margin: 0 0 2px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.galeri-img-tag {
-  color: rgba(255, 255, 255, 0.80);
-  font-size: 12px;
-  font-weight: 500;
+  margin: 0;
+  line-height: 1.4;
 }
 
 /* Lightbox */
@@ -832,30 +773,20 @@ nav.navbar {
 @media (max-width: 991px) {
   .galeri-masonry-grid {
     grid-template-columns: repeat(2, 1fr);
-    grid-auto-rows: 200px;
+    grid-auto-rows: auto;
   }
 }
 
 @media (max-width: 576px) {
   .galeri-masonry-grid {
     grid-template-columns: repeat(2, 1fr);
-    grid-auto-rows: 160px;
+    grid-auto-rows: auto;
     gap: 10px;
-  }
-
-  .galeri-item-wide,
-  .galeri-item-tall {
-    grid-column: span 1;
-    grid-row: span 1;
   }
 
   .galeri-filter-btn {
     font-size: 11px;
     padding: 6px 12px;
-  }
-
-  .galeri-overlay {
-    opacity: 1;
   }
 }
 

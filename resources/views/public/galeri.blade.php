@@ -49,15 +49,11 @@
               $cat = strtolower($item->kategori ?? 'kegiatan');
               $filterCat = (str_contains($cat, 'prestasi') || str_contains($cat, 'lomba')) ? 'prestasi' : 'kegiatan';
             @endphp
-            <div class="galeri-item" data-category="{{ $filterCat }}">
+            <div class="galeri-item" data-category="{{ $filterCat }}" data-deskripsi="{{ $item->deskripsi ?: 'Tidak ada deskripsi tambahan.' }}">
               <div class="galeri-img-wrap">
                 <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" class="galeri-img">
-                <div class="galeri-overlay">
-                  <div class="galeri-overlay-content">
-                    <i class="fa fa-search-plus galeri-zoom-icon"></i>
-                    <h5 class="galeri-img-title">{{ $item->judul }}</h5>
-                    <span class="galeri-img-tag">{{ $item->kategori ?? 'Dokumentasi' }}</span>
-                  </div>
+                <div class="galeri-caption-bar">
+                  <h5 class="galeri-img-title">{{ $item->judul }}</h5>
                 </div>
               </div>
             </div>
@@ -139,16 +135,23 @@
       visible = Array.from(galeriItems).filter(function (i) { return i.style.display !== 'none'; });
     }
 
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
     function showLightbox(idx) {
       refreshVisible();
       currentIdx = (idx + visible.length) % visible.length;
       var item   = visible[currentIdx];
       var img    = item.querySelector('.galeri-img');
       var title  = item.querySelector('.galeri-img-title').textContent;
-      var tag    = item.querySelector('.galeri-img-tag').textContent;
+      var deskripsi = item.getAttribute('data-deskripsi') || '-';
       lbImg.src  = img.src;
       lbImg.alt  = img.alt;
-      lbCaption.innerHTML = '<strong>' + title + '</strong>&ensp;<span style="color:#fec913;">' + tag + '</span>';
+      lbCaption.innerHTML = '<div style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">' + escapeHtml(title) + '</div>' +
+        '<div style="font-size: 13.5px; color: #e2e8f0; max-width: 680px; margin: 0 auto; line-height: 1.5;">' + escapeHtml(deskripsi) + '</div>';
       overlay.classList.add('active');
       document.body.style.overflow = 'hidden';
     }

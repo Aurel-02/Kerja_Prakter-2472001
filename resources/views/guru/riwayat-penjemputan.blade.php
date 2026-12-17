@@ -96,23 +96,23 @@
               data-petugas="{{ $item->user->nama ?? '-' }}"
             >
               <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
-              <td style="font-weight: 600; color: #334155; font-size: 12.5px;">
+              <td style="color: #334155; font-size: 13px;">
                 {{ \Carbon\Carbon::parse($item->waktu)->translatedFormat('d M Y') }}
               </td>
-              <td style="text-align: center; font-size: 12.5px; font-weight: 600; color: #334155;">
+              <td style="color: #334155; font-size: 13px;">
                 {{ \Carbon\Carbon::parse($item->waktu)->format('H:i') }} WIB
               </td>
               <td>
-                <div style="font-weight: 700; color: #1e293b; font-size: 13px;">{{ $item->siswa->nama ?? '-' }}</div>
+                <div style="color: #334155; font-size: 13px;">{{ $item->siswa->nama ?? '-' }}</div>
                 <div style="font-size: 11px; color: #64748b;">NIS: {{ $item->siswa->nis ?? '-' }}</div>
               </td>
-              <td style="font-weight: 600; color: #1e293b; font-size: 12.5px;">
+              <td style="color: #334155; font-size: 13px;">
                 {{ $item->orangTua->nama ?? '-' }}
               </td>
-              <td class="text-muted" style="font-size: 12px;">
+              <td style="color: #334155; font-size: 13px;">
                 {{ $item->keterangan ?? '-' }}
               </td>
-              <td class="text-muted" style="font-size: 12px;">
+              <td style="color: #334155; font-size: 13px;">
                 {{ $item->user->nama ?? '-' }}
               </td>
             </tr>
