@@ -2,6 +2,22 @@
 
 @section('title', 'Data Siswa - Admin TK Harapan Bunda')
 
+@section('styles')
+<style>
+  .siswa-filter-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .dt-search label {
+    margin-bottom: 0;
+  }
+</style>
+@endsection
+
 @section('content')
 
   <div class="d-flex justify-content-between align-items-center flex-wrap" style="margin-bottom: 22px; gap: 12px;">
@@ -15,6 +31,16 @@
   </div>
 
   <div class="admin-card">
+    <div id="siswaTahunAjaranFilterWrap" class="siswa-filter-wrap">
+      <span>Tahun Ajaran:</span>
+      <select id="filterSiswaTahunAjaran" class="dt-input">
+        <option value="all">Semua</option>
+        @foreach($tahunAjaranOptions ?? [] as $ta)
+          <option value="{{ $ta }}">{{ $ta }}</option>
+        @endforeach
+      </select>
+    </div>
+
     <div class="table-responsive" style="margin: 0 -8px;">
       <table id="tableSiswa" class="custom-table" style="width:100%">
         <thead>
@@ -32,7 +58,7 @@
         </thead>
         <tbody>
           @forelse($siswaList as $index => $s)
-          <tr>
+          <tr data-tahun-ajaran="{{ trim((string) ($s->tahun_ajaran ?: '2026/2027')) }}">
             <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
             <td>
               <div style="color: #334155; font-size: 13px;">{{ $s->nama }}</div>
@@ -462,6 +488,14 @@
   }
 
   $(document).ready(function() {
+    let activeTahunAjaran = 'all';
+    $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+      if (!settings || !settings.nTable || settings.nTable.id !== 'tableSiswa') return true;
+      if (activeTahunAjaran === 'all') return true;
+      const tr = new $.fn.dataTable.Api(settings).row(dataIndex).node();
+      return tr && String(tr.getAttribute('data-tahun-ajaran') || '') === activeTahunAjaran;
+    });
+
     const table = $('#tableSiswa').DataTable({
       language: {
         search: 'Cari:',
@@ -477,13 +511,49 @@
         { orderable: false, targets: [0, 4, 8] }
       ],
       pageLength: 10,
-      order: [[1, 'asc']]
+      order: [[1, 'asc']],
+      initComplete: function() {
+        const $searchWrap = $('#tableSiswa_wrapper').find('.dt-search, .dataTables_filter').first();
+        if ($searchWrap.length) {
+          $searchWrap.css({ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' });
+          $('#siswaTahunAjaranFilterWrap').prependTo($searchWrap);
+        }
+      }
+    });
+
+    function renumberVisibleSiswa() {
+      table.rows({ search: 'applied', order: 'applied' }).nodes().toArray().forEach(function(tr, idx) {
+        const firstTd = tr.querySelector('td');
+        if (firstTd) firstTd.textContent = idx + 1;
+      });
+    }
+
+    table.on('order.dt search.dt draw.dt', renumberVisibleSiswa);
+    renumberVisibleSiswa();
+
+    $('#filterSiswaTahunAjaran').on('change', function() {
+      activeTahunAjaran = $(this).val() || 'all';
+      table.draw();
+    });
+
+    $('#modalTambahSiswa').on('show.bs.modal', function() {
+      if (activeTahunAjaran && activeTahunAjaran !== 'all') {
+        $(this).find('input[name="tahun_ajaran"]').val(activeTahunAjaran);
+      }
     });
 
     if (typeof window.attachDtExport === 'function') {
       window.attachDtExport(table, {
-        title: 'Data Siswa-Siswi TK Harapan Bunda',
-        filename: 'Data_Siswa_TK_Harapan_Bunda',
+        getTitle: function() {
+          return activeTahunAjaran !== 'all'
+            ? 'Data Siswa-Siswi TK Harapan Bunda (Tahun Ajaran ' + activeTahunAjaran + ')'
+            : 'Data Siswa-Siswi TK Harapan Bunda';
+        },
+        getFilename: function() {
+          return activeTahunAjaran !== 'all'
+            ? 'Data_Siswa_TK_Harapan_Bunda_' + activeTahunAjaran.replace(/[^a-zA-Z0-9]/g, '-')
+            : 'Data_Siswa_TK_Harapan_Bunda';
+        },
         columns: [0, 1, 2, 3, 5, 6, 7],
         orientation: 'landscape'
       });

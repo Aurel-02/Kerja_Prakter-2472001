@@ -17,14 +17,22 @@ class SiswaController extends Controller
             ->orderBy('nama', 'asc')
             ->get();
 
+        $tahunAjaranOptions = $siswaList
+            ->pluck('tahun_ajaran')
+            ->map(fn ($ta) => trim((string) ($ta ?: '2026/2027')))
+            ->filter()
+            ->unique()
+            ->sortDesc()
+            ->values();
+
         if (request()->routeIs('guru.*')) {
-            return view('guru.siswa', compact('siswaList'));
+            return view('guru.siswa', compact('siswaList', 'tahunAjaranOptions'));
         }
 
         $orangTuaList = OrangTuaWali::orderBy('nama', 'asc')->get();
         $nextNis = $this->generateUniqueNis();
 
-        return view('admin.siswa', compact('siswaList', 'orangTuaList', 'nextNis'));
+        return view('admin.siswa', compact('siswaList', 'orangTuaList', 'nextNis', 'tahunAjaranOptions'));
     }
 
     /**
