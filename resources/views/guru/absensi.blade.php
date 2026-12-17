@@ -1140,7 +1140,14 @@
       if (data.success && (data.items || data.data)) {
         const items = data.items || [data.data];
         $('#modalKonfirmasiPenjemputan').modal('hide');
-        setAlertBox(jemputAlertFeedback, '<i class="fa-solid fa-circle-check mr-1"></i> ' + data.message, 'success');
+
+        let feedbackHtml = '<i class="fa-solid fa-circle-check mr-1"></i> ' + escapeHtml(data.message);
+        if (data.wa_url) {
+          window.open(data.wa_url, '_blank', 'noopener');
+          feedbackHtml += ' <a href="' + escapeHtml(data.wa_url) + '" target="_blank" rel="noopener" class="btn btn-sm btn-success font-weight-bold ml-2" style="border-radius: 6px; padding: 2px 10px; font-size: 11.5px;"><i class="fa-brands fa-whatsapp mr-1"></i> Kirim Notifikasi WA</a>';
+        }
+
+        setAlertBox(jemputAlertFeedback, feedbackHtml, 'success');
         items.forEach(item => {
           removeWaitingItemFromDom(item.id_siswa);
           addRiwayatItemToDom(item);

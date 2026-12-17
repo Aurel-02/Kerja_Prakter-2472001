@@ -58,7 +58,7 @@ class AbsensiController extends Controller
             ->orderBy('waktu', 'desc')
             ->get();
 
-        $riwayatHariIni = Penjemputan::with(['siswa', 'orangTua'])
+        $riwayatHariIni = Penjemputan::with(['siswa.orangTua', 'orangTua'])
             ->whereDate('waktu', today())
             ->where('status', 'selesai')
             ->orderBy('waktu', 'desc')

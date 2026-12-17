@@ -17,12 +17,15 @@
       'borderColor' => '#15803d',
       'textColor' => '#ffffff',
       'extendedProps' => [
+        'id_kalender' => $item->id_kalender,
+        'date_iso' => $tgl ? $tgl->toDateString() : '',
         'tanggal_label' => $tgl ? $tgl->locale('id')->translatedFormat('l, d F Y') : '-',
         'tanggal_short' => $tgl ? $tgl->locale('id')->translatedFormat('d M Y') : '-',
         'tahun_ajaran' => $item->tahun_ajaran ?? '-',
         'semester' => $item->semester ? 'Semester ' . $item->semester : '-',
         'semester_num' => (string) ($item->semester ?? ''),
         'keterangan' => $item->keterangan ?: '-',
+        'raw_keterangan' => $item->keterangan ?? '',
       ],
     ];
   })->filter(fn ($e) => !empty($e['start']))->values();
@@ -264,7 +267,13 @@
       <div id="fullCalendarAkademik"></div>
       <div class="kal-legend-bar">
         <span style="width: 10px; height: 10px; border-radius: 50%; background: #16a34a; display: inline-block;"></span>
-        <span>Penanda hijau menunjukkan tanggal yang memiliki agenda kegiatan.</span>
+        <span>
+          @if(!empty($editable))
+            Penanda hijau menunjukkan tanggal yang memiliki agenda. Klik tanggal kosong untuk tambah agenda, atau klik agenda untuk ubah/hapus.
+          @else
+            Penanda hijau menunjukkan tanggal yang memiliki agenda kegiatan.
+          @endif
+        </span>
       </div>
     </div>
   </div>
@@ -288,12 +297,14 @@
             $tglItem = $item->tanggal ? \Carbon\Carbon::parse($item->tanggal) : null;
           @endphp
           <div class="kal-agenda-row"
+            data-id="{{ $item->id_kalender }}"
             data-date="{{ $tglItem ? $tglItem->toDateString() : '' }}"
             data-semester="{{ $item->semester ?? '' }}"
             data-title="{{ $item->judul_kegiatan }}"
             data-tanggal-label="{{ $tglItem ? $tglItem->locale('id')->translatedFormat('l, d F Y') : '-' }}"
             data-tahun="{{ $item->tahun_ajaran ?? '-' }}"
-            data-ket="{{ $item->keterangan ?: '-' }}">
+            data-ket="{{ $item->keterangan ?: '-' }}"
+            data-raw-ket="{{ $item->keterangan ?? '' }}">
             <div style="font-size: 11.5px; font-weight: 600; color: #16a34a; margin-bottom: 2px;">
               {{ $tglItem ? $tglItem->locale('id')->translatedFormat('d F Y') : '-' }}
             </div>
@@ -339,4 +350,5 @@
 <script>
   window.__kalenderEventsData = @json($kalenderEventsJson);
   window.__kalenderInitialDate = @json($initialKalenderDate);
+  window.__kalenderEditable = @json((bool) ($editable ?? false));
 </script>

@@ -290,71 +290,7 @@
 
     <!-- ================= TAB 4: KALENDER AKADEMIK ================= -->
     <div class="tab-pane fade {{ $activeTab === 'kalender' ? 'show active' : '' }}" id="tab-kalender" role="tabpanel" aria-labelledby="tab-kalender-link">
-        <div id="kalenderSemesterFilterWrap" class="kuri-filter-wrap">
-          <span>Semester:</span>
-          <select id="filterKalenderSemester" class="dt-input">
-            <option value="all">Semua</option>
-            <option value="1">Semester 1</option>
-            <option value="2">Semester 2</option>
-          </select>
-        </div>
-
-        <div class="table-responsive" style="margin: 0 -8px;">
-          <table id="tableKalender" class="custom-table" style="width:100%">
-            <thead>
-              <tr>
-                <th style="width: 50px; text-align: center;">No</th>
-                <th style="width: 170px;">Tanggal</th>
-                <th>Nama Kegiatan</th>
-                <th style="width: 120px;">Tahun Ajaran</th>
-                <th>Semester</th>
-                <th>Keterangan</th>
-                <th style="width: 120px; text-align: center;">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($kalenderList as $index => $item)
-              <tr data-semester="{{ $item->semester ?? '' }}">
-                <td class="text-muted" style="text-align: center;">{{ $index + 1 }}</td>
-                <td style="color: #334155; font-size: 13px;">
-                  {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->locale('id')->translatedFormat('d F Y') : '-' }}
-                </td>
-                <td style="color: #334155; font-size: 13px;">{{ $item->judul_kegiatan }}</td>
-                <td style="color: #334155; font-size: 13px;">{{ $item->tahun_ajaran }}</td>
-                <td style="color: #334155; font-size: 13px;">{{ $item->semester ?? '-' }}</td>
-                <td style="color: #334155; font-size: 13px;">{{ $item->keterangan ?? '-' }}</td>
-                <td style="text-align: center;">
-                  <div class="d-flex justify-content-center" style="gap: 6px;">
-                    <button type="button" class="btn btn-sm btn-outline-primary btn-edit-kalender"
-                      title="Ubah Agenda"
-                      style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;"
-                      data-id="{{ $item->id_kalender }}"
-                      data-judul="{{ $item->judul_kegiatan }}"
-                      data-tahun="{{ $item->tahun_ajaran }}"
-                      data-semester="{{ $item->semester }}"
-                      data-tanggal="{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') : '' }}"
-                      data-keterangan="{{ $item->keterangan }}"
-                      data-toggle="modal"
-                      data-target="#modalEditKalender">
-                      Edit
-                    </button>
-
-                    <form action="{{ route('admin.kalender.destroy', $item->id_kalender) }}" method="POST" data-confirm="Apakah Anda yakin ingin menghapus agenda {{ $item->judul_kegiatan }}?" style="display: inline;">
-                      @csrf
-                      @method('DELETE')
-                      <button type="submit" class="btn btn-sm btn-outline-danger"
-                        title="Hapus Agenda"
-                        style="border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600;">
-                        Hapus
-                      </button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
+      @include('partials.fullcalendar-akademik', ['kalenderList' => $kalenderList, 'editable' => true])
     </div>
 
     </div>
@@ -602,15 +538,6 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
-            <div class="text-center mb-3">
-              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
-                class="rounded-circle"
-                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
-              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
-                <i class="fas fa-user" style="font-size: 32px;"></i>
-              </div>
-            </div>
-
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Kegiatan / Agenda <span class="text-danger">*</span></label>
               <input type="text" name="judul_kegiatan" class="form-control" placeholder="Contoh: Hari Sumpah Pemuda / MPLS" required style="border-radius: 8px;">
@@ -662,15 +589,6 @@
             </button>
           </div>
           <div class="modal-body" style="padding: 20px 24px;">
-            <div class="text-center mb-3">
-              <img id="edit_guru_foto_img" src="" alt="Foto Guru"
-                class="rounded-circle"
-                style="width: 88px; height: 88px; object-fit: cover; object-position: top; border: 2px solid #e2e8f0; cursor: pointer; display: none;">
-              <div id="edit_guru_foto_empty" class="mx-auto rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 88px; height: 88px; background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0;">
-                <i class="fas fa-user" style="font-size: 32px;"></i>
-              </div>
-            </div>
-
             <div class="form-group mb-3">
               <label style="font-weight: 600; color: #475569; font-size: 13px;">Nama Kegiatan / Agenda <span class="text-danger">*</span></label>
               <input type="text" id="edit_kalender_judul" name="judul_kegiatan" class="form-control" required style="border-radius: 8px;">
@@ -706,9 +624,15 @@
     </div>
   </div>
 
+  <form id="formDeleteKalenderModal" action="" method="POST" data-confirm="" class="d-none">
+    @csrf
+    @method('DELETE')
+  </form>
+
 @endsection
 
 @section('scripts')
+@include('partials.fullcalendar-akademik-scripts')
 <script>
   $(document).ready(function() {
     function syncTabAddButton(tabKey) {
@@ -724,6 +648,9 @@
         try {
           $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
         } catch (err) {}
+        if (tabKey === 'kalender' && window.__fullCalendarAkademik) {
+          window.__fullCalendarAkademik.updateSize();
+        }
       }
     });
 
@@ -781,7 +708,11 @@
       $('#formEditKurikulum').attr('action', "{{ url('/admin/kurikulum') }}/" + id);
     });
 
-    $(document).on('click', '.btn-edit-kalender', function() {
+    $('#btnAddKalender').on('click', function() {
+      $('#modalTambahKalender').find('input[name="tanggal"]').val('');
+    });
+
+    $(document).on('click', '.btn-kal-modal-edit', function() {
       const id = $(this).attr('data-id');
       $('#edit_kalender_judul').val($(this).attr('data-judul') || '');
       $('#edit_kalender_tahun').val($(this).attr('data-tahun') || '');
@@ -789,6 +720,21 @@
       $('#edit_kalender_tanggal').val($(this).attr('data-tanggal') || '');
       $('#edit_kalender_keterangan').val($(this).attr('data-keterangan') || '');
       $('#formEditKalender').attr('action', "{{ url('/admin/kalender') }}/" + id);
+      $('#modalDetailAgendaKalender').one('hidden.bs.modal', function() {
+        $('#modalEditKalender').modal('show');
+      }).modal('hide');
+    });
+
+    $(document).on('click', '.btn-kal-modal-delete', function() {
+      const id = $(this).attr('data-id');
+      const judul = $(this).attr('data-judul') || 'agenda ini';
+      const $form = $('#formDeleteKalenderModal');
+      $form.attr('action', "{{ url('/admin/kalender') }}/" + id);
+      const confirmMsg = 'Apakah Anda yakin ingin menghapus agenda ' + judul + '?';
+      $form.attr('data-confirm', confirmMsg).data('confirm', confirmMsg);
+      $('#modalDetailAgendaKalender').one('hidden.bs.modal', function() {
+        $form.submit();
+      }).modal('hide');
     });
 
     $('#tableGuru').DataTable({
@@ -846,48 +792,6 @@
     $('#modalTambahKurikulum').on('show.bs.modal', function() {
       if (activeKurikulumKategori && activeKurikulumKategori !== 'all') {
         $(this).find('select[name="kategori"]').val(activeKurikulumKategori);
-      }
-    });
-
-    let activeKalenderSemester = 'all';
-    $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-      if (!settings || !settings.nTable || settings.nTable.id !== 'tableKalender') return true;
-      if (activeKalenderSemester === 'all') return true;
-      const tr = new $.fn.dataTable.Api(settings).row(dataIndex).node();
-      return tr && String(tr.getAttribute('data-semester') || '') === activeKalenderSemester;
-    });
-
-    const tableKalender = $('#tableKalender').DataTable({
-      language: {
-        search: 'Cari:',
-        lengthMenu: 'Tampilkan _MENU_ data',
-        info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
-        infoEmpty: 'Tidak ada data',
-        infoFiltered: '(difilter dari _MAX_ total data)',
-        paginate: { first: '«', last: '»', next: '›', previous: '‹' },
-        zeroRecords: 'Tidak ada agenda yang cocok',
-        emptyTable: 'Belum ada agenda kalender.'
-      },
-      columnDefs: [{ orderable: false, targets: [0, 6] }],
-      pageLength: 10,
-      order: [[1, 'asc']],
-      initComplete: function() {
-        const $searchWrap = $('#tableKalender_wrapper').find('.dt-search, .dataTables_filter').first();
-        if ($searchWrap.length) {
-          $searchWrap.css({ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' });
-          $('#kalenderSemesterFilterWrap').prependTo($searchWrap);
-        }
-      }
-    });
-
-    $('#filterKalenderSemester').on('change', function() {
-      activeKalenderSemester = $(this).val() || 'all';
-      tableKalender.draw();
-    });
-
-    $('#modalTambahKalender').on('show.bs.modal', function() {
-      if (activeKalenderSemester && activeKalenderSemester !== 'all') {
-        $(this).find('select[name="semester"]').val(activeKalenderSemester);
       }
     });
   });

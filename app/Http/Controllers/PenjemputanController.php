@@ -411,6 +411,102 @@ class PenjemputanController extends Controller
     }
 
     /**
+     * Normalisasi nomor telepon menjadi format 62... untuk tautan wa.me.
+     */
+    public static function normalizeWaPhone(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+        if (!$digits || strlen($digits) < 8) {
+            return null;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            return '62' . substr($digits, 1);
+        }
+
+        if (str_starts_with($digits, '8')) {
+            return '62' . $digits;
+        }
+
+        return $digits;
+    }
+
+    /**
+     * Susun tautan wa.me notifikasi penjemputan ke WhatsApp orang tua siswa.
+     *
+     * @param  iterable<int, Penjemputan>  $records
+     */
+    public static function buildPickupWaLinks(iterable $records): array
+    {
+        $items = collect($records)->filter(fn ($p) => $p instanceof Penjemputan);
+        if ($items->isEmpty()) {
+            return [];
+        }
+
+        $bulanIndo = [
+            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+        ];
+
+        $links = [];
+        $grouped = $items->groupBy(function (Penjemputan $p) {
+            $raw = $p->siswa?->orangTua?->no_telp ?: $p->orangTua?->no_telp;
+            return self::normalizeWaPhone($raw) ?: 'invalid';
+        });
+
+        foreach ($grouped as $waNumber => $group) {
+            if ($waNumber === 'invalid') {
+                continue;
+            }
+
+            /** @var Penjemputan $first */
+            $first = $group->first();
+            $namaOrtu = $first->siswa?->orangTua?->nama
+                ?? $first->orangTua?->nama
+                ?? 'Orang Tua / Wali';
+
+            $waktu = Carbon::parse($first->waktu);
+            $tanggalStr = $waktu->format('d') . ' ' . $bulanIndo[(int) $waktu->format('n')] . ' ' . $waktu->format('Y');
+            $jamStr = $waktu->format('H:i') . ' WIB';
+
+            $ket = trim((string) $first->keterangan);
+            $infoPenjemput = ($ket !== '' && $ket !== '-')
+                ? 'Diwakilkan / Keterangan: ' . $ket
+                : 'Dijemput oleh: ' . ($first->orangTua?->nama ?? $namaOrtu) . ' (Terverifikasi QR)';
+
+            if ($group->count() === 1) {
+                $namaSiswa = $first->siswa?->nama ?? 'Siswa';
+                $text = "Halo *{$namaOrtu}*,\n\n"
+                    . "Kami informasikan bahwa ananda *{$namaSiswa}* telah selesai dijemput pulang dari *TK Harapan Bunda*.\n\n"
+                    . "Tanggal: {$tanggalStr}\n"
+                    . "Waktu: {$jamStr}\n"
+                    . "{$infoPenjemput}\n\n"
+                    . "Terima kasih.";
+            } else {
+                $daftarAnak = $group
+                    ->map(fn (Penjemputan $p) => '- *' . ($p->siswa?->nama ?? 'Siswa') . '*')
+                    ->implode("\n");
+
+                $text = "Halo Bapak/Ibu *{$namaOrtu}*,\n\n"
+                    . "Kami informasikan bahwa putra/putri Anda berikut ini telah selesai dijemput pulang dari *TK Harapan Bunda*:\n"
+                    . "{$daftarAnak}\n\n"
+                    . "Tanggal: {$tanggalStr}\n"
+                    . "Waktu: {$jamStr}\n"
+                    . "{$infoPenjemput}\n\n"
+                    . "Terima kasih.";
+            }
+
+            $links[] = [
+                'no_telp' => $waNumber,
+                'nama_ortu' => $namaOrtu,
+                'url' => 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($text),
+            ];
+        }
+
+        return $links;
+    }
+
+    /**
      * Konfirmasi & Simpan Riwayat Penjemputan
      */
     public function simpanPenjemputan(Request $request)
@@ -438,6 +534,7 @@ class PenjemputanController extends Controller
 
         $keterangan = trim((string) $request->keterangan) ?: '-';
         $savedItems = [];
+        $savedModels = [];
 
         foreach ($siswaIds as $idSiswa) {
             // Cek apakah siswa sudah ada dalam daftar tunggu hari ini
@@ -465,7 +562,10 @@ class PenjemputanController extends Controller
                 ]);
             }
 
-            $penjemputan->load(['siswa', 'orangTua']);
+            $penjemputan->load(['siswa.orangTua', 'orangTua']);
+            $savedModels[] = $penjemputan;
+            $singleWaLinks = self::buildPickupWaLinks([$penjemputan]);
+
             $savedItems[] = [
                 'id_penjemputan' => $penjemputan->id_penjemputan,
                 'id_siswa' => $penjemputan->id_siswa,
@@ -473,9 +573,11 @@ class PenjemputanController extends Controller
                 'nama_ortu' => $penjemputan->orangTua->nama ?? 'Orang Tua / Wali',
                 'waktu' => $penjemputan->waktu->format('H:i') . ' WIB',
                 'keterangan' => $penjemputan->keterangan,
+                'wa_url' => $singleWaLinks[0]['url'] ?? null,
             ];
         }
 
+        $waLinks = self::buildPickupWaLinks($savedModels);
         $namaList = collect($savedItems)->pluck('nama_siswa')->implode(', ');
 
         return response()->json([
@@ -483,6 +585,8 @@ class PenjemputanController extends Controller
             'message' => 'Penjemputan ' . $namaList . ' berhasil dicatat!',
             'data' => $savedItems[0],
             'items' => $savedItems,
+            'wa_url' => $waLinks[0]['url'] ?? null,
+            'wa_links' => $waLinks,
         ]);
     }
 }

@@ -26,9 +26,34 @@
 
     function openAgendaDetailModal(items) {
       if (!items || !items.length) return;
+      const isEditable = Boolean(window.__kalenderEditable);
       const bodyEl = document.getElementById('modalDetailAgendaBody');
       bodyEl.innerHTML = items.map(function (ev, idx) {
         const p = ev.extendedProps || {};
+        const itemId = p.id_kalender || ev.id || '';
+        const dateIso = p.date_iso || ev.startStr || ev.start || '';
+        const rawKet = p.raw_keterangan !== undefined ? p.raw_keterangan : (p.keterangan === '-' ? '' : (p.keterangan || ''));
+        const actionHtml = isEditable && itemId ? `
+          <div class="d-flex justify-content-end mt-2 pt-2" style="gap: 8px; border-top: 1px solid #f1f5f9;">
+            <button type="button" class="btn btn-sm btn-outline-primary btn-kal-modal-edit font-weight-bold"
+              style="border-radius: 7px; font-size: 12px; padding: 4px 12px;"
+              data-id="${escapeHtml(itemId)}"
+              data-judul="${escapeHtml(ev.title)}"
+              data-tahun="${escapeHtml(p.tahun_ajaran || '')}"
+              data-semester="${escapeHtml(p.semester_num || '1')}"
+              data-tanggal="${escapeHtml(dateIso)}"
+              data-keterangan="${escapeHtml(rawKet)}">
+              Edit
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger btn-kal-modal-delete font-weight-bold"
+              style="border-radius: 7px; font-size: 12px; padding: 4px 12px;"
+              data-id="${escapeHtml(itemId)}"
+              data-judul="${escapeHtml(ev.title)}">
+              Hapus
+            </button>
+          </div>
+        ` : '';
+
         return `
           <div style="${idx > 0 ? 'margin-top: 14px; padding-top: 14px; border-top: 1px dashed #cbd5e1;' : ''}">
             <table class="kal-detail-table">
@@ -53,6 +78,7 @@
                 <td>${escapeHtml(p.keterangan || '-')}</td>
               </tr>
             </table>
+            ${actionHtml}
           </div>
         `;
       }).join('');
@@ -132,10 +158,15 @@
         });
         if (matched.length > 0) {
           openAgendaDetailModal(matched);
+        } else if (window.__kalenderEditable && window.jQuery && window.jQuery('#modalTambahKalender').length) {
+          const modal = window.jQuery('#modalTambahKalender');
+          modal.find('input[name="tanggal"]').val(info.dateStr);
+          modal.modal('show');
         }
       }
     });
 
+    window.__fullCalendarAkademik = calendar;
     calendar.render();
 
     document.querySelectorAll('.kal-sem-tab').forEach(function (btn) {
@@ -173,13 +204,18 @@
           decorateEventDays();
         }
         openAgendaDetailModal([{
+          id: this.getAttribute('data-id') || '',
           title: this.getAttribute('data-title') || '-',
           start: targetDate || '-',
           extendedProps: {
+            id_kalender: this.getAttribute('data-id') || '',
+            date_iso: targetDate || '',
             tanggal_label: this.getAttribute('data-tanggal-label') || '-',
             tahun_ajaran: this.getAttribute('data-tahun') || '-',
             semester: this.getAttribute('data-semester') ? 'Semester ' + this.getAttribute('data-semester') : '-',
-            keterangan: this.getAttribute('data-ket') || '-'
+            semester_num: this.getAttribute('data-semester') || '1',
+            keterangan: this.getAttribute('data-ket') || '-',
+            raw_keterangan: this.getAttribute('data-raw-ket') || ''
           }
         }]);
       });
