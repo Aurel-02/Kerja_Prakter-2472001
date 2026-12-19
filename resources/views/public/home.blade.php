@@ -22,9 +22,15 @@
         <div class="row justify-content-center align-items-center">
           <div class="col-lg-10 text-center">
             <div class="hero_detail-box text-white">
-              <h1 class="font-weight-bold text-white mb-0 hero-main-title" style="font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.1; letter-spacing: 1px; text-shadow: 0 4px 16px rgba(0,0,0,0.38);">
+              <h3 class="font-weight-bold mb-0 hero-sub-title" style="font-size: 1.4rem; color: #fef08a; letter-spacing: 0.4px; line-height: 1.2; text-shadow: 0 2px 8px rgba(0,0,0,0.35);">
+                Selamat Datang
+              </h3>
+              <h1 class="font-weight-bold text-white mb-1 hero-main-title" style="font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.08; letter-spacing: 1px; text-shadow: 0 4px 16px rgba(0,0,0,0.38);">
                 TK Harapan Bunda
               </h1>
+              <p class="lead text-white mx-auto mb-0 hero-desc-p" style="font-size: 1.05rem; line-height: 1.6; max-width: 720px; margin-top: 8px !important; text-shadow: 0 2px 8px rgba(0,0,0,0.4);">
+                Menghadirkan kemudahan akses informasi yang cepat dan tepat demi pendidikan Indonesia yang lebih baik
+              </p>
             </div>
           </div>
         </div>

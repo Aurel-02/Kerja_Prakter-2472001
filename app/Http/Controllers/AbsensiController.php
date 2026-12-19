@@ -437,10 +437,11 @@ class AbsensiController extends Controller
 
         $months = [];
         foreach ($monthCursors as $mDate) {
-            $ym        = $mDate->format('Y-m');
-            $monthNum  = (int) $mDate->format('n');
-            $bulanNama = $bulanIndo[$monthNum];
-            $tahun     = $mDate->format('Y');
+            $ym          = $mDate->format('Y-m');
+            $monthNum    = (int) $mDate->format('n');
+            $bulanNama   = $bulanIndo[$monthNum];
+            $tahun       = $mDate->format('Y');
+            $daysInMonth = (int) $mDate->daysInMonth;
 
             $monthAbsensiBySiswa = ($absensiGrouped->get($ym) ?? collect())->groupBy('id_siswa');
 
@@ -454,7 +455,7 @@ class AbsensiController extends Controller
                 $iCount = 0;
                 $aCount = 0;
 
-                for ($d = 1; $d <= 31; $d++) {
+                for ($d = 1; $d <= $daysInMonth; $d++) {
                     $rec = $siswaAbsensi->get($d);
                     if (!$rec) {
                         $days[] = '';
@@ -496,12 +497,13 @@ class AbsensiController extends Controller
             }
 
             $months[] = [
-                'ym'          => $ym,
-                'bulan_nama'  => $bulanNama,
-                'bulan_upper' => strtoupper($bulanNama),
-                'tahun'       => $tahun,
-                'sheet_name'  => $bulanNama . ' ' . $tahun,
-                'rows'        => $rows,
+                'ym'            => $ym,
+                'bulan_nama'    => $bulanNama,
+                'bulan_upper'   => strtoupper($bulanNama),
+                'tahun'         => $tahun,
+                'days_in_month' => $daysInMonth,
+                'sheet_name'    => $bulanNama . ' ' . $tahun,
+                'rows'          => $rows,
             ];
         }
 

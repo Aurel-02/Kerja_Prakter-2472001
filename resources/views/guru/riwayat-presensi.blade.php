@@ -481,17 +481,20 @@
       }
 
       const content = [];
-      const dayWidths = [];
-      for (let d = 1; d <= 31; d++) dayWidths.push(14);
 
       months.forEach(function (m, pageIdx) {
+        const daysCount = Number(m.days_in_month) || (m.rows && m.rows[0] && m.rows[0].days ? m.rows[0].days.length : 31);
+        const lastColIdx = 3 + daysCount + 3;
+        const dayWidths = [];
+        for (let d = 1; d <= daysCount; d++) dayWidths.push(14);
+
         const headerRow1 = [
           { text: 'NO', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
           { text: 'NAMA', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
           { text: 'L/P', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
-          { text: 'TANGGAL', colSpan: 31, style: 'rekapTh', alignment: 'center' }
+          { text: 'TANGGAL', colSpan: daysCount, style: 'rekapTh', alignment: 'center' }
         ];
-        for (let i = 0; i < 30; i++) headerRow1.push({});
+        for (let i = 0; i < daysCount - 1; i++) headerRow1.push({});
         headerRow1.push(
           { text: 'S', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
           { text: 'I', rowSpan: 2, style: 'rekapTh', alignment: 'center', margin: [0, 6, 0, 0] },
@@ -500,7 +503,7 @@
         );
 
         const headerRow2 = [{}, {}, {}];
-        for (let d = 1; d <= 31; d++) {
+        for (let d = 1; d <= daysCount; d++) {
           headerRow2.push({ text: String(d), style: 'rekapDayTh', alignment: 'center' });
         }
         headerRow2.push({}, {}, {}, {});
@@ -513,7 +516,9 @@
             { text: r.nama || '-', style: 'rekapTd', alignment: 'left' },
             { text: r.lp || '-', style: 'rekapTd', alignment: 'center' }
           ];
-          (r.days || []).forEach(function (mark) {
+          const dayMarks = (r.days || []).slice(0, daysCount);
+          while (dayMarks.length < daysCount) dayMarks.push('');
+          dayMarks.forEach(function (mark) {
             rowCells.push({
               text: mark || '',
               style: mark === '.' ? 'rekapDotTd' : 'rekapTd',
@@ -555,8 +560,8 @@
             vLineWidth: function () { return 0.6; },
             hLineColor: function () { return '#000000'; },
             vLineColor: function () { return '#000000'; },
-            paddingLeft: function (i) { return (i === 1 || i === 37) ? 3 : 0.5; },
-            paddingRight: function (i) { return (i === 1 || i === 37) ? 3 : 0.5; },
+            paddingLeft: function (i) { return (i === 1 || i === lastColIdx) ? 3 : 0.5; },
+            paddingRight: function (i) { return (i === 1 || i === lastColIdx) ? 3 : 0.5; },
             paddingTop: function () { return 2.5; },
             paddingBottom: function () { return 2.5; }
           }
@@ -621,23 +626,31 @@
           }
         });
 
+        const daysCount = Number(m.days_in_month) || (m.rows && m.rows[0] && m.rows[0].days ? m.rows[0].days.length : 31);
+        const colS = 4 + daysCount;
+        const colI = 5 + daysCount;
+        const colA = 6 + daysCount;
+        const colKet = 7 + daysCount;
+        const totalCols = colKet;
+
         // Baris 1: Judul Tengah
-        sheet.getCell('A1').value = 'TAMAN KANAK-KANAK HARAPAN BUNDA';
-        sheet.mergeCells('A1:AL1');
+        sheet.getCell(1, 1).value = 'TAMAN KANAK-KANAK HARAPAN BUNDA';
+        sheet.mergeCells(1, 1, 1, totalCols);
         sheet.getRow(1).height = 22;
-        sheet.getCell('A1').font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF000000' } };
-        sheet.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+        sheet.getCell(1, 1).font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF000000' } };
+        sheet.getCell(1, 1).alignment = { horizontal: 'center', vertical: 'middle' };
 
         // Baris 2: Info Bulan & Tahun
-        sheet.getCell('A2').value = 'BULAN : ' + m.bulan_upper;
-        sheet.mergeCells('A2:F2');
-        sheet.getCell('A2').font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF000000' } };
-        sheet.getCell('A2').alignment = { horizontal: 'left', vertical: 'middle' };
+        sheet.getCell(2, 1).value = 'BULAN : ' + m.bulan_upper;
+        sheet.mergeCells(2, 1, 2, 6);
+        sheet.getCell(2, 1).font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF000000' } };
+        sheet.getCell(2, 1).alignment = { horizontal: 'left', vertical: 'middle' };
 
-        sheet.getCell('AG2').value = 'TAHUN : ' + m.tahun;
-        sheet.mergeCells('AG2:AL2');
-        sheet.getCell('AG2').font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF000000' } };
-        sheet.getCell('AG2').alignment = { horizontal: 'right', vertical: 'middle' };
+        const tahunStartCol = Math.max(7, totalCols - 5);
+        sheet.getCell(2, tahunStartCol).value = 'TAHUN : ' + m.tahun;
+        sheet.mergeCells(2, tahunStartCol, 2, totalCols);
+        sheet.getCell(2, tahunStartCol).font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF000000' } };
+        sheet.getCell(2, tahunStartCol).alignment = { horizontal: 'right', vertical: 'middle' };
         sheet.getRow(2).height = 18;
 
         sheet.getRow(3).height = 8;
@@ -652,26 +665,26 @@
         row4.getCell(2).value = 'NAMA';
         row4.getCell(3).value = 'L/P';
         row4.getCell(4).value = 'TANGGAL';
-        for (let d = 1; d <= 31; d++) {
+        for (let d = 1; d <= daysCount; d++) {
           row5.getCell(3 + d).value = d;
         }
-        row4.getCell(35).value = 'S';
-        row4.getCell(36).value = 'I';
-        row4.getCell(37).value = 'A';
-        row4.getCell(38).value = 'Ket';
+        row4.getCell(colS).value = 'S';
+        row4.getCell(colI).value = 'I';
+        row4.getCell(colA).value = 'A';
+        row4.getCell(colKet).value = 'Ket';
 
-        sheet.mergeCells('A4:A5');
-        sheet.mergeCells('B4:B5');
-        sheet.mergeCells('C4:C5');
-        sheet.mergeCells('D4:AH4');
-        sheet.mergeCells('AI4:AI5');
-        sheet.mergeCells('AJ4:AJ5');
-        sheet.mergeCells('AK4:AK5');
-        sheet.mergeCells('AL4:AL5');
+        sheet.mergeCells(4, 1, 5, 1);
+        sheet.mergeCells(4, 2, 5, 2);
+        sheet.mergeCells(4, 3, 5, 3);
+        sheet.mergeCells(4, 4, 4, 3 + daysCount);
+        sheet.mergeCells(4, colS, 5, colS);
+        sheet.mergeCells(4, colI, 5, colI);
+        sheet.mergeCells(4, colA, 5, colA);
+        sheet.mergeCells(4, colKet, 5, colKet);
 
         for (let rIdx = 4; rIdx <= 5; rIdx++) {
           const row = sheet.getRow(rIdx);
-          for (let c = 1; c <= 38; c++) {
+          for (let c = 1; c <= totalCols; c++) {
             const cell = row.getCell(c);
             cell.font = { name: 'Arial', size: rIdx === 5 ? 8 : 9, bold: true, color: { argb: 'FF000000' } };
             cell.alignment = { horizontal: 'center', vertical: 'middle' };
@@ -685,18 +698,21 @@
           const row = sheet.getRow(rowNum);
           row.height = 18;
 
+          const dayMarks = (r.days || []).slice(0, daysCount);
+          while (dayMarks.length < daysCount) dayMarks.push('');
+
           const values = [
             r.no,
             r.nama || '-',
             r.lp || '-',
-            ...(r.days || []),
+            ...dayMarks,
             r.s ?? 0,
             r.i ?? 0,
             r.a ?? 0,
             ''
           ];
 
-          for (let c = 1; c <= 38; c++) {
+          for (let c = 1; c <= totalCols; c++) {
             const val = values[c - 1];
             const cell = row.getCell(c);
             cell.value = val !== undefined && val !== null ? val : '';
@@ -707,7 +723,7 @@
               color: { argb: 'FF000000' }
             };
             cell.alignment = {
-              horizontal: (c === 2 || c === 38) ? 'left' : 'center',
+              horizontal: (c === 2 || c === totalCols) ? 'left' : 'center',
               vertical: 'middle'
             };
             cell.border = thinBorder;
@@ -716,7 +732,7 @@
 
         // Lebar kolom
         const colWidths = [4.5, 28, 5];
-        for (let d = 1; d <= 31; d++) colWidths.push(3.2);
+        for (let d = 1; d <= daysCount; d++) colWidths.push(3.2);
         colWidths.push(4, 4, 4, 22);
         colWidths.forEach(function (w, idx) {
           sheet.getColumn(idx + 1).width = w;
