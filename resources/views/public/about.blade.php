@@ -89,7 +89,7 @@
       </p>
       <a href="{{ route('kurikulum') }}" class="call_to-btn">
         <span>Lihat Kurikulum &amp; Pembelajaran</span>
-        <img src="{{ asset('assets/images/right-arrow.png') }}" alt="Panah">
+        <img src="{{ asset('adward/images/right-arrow.png') }}" alt="Panah">
       </a>
     </div>
   </section>

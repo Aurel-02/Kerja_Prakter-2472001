@@ -56,55 +56,55 @@ class DatabaseSeeder extends Seeder
             [
                 'judul' => 'Pentas Seni',
                 'kategori' => 'Pentas Seni',
-                'link_foto' => 'assets/images/kids.jpg',
+                'link_foto' => 'adward/images/kids.jpg',
                 'deskripsi' => 'Penampilan bakat anak di panggung pertunjukan seni.',
             ],
             [
                 'judul' => 'Lomba Agustusan',
                 'kategori' => 'Lomba',
-                'link_foto' => 'assets/images/kidss.jpg',
+                'link_foto' => 'adward/images/kidss.jpg',
                 'deskripsi' => 'Lomba ceria dan seru dalam menyambut hari kemerdekaan Republik Indonesia.',
             ],
             [
                 'judul' => 'Kegiatan Belajar',
                 'kategori' => 'Kegiatan Belajar',
-                'link_foto' => 'assets/images/harbun.png',
+                'link_foto' => 'adward/images/harbun.png',
                 'deskripsi' => 'Suasana pembelajaran tematik berbasis bermain aktif di ruang kelas.',
             ],
             [
                 'judul' => 'Wisuda Kelulusan',
                 'kategori' => 'Wisuda',
-                'link_foto' => 'assets/images/kids.jpg',
+                'link_foto' => 'adward/images/kids.jpg',
                 'deskripsi' => 'Momen pelepasan dan wisuda kelulusan siswa kelompok B.',
             ],
             [
                 'judul' => 'Cooking Class',
                 'kategori' => 'Kegiatan Belajar',
-                'link_foto' => 'assets/images/kidss.jpg',
+                'link_foto' => 'adward/images/kidss.jpg',
                 'deskripsi' => 'Praktik membuat camilan sehat bersama untuk melatih kemandirian dan motorik halus.',
             ],
             [
                 'judul' => 'Market Day & Profesi',
                 'kategori' => 'Lomba',
-                'link_foto' => 'assets/images/harbun.png',
+                'link_foto' => 'adward/images/harbun.png',
                 'deskripsi' => 'Bazaar cilik dan pengenalan cita-cita serta profesi kepada anak didik.',
             ],
             [
                 'judul' => 'Pentas Seni TVRI',
                 'kategori' => 'Pentas Seni',
-                'link_foto' => 'assets/images/kids.jpg',
+                'link_foto' => 'adward/images/kids.jpg',
                 'deskripsi' => 'Penampilan tari dan gerak lagu anak yang diliput secara khusus oleh stasiun TVRI.',
             ],
             [
                 'judul' => 'Manasik Haji Kecil',
                 'kategori' => 'Kegiatan Belajar',
-                'link_foto' => 'assets/images/kidss.jpg',
+                'link_foto' => 'adward/images/kidss.jpg',
                 'deskripsi' => 'Simulasi peragaan ibadah haji untuk menanamkan nilai agama dan ketakwaan sejak dini.',
             ],
             [
                 'judul' => 'Peringatan Hari Kartini',
                 'kategori' => 'Kegiatan Belajar',
-                'link_foto' => 'assets/images/harbun.png',
+                'link_foto' => 'adward/images/harbun.png',
                 'deskripsi' => 'Karnaval pakaian adat daerah nusantara menumbuhkan rasa cinta budaya tanah air.',
             ],
 
@@ -112,37 +112,37 @@ class DatabaseSeeder extends Seeder
             [
                 'judul' => 'Ruang Kepala Sekolah',
                 'kategori' => 'Fasilitas',
-                'link_foto' => 'assets/images/ruang kepala sekolah.jpeg',
+                'link_foto' => 'adward/images/ruang kepala sekolah.jpeg',
                 'deskripsi' => 'Ruang kerja, koordinasi dewan guru, dan pelayanan administrasi orang tua murid.',
             ],
             [
                 'judul' => 'Area Bermain Luar 1',
                 'kategori' => 'Fasilitas',
-                'link_foto' => 'assets/images/area bermain - 1.jpeg',
+                'link_foto' => 'adward/images/area bermain - 1.jpeg',
                 'deskripsi' => 'Wahana outdoor ayunan dan perosotan aman untuk melatih motorik kasar anak.',
             ],
             [
                 'judul' => 'Area Bermain Luar 2',
                 'kategori' => 'Fasilitas',
-                'link_foto' => 'assets/images/area bermain -2.jpeg',
+                'link_foto' => 'adward/images/area bermain -2.jpeg',
                 'deskripsi' => 'Halaman terbuka hijau untuk senam pagi, upacara, dan kegiatan bermain bersama.',
             ],
             [
                 'judul' => 'Area Bermain Edukasi',
                 'kategori' => 'Fasilitas',
-                'link_foto' => 'assets/images/area bermain - 3.jpeg',
+                'link_foto' => 'adward/images/area bermain - 3.jpeg',
                 'deskripsi' => 'Fasilitas ketangkasan sensori dan keseimbangan tubuh anak usia dini.',
             ],
             [
                 'judul' => 'Media Pembelajaran',
                 'kategori' => 'Fasilitas',
-                'link_foto' => 'assets/images/media pembelajaran.jpeg',
+                'link_foto' => 'adward/images/media pembelajaran.jpeg',
                 'deskripsi' => 'Alat peraga edukatif (APE), puzzle, balok rancang bangun, dan buku cerita bergambar.',
             ],
             [
                 'judul' => 'Loker Murid',
                 'kategori' => 'Fasilitas',
-                'link_foto' => 'assets/images/loker murid.jpeg',
+                'link_foto' => 'adward/images/loker murid.jpeg',
                 'deskripsi' => 'Loker pribadi masing-masing siswa untuk melatih kerapian dan tanggung jawab barang sendiri.',
             ],
         ];
@@ -164,7 +164,7 @@ class DatabaseSeeder extends Seeder
             'nama' => 'Neneng Nurmayanti, S.Pd',
             'jabatan' => 'Kepala Sekolah',
             'pendidikan' => 'S1 PGPAUD',
-            'foto' => 'assets/images/kepala sekolah.jpeg',
+            'foto' => 'adward/images/kepala sekolah.jpeg',
         ]);
 
         StrukturSekolah::create([
@@ -173,7 +173,7 @@ class DatabaseSeeder extends Seeder
             'nama' => 'Nita Yulianti, S.Pd',
             'jabatan' => 'Guru Kelas',
             'pendidikan' => 'S1 PGPAUD',
-            'foto' => 'assets/images/guru-1.jpeg',
+            'foto' => 'adward/images/guru-1.jpeg',
         ]);
 
         StrukturSekolah::create([
@@ -182,7 +182,7 @@ class DatabaseSeeder extends Seeder
             'nama' => 'Nia Herlina, S.Pd',
             'jabatan' => 'Guru Kelas',
             'pendidikan' => 'S1 PGPAUD',
-            'foto' => 'assets/images/guru-2.jpeg',
+            'foto' => 'adward/images/guru-2.jpeg',
         ]);
 
         // 4. Seluruh Kalender Akademik (12 Bulan Semester 1 & 2 dari Tampilan Website)

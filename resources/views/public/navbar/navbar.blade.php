@@ -7,7 +7,7 @@
 
         <!-- Nama Sekolah / Brand -->
         <a class="navbar-brand font-weight-bold d-inline-flex align-items-center" href="{{ route('home') }}" style="gap: 10px;">
-          <img src="{{ asset('assets/images/logo-tk.png') }}" alt="Logo TK Harapan Bunda" style="width: 38px; height: 38px; object-fit: contain; flex-shrink: 0;">
+          <img src="{{ asset('adward/images/logo-tk.png') }}" alt="Logo TK Harapan Bunda" style="width: 38px; height: 38px; object-fit: contain; flex-shrink: 0;">
           <span>TK Harapan Bunda</span>
         </a>
 

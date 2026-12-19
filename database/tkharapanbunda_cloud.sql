@@ -136,28 +136,28 @@ INSERT INTO sekolah (id_profil, deskripsi_profil, visi, misi, link_maps, kontak)
 
 -- Isi Data Galeri Kegiatan & Fasilitas
 INSERT INTO galeri (id_galeri, id_profil, judul, kategori, link_foto, deskripsi) VALUES
-(1, 1, 'Pentas Seni', 'Pentas Seni', 'assets/images/kids.jpg', 'Penampilan bakat anak di panggung pertunjukan seni.'),
-(2, 1, 'Lomba Agustusan', 'Lomba', 'assets/images/kidss.jpg', 'Lomba ceria dan seru dalam menyambut hari kemerdekaan Republik Indonesia.'),
-(3, 1, 'Kegiatan Belajar', 'Kegiatan Belajar', 'assets/images/harbun.png', 'Suasana pembelajaran tematik berbasis bermain aktif di ruang kelas.'),
-(4, 1, 'Wisuda Kelulusan', 'Wisuda', 'assets/images/kids.jpg', 'Momen pelepasan dan wisuda kelulusan siswa kelompok B.'),
-(5, 1, 'Cooking Class', 'Kegiatan Belajar', 'assets/images/kidss.jpg', 'Praktik membuat camilan sehat bersama untuk melatih kemandirian dan motorik halus.'),
-(6, 1, 'Market Day & Profesi', 'Lomba', 'assets/images/harbun.png', 'Bazaar cilik dan pengenalan cita-cita serta profesi kepada anak didik.'),
-(7, 1, 'Pentas Seni TVRI', 'Pentas Seni', 'assets/images/kids.jpg', 'Penampilan tari dan gerak lagu anak yang diliput secara khusus oleh stasiun TVRI.'),
-(8, 1, 'Manasik Haji Kecil', 'Kegiatan Belajar', 'assets/images/kidss.jpg', 'Simulasi peragaan ibadah haji untuk menanamkan nilai agama dan ketakwaan sejak dini.'),
-(9, 1, 'Peringatan Hari Kartini', 'Kegiatan Belajar', 'assets/images/harbun.png', 'Karnaval pakaian adat daerah nusantara menumbuhkan rasa cinta budaya tanah air.'),
-(10, 1, 'Ruang Kepala Sekolah', 'Fasilitas', 'assets/images/ruang kepala sekolah.jpeg', 'Ruang kerja, koordinasi dewan guru, dan pelayanan administrasi orang tua murid.'),
-(11, 1, 'Area Bermain Luar 1', 'Fasilitas', 'assets/images/area bermain - 1.jpeg', 'Wahana outdoor ayunan dan perosotan aman untuk melatih motorik kasar anak.'),
-(12, 1, 'Area Bermain Luar 2', 'Fasilitas', 'assets/images/area bermain -2.jpeg', 'Halaman terbuka hijau untuk senam pagi, upacara, dan kegiatan bermain bersama.'),
-(13, 1, 'Area Bermain Edukasi', 'Fasilitas', 'assets/images/area bermain - 3.jpeg', 'Fasilitas ketangkasan sensori dan keseimbangan tubuh anak usia dini.'),
-(14, 1, 'Media Pembelajaran', 'Fasilitas', 'assets/images/media pembelajaran.jpeg', 'Alat peraga edukatif (APE), puzzle, balok rancang bangun, dan buku cerita bergambar.'),
-(15, 1, 'Loker Murid', 'Fasilitas', 'assets/images/loker murid.jpeg', 'Loker pribadi masing-masing siswa untuk melatih kerapian dan tanggung jawab barang sendiri.')
+(1, 1, 'Pentas Seni', 'Pentas Seni', 'adward/images/kids.jpg', 'Penampilan bakat anak di panggung pertunjukan seni.'),
+(2, 1, 'Lomba Agustusan', 'Lomba', 'adward/images/kidss.jpg', 'Lomba ceria dan seru dalam menyambut hari kemerdekaan Republik Indonesia.'),
+(3, 1, 'Kegiatan Belajar', 'Kegiatan Belajar', 'adward/images/harbun.png', 'Suasana pembelajaran tematik berbasis bermain aktif di ruang kelas.'),
+(4, 1, 'Wisuda Kelulusan', 'Wisuda', 'adward/images/kids.jpg', 'Momen pelepasan dan wisuda kelulusan siswa kelompok B.'),
+(5, 1, 'Cooking Class', 'Kegiatan Belajar', 'adward/images/kidss.jpg', 'Praktik membuat camilan sehat bersama untuk melatih kemandirian dan motorik halus.'),
+(6, 1, 'Market Day & Profesi', 'Lomba', 'adward/images/harbun.png', 'Bazaar cilik dan pengenalan cita-cita serta profesi kepada anak didik.'),
+(7, 1, 'Pentas Seni TVRI', 'Pentas Seni', 'adward/images/kids.jpg', 'Penampilan tari dan gerak lagu anak yang diliput secara khusus oleh stasiun TVRI.'),
+(8, 1, 'Manasik Haji Kecil', 'Kegiatan Belajar', 'adward/images/kidss.jpg', 'Simulasi peragaan ibadah haji untuk menanamkan nilai agama dan ketakwaan sejak dini.'),
+(9, 1, 'Peringatan Hari Kartini', 'Kegiatan Belajar', 'adward/images/harbun.png', 'Karnaval pakaian adat daerah nusantara menumbuhkan rasa cinta budaya tanah air.'),
+(10, 1, 'Ruang Kepala Sekolah', 'Fasilitas', 'adward/images/ruang kepala sekolah.jpeg', 'Ruang kerja, koordinasi dewan guru, dan pelayanan administrasi orang tua murid.'),
+(11, 1, 'Area Bermain Luar 1', 'Fasilitas', 'adward/images/area bermain - 1.jpeg', 'Wahana outdoor ayunan dan perosotan aman untuk melatih motorik kasar anak.'),
+(12, 1, 'Area Bermain Luar 2', 'Fasilitas', 'adward/images/area bermain -2.jpeg', 'Halaman terbuka hijau untuk senam pagi, upacara, dan kegiatan bermain bersama.'),
+(13, 1, 'Area Bermain Edukasi', 'Fasilitas', 'adward/images/area bermain - 3.jpeg', 'Fasilitas ketangkasan sensori dan keseimbangan tubuh anak usia dini.'),
+(14, 1, 'Media Pembelajaran', 'Fasilitas', 'adward/images/media pembelajaran.jpeg', 'Alat peraga edukatif (APE), puzzle, balok rancang bangun, dan buku cerita bergambar.'),
+(15, 1, 'Loker Murid', 'Fasilitas', 'adward/images/loker murid.jpeg', 'Loker pribadi masing-masing siswa untuk melatih kerapian dan tanggung jawab barang sendiri.')
 ON DUPLICATE KEY UPDATE id_galeri=id_galeri;
 
 -- Isi Data Guru
 INSERT INTO struktur_sekolah (nip, id_profil, id_galeri, nama, jabatan, pendidikan, foto) VALUES
-('19780512 200501 2 003', 1, NULL, 'Neneng Nurmayanti, S.Pd', 'Kepala Sekolah', 'S1 PGPAUD', 'assets/images/kepala sekolah.jpeg'),
-('19850614 201001 2 015', 1, NULL, 'Nita Yulianti, S.Pd', 'Guru Kelas', 'S1 PGPAUD', 'assets/images/guru-1.jpeg'),
-('19900320 201502 2 008', 1, NULL, 'Nia Herlina, S.Pd', 'Guru Kelas', 'S1 PGPAUD', 'assets/images/guru-2.jpeg')
+('19780512 200501 2 003', 1, NULL, 'Neneng Nurmayanti, S.Pd', 'Kepala Sekolah', 'S1 PGPAUD', 'adward/images/kepala sekolah.jpeg'),
+('19850614 201001 2 015', 1, NULL, 'Nita Yulianti, S.Pd', 'Guru Kelas', 'S1 PGPAUD', 'adward/images/guru-1.jpeg'),
+('19900320 201502 2 008', 1, NULL, 'Nia Herlina, S.Pd', 'Guru Kelas', 'S1 PGPAUD', 'adward/images/guru-2.jpeg')
 ON DUPLICATE KEY UPDATE nip=nip;
 
 -- Isi Data Kalender Akademik

@@ -20,7 +20,7 @@
   <link href="{{ asset('sb-admin-2/css/sb-admin-2.min.css') }}" rel="stylesheet">
 
   <!-- DataTables CSS -->
-  <link rel="stylesheet" href="{{ asset('assets/css/datatables/datatables.min.css') }}" />
+  <link rel="stylesheet" href="{{ asset('adward/css/datatables/datatables.min.css') }}" />
 
   <!-- Portal Shared & Admin Theme Stylesheets -->
   <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=7" />
@@ -209,7 +209,7 @@
   <script src="{{ asset('sb-admin-2/js/sb-admin-2.min.js') }}"></script>
 
   <!-- DataTables JS & Export Libraries (Excel SheetJS & PDF pdfmake) -->
-  <script src="{{ asset('assets/js/datatables/datatables.min.js') }}"></script>
+  <script src="{{ asset('adward/js/datatables/datatables.min.js') }}"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>

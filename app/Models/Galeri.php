@@ -38,8 +38,8 @@ class Galeri extends Model
             return $link;
         }
 
-        if (str_starts_with($link, 'adward/')) {
-            $link = 'assets/'.substr($link, 7);
+        if (str_starts_with($link, 'assets/')) {
+            $link = 'adward/'.substr($link, 7);
         }
 
         return asset($link);

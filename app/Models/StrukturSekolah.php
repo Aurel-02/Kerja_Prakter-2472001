@@ -34,8 +34,8 @@ class StrukturSekolah extends Model
             return $value;
         }
 
-        if (str_starts_with($value, 'adward/')) {
-            return 'assets/'.substr($value, 7);
+        if (str_starts_with($value, 'assets/')) {
+            return 'adward/'.substr($value, 7);
         }
 
         return $value;

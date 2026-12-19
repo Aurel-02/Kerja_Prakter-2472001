@@ -24,7 +24,7 @@
         <h4 class="text-center mb-3" style="color: #555; font-weight: 600; letter-spacing: 1px;">{{ $kepalaSekolah->jabatan }}</h4>
         <div class="d-flex justify-content-center">
           <div class="card teacher-card teacher-card-single">
-            <img class="card-img-top teacher-img-placeholder" src="{{ asset($kepalaSekolah->foto ?? 'assets/images/kepala sekolah.jpeg') }}" alt="Foto {{ $kepalaSekolah->nama }}" style="object-position: top;">
+            <img class="card-img-top teacher-img-placeholder" src="{{ asset($kepalaSekolah->foto ?? 'adward/images/kepala sekolah.jpeg') }}" alt="Foto {{ $kepalaSekolah->nama }}" style="object-position: top;">
             <div class="card-body text-center">
               <h5 class="card-title mb-1">{{ $kepalaSekolah->nama }}</h5>
               @if($kepalaSekolah->pendidikan)
@@ -43,7 +43,7 @@
         <div class="teacher-card-grid">
           @foreach($guruList as $guru)
           <div class="card teacher-card">
-            <img class="card-img-top teacher-img-placeholder" src="{{ asset($guru->foto ?? 'assets/images/guru-1.jpeg') }}" alt="Foto {{ $guru->nama }}" style="object-position: top;">
+            <img class="card-img-top teacher-img-placeholder" src="{{ asset($guru->foto ?? 'adward/images/guru-1.jpeg') }}" alt="Foto {{ $guru->nama }}" style="object-position: top;">
             <div class="card-body text-center">
               <h5 class="card-title mb-1">{{ $guru->nama }}</h5>
               <small class="text-muted d-block">{{ $guru->jabatan }}</small>
