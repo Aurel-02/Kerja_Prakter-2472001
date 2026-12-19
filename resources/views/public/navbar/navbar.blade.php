@@ -41,7 +41,7 @@
               <a class="nav-link font-weight-bold" href="{{ route('galeri') }}">Galeri</a>
             </li>
             <li class="nav-item {{ request()->routeIs('contact') ? 'active' : '' }}">
-              <a class="nav-link font-weight-bold" href="{{ route('contact') }}">Contact</a>
+              <a class="nav-link font-weight-bold" href="{{ route('contact') }}">Kontak</a>
             </li>
           </ul>
 
