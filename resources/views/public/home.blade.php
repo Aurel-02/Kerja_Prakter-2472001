@@ -9,13 +9,13 @@
       <div class="container">
         <nav class="navbar navbar-expand-lg custom_nav-container">
           <!-- Nama Sekolah / Brand -->
-          <a class="navbar-brand text-white font-weight-bold d-inline-flex align-items-center" href="{{ route('home') }}" style="gap: 10px;">
-            <img src="{{ asset('adward/images/logo-tk.png') }}" alt="Logo TK Harapan Bunda" style="width: 38px; height: 38px; object-fit: contain; flex-shrink: 0;">
+          <a class="navbar-brand font-weight-bold d-inline-flex align-items-center" href="{{ route('home') }}" style="gap: 10px;">
+            <img src="{{ asset('assets/images/logo-tk.png') }}" alt="Logo TK Harapan Bunda" style="width: 38px; height: 38px; object-fit: contain; flex-shrink: 0;">
             <span>TK Harapan Bunda</span>
           </a>
 
           <!-- Tombol Toggler Hamburger (Mobile) -->
-          <button class="navbar-toggler text-white ml-auto" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+          <button class="navbar-toggler ml-auto" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
             aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
@@ -44,13 +44,13 @@
                 <a class="nav-link font-weight-bold" href="{{ route('galeri') }}">Galeri</a>
               </li>
               <li class="nav-item {{ request()->routeIs('contact') ? 'active' : '' }}">
-                <a class="nav-link font-weight-bold" href="{{ route('contact') }}">Hubungi Kami</a>
+                <a class="nav-link font-weight-bold" href="{{ route('contact') }}">Contact</a>
               </li>
             </ul>
 
             <!-- Tombol Login -->
             <div class="mt-2 mt-lg-0">
-              <a href="{{ route('login') }}" class="btn btn-warning btn-sm font-weight-bold rounded-pill px-3 py-1 text-dark shadow-sm">
+              <a href="{{ route('login') }}" class="btn btn-success btn-sm font-weight-bold rounded-pill px-3 py-1 text-white shadow-sm" style="background: #16a34a; border-color: #16a34a;">
                 <i class="fa fa-sign-in mr-1"></i> Portal Staf
               </a>
             </div>
@@ -60,66 +60,59 @@
     </header>
     <!-- end header section -->
 
-    <!-- hero section with full wallpaper background -->
-    <section class="hero_section">
-      <div class="container py-4 py-md-5">
-        <div class="row align-items-center" style="min-height: 50vh;">
-          <div class="col-lg-9 col-md-10">
+    <!-- Background Slideshow Foto Kegiatan Otomatis -->
+    @if(isset($kegiatanList) && $kegiatanList->isNotEmpty())
+      <div class="hero-bg-slideshow" id="heroBgSlideshow" aria-hidden="true">
+        @foreach($kegiatanList as $sIdx => $kegBg)
+          <img src="{{ $kegBg->foto_url }}" alt="" referrerpolicy="no-referrer" class="hero-bg-slide {{ $sIdx === 0 ? 'is-active' : '' }}">
+        @endforeach
+      </div>
+      <div class="hero-bg-overlay" aria-hidden="true"></div>
+    @endif
+
+    <!-- hero section -->
+    <section class="hero_section" style="position: relative; z-index: 4;">
+      <div class="container py-4">
+        <div class="row justify-content-center align-items-center">
+          <div class="col-lg-10 text-center">
             <div class="hero_detail-box text-white">
-              <h3 class="text-warning font-weight-bold mb-2 hero-sub-title" style="font-size: 1.5rem; text-shadow: 0 2px 6px rgba(0,0,0,0.5);">
-                Selamat Datang di
-              </h3>
-              <h1 class="font-weight-bold text-white mb-3 hero-main-title" style="font-size: clamp(2.5rem, 5.5vw, 4.2rem); line-height: 1.15; text-shadow: 0 4px 14px rgba(0,0,0,0.6);">
+              <h1 class="font-weight-bold text-white mb-0 hero-main-title" style="font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.1; letter-spacing: 1px; text-shadow: 0 4px 16px rgba(0,0,0,0.38);">
                 TK Harapan Bunda
               </h1>
-              <p class="lead text-white mb-0 hero-desc-p" style="font-size: 1.12rem; line-height: 1.65; text-shadow: 0 2px 8px rgba(0,0,0,0.65); max-width: 720px;">
-                {{ !empty($sekolah?->deskripsi_beranda) ? $sekolah->deskripsi_beranda : 'TK Harapan Bunda merupakan taman kanak-kanak di bawah naungan Yayasan Pendidikan Cahaya Pelita yang berlokasi di Babakan Ciparay, Kota Bandung, untuk anak usia 4–6 tahun (Kelompok A dan B). Kami berkomitmen menciptakan lingkungan belajar yang aman, inklusif, dan penuh keceriaan bagi semua anak.' }}
-              </p>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Gelombang Putih Bawah -->
+    <svg class="hero-wave-bottom" viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0,45 C240,80 480,15 720,42 C960,68 1200,12 1440,42 L1440,80 L0,80 Z" fill="#ffffff"/>
+    </svg>
   </div>
   <!-- end header section -->
 @endsection
 
 @section('content')
 
-  <!-- teacher section -->
-  @if($guruList->isNotEmpty())
-  <section class="teacher_section layout_padding">
+  <!-- tentang kami -->
+  <section class="about_home_section layout_padding">
     <div class="container">
       <h2 class="main-heading">
-        Pengajar Kami
+        Tentang Kami
       </h2>
-      <p class="text-center">
-        Guru-guru berpengalaman dan penuh kasih sayang yang siap membimbing tumbuh kembang anak Anda.
-      </p>
-      <div class="teacher_container layout_padding2">
-        <div class="teacher-card-grid">
-          @foreach($guruList as $guru)
-          <div class="card teacher-card">
-            <img class="card-img-top teacher-img-placeholder" src="{{ asset($guru->foto ?? 'adward/images/guru-1.jpeg') }}" alt="Foto {{ $guru->nama }}" style="object-position: top;">
-            <div class="card-body text-center">
-              <h5 class="card-title mb-1">{{ $guru->nama }}</h5>
-              <small class="text-muted">{{ $guru->jabatan }}</small>
-            </div>
-          </div>
-          @endforeach
-        </div>
-      </div>
-      <div class="d-flex justify-content-center">
-        <a href="{{ route('teacher') }}" class="call_to-btn">
-          <span>
-            Lihat Semua Pengajar
-          </span>
-          <img src="{{ asset('adward/images/right-arrow.png') }}" alt="">
-        </a>
+      @php
+        $deskripsiSekolah = !empty($sekolah?->deskripsi_profil)
+          ? $sekolah->deskripsi_profil
+          : (!empty($sekolah?->deskripsi_beranda)
+            ? $sekolah->deskripsi_beranda
+            : 'TK Harapan Bunda merupakan taman kanak-kanak di bawah naungan Yayasan Pendidikan Cahaya Pelita yang berlokasi di Babakan Ciparay, Kota Bandung, untuk anak usia 4–6 tahun (Kelompok A dan B). Kami berkomitmen menciptakan lingkungan belajar yang aman, inklusif, dan penuh keceriaan bagi semua anak.');
+      @endphp
+      <div class="text-center mx-auto mb-0" style="max-width: 820px; line-height: 1.8; color: #475569; font-size: 1rem;">
+        {!! nl2br(e($deskripsiSekolah)) !!}
       </div>
     </div>
   </section>
-  @endif
 
   <!-- fasilitas section -->
   @if($fasilitas->isNotEmpty())
@@ -136,32 +129,20 @@
   </section>
   @endif
 
-  <!-- map section (ukuran semula) -->
-  <section class="map_section layout_padding-top">
-    <div class="container text-center mb-4">
-      <h2 class="main-heading">
-        Lokasi TK Harapan Bunda
-      </h2>
-      <p class="text-center mb-1">
-        Jl. Babakan Ciparay No.251, Sukahaji, Kec. Babakan Ciparay, Kota Bandung, Jawa Barat 40242
-      </p>
-      @if(!empty($sekolah?->kontak))
-        <p class="text-center text-muted mb-0">
-          Email: {{ $sekolah->kontak }}
-        </p>
-      @endif
-    </div>
-    <div class="container-fluid p-0">
-      <iframe
-        src="{{ (!empty($sekolah?->link_maps) && str_contains($sekolah->link_maps, 'output=embed')) ? $sekolah->link_maps : 'https://maps.google.com/maps?q=Jl.+Babakan+Ciparay+No.251,+Sukahaji,+Kec.+Babakan+Ciparay,+Kota+Bandung,+Jawa+Barat+40242&output=embed' }}"
-        width="100%"
-        height="450"
-        style="border:0;"
-        allowfullscreen=""
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade">
-      </iframe>
-    </div>
-  </section>
+@endsection
 
+@section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var slides = Array.from(document.querySelectorAll('#heroBgSlideshow .hero-bg-slide'));
+    if (slides.length <= 1) return;
+
+    var current = 0;
+    setInterval(function () {
+      slides[current].classList.remove('is-active');
+      current = (current + 1) % slides.length;
+      slides[current].classList.add('is-active');
+    }, 4000);
+  });
+</script>
 @endsection

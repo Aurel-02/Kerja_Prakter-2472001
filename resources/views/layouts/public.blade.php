@@ -15,15 +15,16 @@
   <title>@yield('title', 'TK Harapan Bunda')</title>
 
   <!-- bootstrap core css -->
-  <link rel="stylesheet" type="text/css" href="{{ asset('adward/css/bootstrap.css') }}" />
+  <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/bootstrap.css') }}" />
   <!-- fonts style -->
   <link href="https://fonts.googleapis.com/css?family=Poppins:400,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
   <!-- font awesome stylesheet -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
   <!-- Custom styles for this template -->
-  <link href="{{ asset('adward/css/style.css') }}?v=4" rel="stylesheet" />
+  <link href="{{ asset('assets/css/style.css') }}?v=16" rel="stylesheet" />
   <!-- responsive style -->
-  <link href="{{ asset('adward/css/responsive.css') }}" rel="stylesheet" />
+  <link href="{{ asset('assets/css/responsive.css') }}" rel="stylesheet" />
   @yield('styles')
 </head>
 
@@ -32,8 +33,8 @@
 
   @yield('content')
 
-  <script type="text/javascript" src="{{ asset('adward/js/jquery-3.4.1.min.js') }}"></script>
-  <script type="text/javascript" src="{{ asset('adward/js/bootstrap.js') }}"></script>
+  <script type="text/javascript" src="{{ asset('assets/js/jquery-3.4.1.min.js') }}"></script>
+  <script type="text/javascript" src="{{ asset('assets/js/bootstrap.js') }}"></script>
 
   @yield('scripts')
 </body>

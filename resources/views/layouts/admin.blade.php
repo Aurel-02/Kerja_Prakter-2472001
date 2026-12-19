@@ -20,11 +20,12 @@
   <link href="{{ asset('sb-admin-2/css/sb-admin-2.min.css') }}" rel="stylesheet">
 
   <!-- DataTables CSS -->
-  <link rel="stylesheet" href="{{ asset('adward/css/datatables/datatables.min.css') }}" />
+  <link rel="stylesheet" href="{{ asset('assets/css/datatables/datatables.min.css') }}" />
 
   <!-- Portal Shared & Admin Theme Stylesheets -->
   <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v=7" />
   <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v=4" />
+  <link rel="stylesheet" href="{{ asset('css/toast.css') }}?v=1" />
 
   @yield('styles')
 </head>
@@ -208,7 +209,7 @@
   <script src="{{ asset('sb-admin-2/js/sb-admin-2.min.js') }}"></script>
 
   <!-- DataTables JS & Export Libraries (Excel SheetJS & PDF pdfmake) -->
-  <script src="{{ asset('adward/js/datatables/datatables.min.js') }}"></script>
+  <script src="{{ asset('assets/js/datatables/datatables.min.js') }}"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
@@ -243,7 +244,7 @@
   </div>
 
   <!-- Toast JS -->
-  <script src="{{ asset('js/toast.js') }}?v=3"></script>
+  <script src="{{ asset('js/toast.js') }}?v=4"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       @if(session('success'))

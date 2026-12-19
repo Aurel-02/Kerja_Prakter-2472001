@@ -28,6 +28,19 @@ class StrukturSekolah extends Model
         'foto',
     ];
 
+    public function getFotoAttribute($value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return $value;
+        }
+
+        if (str_starts_with($value, 'adward/')) {
+            return 'assets/'.substr($value, 7);
+        }
+
+        return $value;
+    }
+
     public function sekolah(): BelongsTo
     {
         return $this->belongsTo(Sekolah::class, 'id_profil', 'id_profil');

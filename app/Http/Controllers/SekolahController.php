@@ -38,7 +38,6 @@ class SekolahController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
-            'deskripsi_beranda' => 'nullable|string',
             'deskripsi_profil' => 'nullable|string',
             'visi' => 'required|string',
             'misi' => 'required|string',
@@ -48,6 +47,8 @@ class SekolahController extends Controller
         ], [
             'kontak.email' => 'Format email sekolah tidak valid.',
         ]);
+
+        $validated['deskripsi_beranda'] = $validated['deskripsi_profil'] ?? null;
 
         $sekolah = Sekolah::first();
 

@@ -15,15 +15,21 @@ class PublicController extends Controller
     {
         try {
             $sekolah = Sekolah::first();
-            $guruList = StrukturSekolah::all();
             $fasilitas = Galeri::where('kategori', 'like', '%Fasilitas%')->take(6)->get();
+            $kegiatanList = Galeri::where(function ($q) {
+                $q->whereNull('kategori')
+                    ->orWhere('kategori', 'not like', '%Fasilitas%');
+            })->latest()->take(10)->get();
+            if ($kegiatanList->isEmpty()) {
+                $kegiatanList = Galeri::latest()->take(10)->get();
+            }
         } catch (\Throwable $e) {
             $sekolah = null;
-            $guruList = collect();
             $fasilitas = collect();
+            $kegiatanList = collect();
         }
 
-        return view('public.home', compact('sekolah', 'guruList', 'fasilitas'));
+        return view('public.home', compact('sekolah', 'fasilitas', 'kegiatanList'));
     }
 
     public function about()

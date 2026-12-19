@@ -256,7 +256,7 @@
       </div>
 
       <!-- Field Password -->
-      <div class="form-group mb-2">
+      <div class="form-group mb-4">
         <label for="password">Password</label>
         <div class="input-group-custom">
           <i class="fa-solid fa-lock input-icon-left"></i>
@@ -272,13 +272,6 @@
             <i class="fa-solid fa-eye" id="passwordEyeIcon"></i>
           </button>
         </div>
-      </div>
-
-      <!-- Tulisan Lupa Password Tepat di Bawah Kotak Password -->
-      <div class="d-flex justify-content-end mb-4 mt-2">
-        <a href="#" class="forgot-password-link" onclick="alert('Silakan hubungi administrator sekolah untuk mereset password akun Anda.'); return false;">
-          Lupa password?
-        </a>
       </div>
 
       <!-- Submit Button -->

@@ -429,7 +429,7 @@
 
 @section('scripts')
 <!-- Library QR Code Generator (Lokal) -->
-<script src="{{ asset('adward/js/qrcode.min.js') }}"></script>
+<script src="{{ asset('assets/js/qrcode.min.js') }}"></script>
 <script src="{{ asset('js/qr-card.js') }}?v=4"></script>
 
 <script>

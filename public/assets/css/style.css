@@ -104,8 +104,9 @@ a:focus {
   right: 0;
   width: 100%;
   z-index: 1030;
-  background-color: #25d366;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
   transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -134,7 +135,7 @@ nav.navbar {
 }
 
 .navbar-toggler .navbar-toggler-icon {
-  background-image: url(../images/menu.png);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cline x1='3' y1='12' x2='21' y2='12'/%3E%3Cline x1='3' y1='18' x2='21' y2='18'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -157,16 +158,21 @@ nav.navbar {
 /* Navbar links — uniform across all pages */
 .custom_nav-container.navbar-expand-lg .navbar-nav .nav-link {
   padding: 10px 14px;
-  color: #ffffff !important;
+  color: #334155 !important;
   font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.custom_nav-container.navbar-expand-lg .navbar-nav .nav-link:hover {
+  color: #16a34a !important;
 }
 
 .custom_nav-container.navbar-expand-lg .navbar-nav .nav-item.active .nav-link {
-  color: #fec913 !important;
-  border-bottom: 3px solid #fec913;
+  color: #16a34a !important;
+  border-bottom: 3px solid #16a34a;
 }
 
 .custom_nav-container .dropdown-menu {
@@ -205,7 +211,7 @@ nav.navbar {
 .navbar-brand span {
   font-size: 20px;
   font-weight: 700;
-  color: #fefefe;
+  color: #15803d;
 }
 
 .nav-enroll-btn {
@@ -256,16 +262,164 @@ nav.navbar {
   padding-top: 30px !important;
 }
 
-/* Home hero — full wallpaper */
+/* Home hero — auto-changing activity photo slideshow with green overlay & wave */
 .top_container.home_wallpaper_hero {
   position: relative;
-  min-height: 80vh;
-  padding-top: 70px;
-  background: linear-gradient(rgba(37, 211, 102, 0.55), rgba(37, 211, 102, 0.55)), url(../images/harbun.png) !important;
-  background-size: cover !important;
+  min-height: 62vh;
+  padding-top: 76px;
+  padding-bottom: 64px;
+  background-color: #22c55e !important;
+  background-image: url(../images/body-bg.jpg) !important;
+  background-repeat: repeat !important;
   background-position: center center !important;
-  background-repeat: no-repeat !important;
+  background-blend-mode: multiply;
   color: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-bg-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-bg-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.hero-bg-slide.is-active {
+  opacity: 1;
+}
+
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.52) 0%, rgba(34, 197, 94, 0.58) 100%);
+  pointer-events: none;
+}
+
+.hero-wave-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 46px;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-playful-title {
+  font-family: 'Luckiest Guy', 'Poppins', cursive, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: clamp(2rem, 5.4vw, 4.7rem) !important;
+  line-height: 1.15 !important;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.hero-playful-title .hero-line {
+  display: inline-block;
+}
+
+.hero-playful-title .hl {
+  display: inline-block;
+  filter: url(#crayonFilter);
+  text-shadow: 3px 3px 0 #ffffff, -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff, -1.5px 1.5px 0 #ffffff;
+}
+
+.hero-playful-title .hl:nth-child(odd) {
+  transform: rotate(-2.5deg);
+}
+
+.hero-playful-title .hl:nth-child(even) {
+  transform: rotate(2.5deg);
+}
+
+.hero-playful-title .hl-space {
+  display: inline-block;
+  width: 0.32em;
+}
+
+.beranda-kegiatan-card {
+  max-width: 960px;
+  margin: 34px auto 0;
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.beranda-kegiatan-card .carousel-item img {
+  width: 100%;
+  height: 460px;
+  object-fit: cover;
+  display: block;
+  background: #f1f5f9;
+}
+
+.beranda-kegiatan-caption {
+  padding: 16px 22px;
+  background: #ffffff;
+  text-align: center;
+  border-top: 1px solid #f1f5f9;
+}
+
+.beranda-kegiatan-card .carousel-control-prev,
+.beranda-kegiatan-card .carousel-control-next {
+  width: 48px;
+  height: 48px;
+  top: 206px;
+  bottom: auto;
+  background: rgba(15, 23, 42, 0.45);
+  border-radius: 50%;
+  opacity: 0.9;
+}
+
+.beranda-kegiatan-card .carousel-control-prev { left: 16px; }
+.beranda-kegiatan-card .carousel-control-next { right: 16px; }
+
+.beranda-kegiatan-card .carousel-control-prev:hover,
+.beranda-kegiatan-card .carousel-control-next:hover {
+  background: rgba(22, 163, 74, 0.9);
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .beranda-kegiatan-card .carousel-item img {
+    height: 260px;
+  }
+  .beranda-kegiatan-card .carousel-control-prev,
+  .beranda-kegiatan-card .carousel-control-next {
+    top: 106px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-playful-title {
+    font-size: 1.85rem !important;
+    letter-spacing: 1px;
+    white-space: normal;
+  }
 }
 
 

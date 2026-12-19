@@ -1,91 +1,109 @@
 /**
- * Bootstrap Toast Notification Helper (Green Website Theme)
+ * Custom Toast Notification Helper
+ * Supports types: success, error, warning, info
+ * Supports positions: tr (default), tl, tc, br, bl, bc
  */
 (function () {
-  function getContainer() {
-    let container = document.getElementById('toastNotificationContainer');
+  const ICONS = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  };
+
+  const TITLES = {
+    success: 'Berhasil',
+    error: 'Gagal',
+    warning: 'Peringatan',
+    info: 'Informasi'
+  };
+
+  function getContainer(position) {
+    const pos = position || 'tr';
+    let container = document.querySelector('.toast-container[data-position="' + pos + '"]');
     if (!container) {
       container = document.createElement('div');
-      container.id = 'toastNotificationContainer';
-      container.style.cssText = [
-        'position: fixed',
-        'top: 20px',
-        'right: 20px',
-        'z-index: 99999',
-        'display: flex',
-        'flex-direction: column',
-        'gap: 10px'
-      ].join(';');
+      container.className = 'toast-container';
+      container.setAttribute('data-position', pos);
       document.body.appendChild(container);
     }
     return container;
   }
 
-  window.showToast = function (message, type = 'success', duration = 4000) {
+  function dismissToast(toast) {
+    if (!toast || toast.classList.contains('is-leaving')) return;
+    toast.classList.add('is-leaving');
+    toast.addEventListener('animationend', function onOut() {
+      toast.removeEventListener('animationend', onOut);
+      toast.remove();
+    });
+    setTimeout(function () {
+      if (toast.parentNode) toast.remove();
+    }, 350);
+  }
+
+  window.showToast = function (message, type = 'success', duration = 4000, options = {}) {
     if (!message) return;
 
-    const bgColors = {
-      success: '#16a34a',
-      error: '#dc2626',
-      info: '#0284c7'
-    };
-    const bgColor = bgColors[type] || bgColors.success;
+    const validTypes = ['success', 'error', 'warning', 'info'];
+    const toastType = validTypes.includes(type) ? type : 'info';
+    const position = (options && options.position) ? options.position : 'tr';
+    const title = (options && options.title) ? options.title : TITLES[toastType];
+    const isSticky = !(duration > 0);
 
     const toast = document.createElement('div');
-    toast.className = 'toast align-items-center text-white border-0';
+    toast.className = 'toast toast-' + toastType + (isSticky ? ' is-sticky' : '');
     toast.setAttribute('role', 'alert');
-    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-live', toastType === 'error' ? 'assertive' : 'polite');
     toast.setAttribute('aria-atomic', 'true');
-    toast.style.cssText = [
-      'background-color: ' + bgColor,
-      'flex: 0 0 auto',
-      'height: auto',
-      'min-width: 280px',
-      'max-width: 360px',
-      'border-radius: 10px',
-      'box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15)'
-    ].join(';');
+    if (!isSticky) {
+      toast.style.setProperty('--toast-duration', (duration / 1000) + 's');
+    }
 
-    const flexWrap = document.createElement('div');
-    flexWrap.className = 'd-flex align-items-center';
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'toast-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    iconWrap.innerHTML = ICONS[toastType];
 
     const body = document.createElement('div');
     body.className = 'toast-body';
-    body.style.cssText = 'font-size: 13.5px; font-weight: 600; flex: 1;';
-    body.textContent = String(message);
+
+    const titleEl = document.createElement('strong');
+    titleEl.className = 'toast-title';
+    titleEl.textContent = String(title);
+
+    const msgEl = document.createElement('p');
+    msgEl.className = 'toast-message';
+    msgEl.textContent = String(message);
+
+    body.appendChild(titleEl);
+    body.appendChild(msgEl);
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.className = 'close text-white mr-3 ml-2 my-auto';
-    closeBtn.setAttribute('data-dismiss', 'toast');
-    closeBtn.setAttribute('aria-label', 'Close');
-    closeBtn.style.cssText = 'opacity: 0.9; outline: none; text-shadow: none; font-size: 20px; line-height: 1;';
-    closeBtn.innerHTML = '<span aria-hidden="true">&times;</span>';
+    closeBtn.className = 'toast-close';
+    closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
+    closeBtn.innerHTML = '&times;';
+    closeBtn.addEventListener('click', function () {
+      dismissToast(toast);
+    });
 
-    flexWrap.appendChild(body);
-    flexWrap.appendChild(closeBtn);
-    toast.appendChild(flexWrap);
+    const progress = document.createElement('div');
+    progress.className = 'toast-progress';
+    if (!isSticky) {
+      progress.addEventListener('animationend', function () {
+        dismissToast(toast);
+      });
+    }
 
-    const container = getContainer();
+    toast.appendChild(iconWrap);
+    toast.appendChild(body);
+    toast.appendChild(closeBtn);
+    toast.appendChild(progress);
+
+    const container = getContainer(position);
     container.appendChild(toast);
 
-    if (typeof window.jQuery !== 'undefined' && typeof window.jQuery(toast).toast === 'function') {
-      window.jQuery(toast)
-        .toast({ autohide: duration > 0, delay: duration })
-        .on('hidden.bs.toast', function () {
-          toast.remove();
-        })
-        .toast('show');
-    } else {
-      toast.classList.add('show');
-      closeBtn.addEventListener('click', function () {
-        toast.remove();
-      });
-      if (duration > 0) {
-        setTimeout(function () {
-          toast.remove();
-        }, duration);
-      }
-    }
+    return toast;
   };
 })();

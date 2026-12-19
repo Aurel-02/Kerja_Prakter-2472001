@@ -108,18 +108,10 @@
 
         <div class="form-group mb-4">
           <label style="font-weight: 700; color: #1e293b; font-size: 13.5px; margin-bottom: 6px;">
-            Ringkasan Profil Beranda <span class="text-muted font-weight-normal">(Tampil di Halaman Utama Website)</span>
+            Deskripsi Sekolah
           </label>
-          <textarea name="deskripsi_beranda" class="form-control" rows="3" placeholder="Masukkan ringkasan singkat untuk banner halaman utama..." style="border-radius: 10px; line-height: 1.6;">{{ old('deskripsi_beranda', $sekolah->deskripsi_beranda ?? '') }}</textarea>
-          <small class="text-muted">Ditampilkan pada banner halaman pertama saat website dibuka.</small>
-        </div>
-
-        <div class="form-group mb-4">
-          <label style="font-weight: 700; color: #1e293b; font-size: 13.5px; margin-bottom: 6px;">
-            Profil Lengkap Sekolah <span class="text-muted font-weight-normal">(Tampil di Halaman Profil Sekolah)</span>
-          </label>
-          <textarea name="deskripsi_profil" class="form-control" rows="5" placeholder="Masukkan deskripsi profil lengkap sekolah..." style="border-radius: 10px; line-height: 1.6;">{{ old('deskripsi_profil', $sekolah->deskripsi_profil ?? '') }}</textarea>
-          <small class="text-muted">Ditampilkan secara lengkap pada halaman Profil Sekolah.</small>
+          <textarea name="deskripsi_profil" class="form-control" rows="5" placeholder="Masukkan deskripsi sekolah..." style="border-radius: 10px; line-height: 1.6;">{{ old('deskripsi_profil', ($sekolah->deskripsi_profil ?? '') !== '' ? $sekolah->deskripsi_profil : ($sekolah->deskripsi_beranda ?? '')) }}</textarea>
+          <small class="text-muted">Ditampilkan pada bagian Tentang Kami di Beranda dan halaman Profil Sekolah.</small>
         </div>
 
         <div class="row">
