@@ -17,12 +17,14 @@ class PublicController extends Controller
             $sekolah = Sekolah::first();
             $fasilitas = Galeri::where('kategori', 'like', '%Fasilitas%')->take(6)->get();
             $kegiatanList = Galeri::where(function ($q) {
-                $q->whereNull('kategori')
-                    ->orWhere('kategori', 'not like', '%Fasilitas%');
-            })->latest()->take(10)->get();
-            if ($kegiatanList->isEmpty()) {
-                $kegiatanList = Galeri::latest()->take(10)->get();
-            }
+                $q->where('kategori', 'like', '%Kegiatan%')
+                    ->orWhere(function ($sub) {
+                        $sub->whereNotNull('kategori')
+                            ->where('kategori', 'not like', '%Fasilitas%')
+                            ->where('kategori', 'not like', '%Prestasi%')
+                            ->where('kategori', 'not like', '%Lomba%');
+                    });
+            })->inRandomOrder()->take(10)->get();
         } catch (\Throwable $e) {
             $sekolah = null;
             $fasilitas = collect();
