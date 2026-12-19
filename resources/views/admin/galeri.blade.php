@@ -102,6 +102,7 @@
               data-search="{{ strtolower($item->judul . ' ' . ($item->deskripsi ?? '')) }}"
               style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;">
               <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}"
+                referrerpolicy="no-referrer"
                 class="btn-preview-foto"
                 data-judul="{{ $item->judul }}"
                 data-src="{{ $item->foto_url }}"

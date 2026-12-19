@@ -4,7 +4,7 @@
     data-judul="{{ $item->judul }}"
     data-foto="{{ $item->foto_url }}"
     data-deskripsi="{{ $item->deskripsi ?: 'Tidak ada deskripsi tambahan.' }}">
-    <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" class="img-fluid fasilitas-img-placeholder">
+    <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" referrerpolicy="no-referrer" class="img-fluid fasilitas-img-placeholder">
     <div class="fasilitas-caption">{{ $item->judul }}</div>
   </div>
   @empty
@@ -25,7 +25,7 @@
       </div>
       <div class="modal-body" style="padding: 20px;">
         <div class="text-center mb-3">
-          <img id="detailFasilitasImg" src="" alt="" style="max-width: 100%; max-height: 440px; border-radius: 10px; object-fit: contain;">
+          <img id="detailFasilitasImg" src="" alt="" referrerpolicy="no-referrer" style="max-width: 100%; max-height: 440px; border-radius: 10px; object-fit: contain;">
         </div>
         <p id="detailFasilitasDeskripsi" class="mb-0 text-muted" style="font-size: 0.95rem; line-height: 1.65; text-align: center;"></p>
       </div>

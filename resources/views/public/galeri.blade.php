@@ -51,7 +51,7 @@
             @endphp
             <div class="galeri-item" data-category="{{ $filterCat }}" data-deskripsi="{{ $item->deskripsi ?: 'Tidak ada deskripsi tambahan.' }}">
               <div class="galeri-img-wrap">
-                <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" class="galeri-img">
+                <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" referrerpolicy="no-referrer" class="galeri-img">
                 <div class="galeri-caption-bar">
                   <h5 class="galeri-img-title">{{ $item->judul }}</h5>
                 </div>

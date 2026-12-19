@@ -30,8 +30,8 @@ class Galeri extends Model
             return '';
         }
 
-        if (preg_match('#drive\.google\.com/(?:file/d/|open\?id=|uc\?[^"\s]*id=)([a-zA-Z0-9_-]+)#', $link, $matches)) {
-            return 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1200';
+        if (preg_match('#drive\.google\.com/(?:file/(?:u/\d+/)?d/|open\?[^"\s]*id=|uc\?[^"\s]*id=|thumbnail\?[^"\s]*id=)([a-zA-Z0-9_-]+)#', $link, $matches)) {
+            return 'https://lh3.googleusercontent.com/d/'.$matches[1].'=w1200';
         }
 
         if (str_starts_with($link, 'http://') || str_starts_with($link, 'https://')) {
