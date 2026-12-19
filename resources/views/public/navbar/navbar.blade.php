@@ -1,5 +1,7 @@
-{{-- Partial: Navbar untuk sub pages --}}
+{{-- Partial: Navbar Publik (dipakai di Beranda & semua sub-halaman) --}}
+@if(empty($withoutWrapper))
 <div class="top_container sub_pages">
+@endif
   <!-- header section starts -->
   <header class="header_section">
     <div class="container">
@@ -55,4 +57,6 @@
       </nav>
     </div>
   </header>
+@if(empty($withoutWrapper))
 </div>
+@endif
