@@ -60,8 +60,13 @@
             ? $sekolah->deskripsi_beranda
             : 'TK Harapan Bunda merupakan taman kanak-kanak di bawah naungan Yayasan Pendidikan Cahaya Pelita yang berlokasi di Babakan Ciparay, Kota Bandung, untuk anak usia 4–6 tahun (Kelompok A dan B). Kami berkomitmen menciptakan lingkungan belajar yang aman, inklusif, dan penuh keceriaan bagi semua anak.');
       @endphp
-      <div class="text-center mx-auto mb-0" style="max-width: 820px; line-height: 1.8; color: #475569; font-size: 1rem;">
+      <div class="text-center mx-auto mb-4" style="max-width: 820px; line-height: 1.8; color: #475569; font-size: 1rem;">
         {!! nl2br(e($deskripsiSekolah)) !!}
+      </div>
+      <div class="text-center">
+        <a href="{{ route('about') }}" class="btn btn-outline-success font-weight-bold rounded-pill px-4 py-2" style="font-size: 13.5px; border-width: 1.5px;">
+          Lihat Profil Lengkap &rarr;
+        </a>
       </div>
     </div>
   </section>
@@ -76,7 +81,33 @@
       <p class="text-center mb-4">
         Berbagai fasilitas lengkap untuk mendukung tumbuh kembang dan kenyamanan belajar anak.
       </p>
-      @include('partials.fasilitas-grid', ['fasilitas' => $fasilitas])
+
+      <div class="beranda-kegiatan-card" style="margin-top: 24px;">
+        <div id="carouselFasilitasBeranda" class="carousel slide" data-ride="carousel" data-interval="4000" data-pause="hover">
+          <div class="carousel-inner">
+            @foreach($fasilitas as $idx => $item)
+            <div class="carousel-item {{ $idx === 0 ? 'active' : '' }}">
+              <img src="{{ $item->foto_url }}" alt="{{ $item->judul }}" referrerpolicy="no-referrer">
+              <div class="beranda-kegiatan-caption">
+                <h5 class="mb-1" style="font-size: 16.5px; font-weight: 700; color: #1e293b;">{{ $item->judul }}</h5>
+                @if(!empty($item->deskripsi))
+                  <p class="mb-0" style="font-size: 13.5px; color: #64748b; max-width: 680px; margin: 0 auto;">{{ $item->deskripsi }}</p>
+                @endif
+              </div>
+            </div>
+            @endforeach
+          </div>
+
+          @if($fasilitas->count() > 1)
+          <a class="carousel-control-prev" href="#carouselFasilitasBeranda" role="button" data-slide="prev" aria-label="Fasilitas sebelumnya">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          </a>
+          <a class="carousel-control-next" href="#carouselFasilitasBeranda" role="button" data-slide="next" aria-label="Fasilitas berikutnya">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          </a>
+          @endif
+        </div>
+      </div>
     </div>
   </section>
   @endif
